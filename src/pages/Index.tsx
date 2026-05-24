@@ -6,7 +6,6 @@ import InteractiveRadar from "@/components/InteractiveRadar";
 import RoiCalculator from "@/components/RoiCalculator";
 import BrandKit from "@/components/BrandKit";
 import DashboardDemo from "@/components/DashboardDemo";
-import { MadeWithDyad } from "@/components/made-with-dyad";
 import { 
   Radar, ArrowRight, ShieldCheck, Sparkles, Zap, Target, Flame, 
   BarChart4, ArrowUpRight, Check, Play, MessageSquare, Compass, Eye
@@ -246,9 +245,6 @@ const Index = () => {
             <a href="#dashboard" className="hover:text-neutral-300 transition-colors">Privacidade</a>
             <a href="#roi" className="hover:text-neutral-300 transition-colors">Contato</a>
           </div>
-        </div>
-        <div className="mt-8 text-center">
-          <MadeWithDyad />
         </div>
       </footer>
 
