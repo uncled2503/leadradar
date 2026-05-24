@@ -93,19 +93,6 @@ const Index = () => {
               <ArrowRight className="w-4 h-4" />
             </button>
           </form>
-
-          {/* Client Logos / Tech Stack inspiration */}
-          <div className="pt-4 border-t border-neutral-900 max-w-lg mx-auto">
-            <p className="text-xs text-neutral-500 uppercase tracking-widest font-mono mb-4">
-              Inspirado na usabilidade e design premium de
-            </p>
-            <div className="flex justify-center items-center gap-8 text-neutral-400 font-bold tracking-tight text-sm select-none opacity-60">
-              <span className="hover:text-white transition-colors cursor-default">Stripe</span>
-              <span className="hover:text-white transition-colors cursor-default">Linear</span>
-              <span className="hover:text-white transition-colors cursor-default">Clay</span>
-              <span className="hover:text-white transition-colors cursor-default">Ramp</span>
-            </div>
-          </div>
         </div>
       </section>
 
