@@ -7,6 +7,7 @@ import RoiCalculator from "@/components/RoiCalculator";
 import BrandKit from "@/components/BrandKit";
 import DashboardDemo from "@/components/DashboardDemo";
 import TodayOpportunities from "@/components/TodayOpportunities";
+import AiStrategyGenerator from "@/components/AiStrategyGenerator";
 import { 
   Radar, ArrowRight, ShieldCheck, Sparkles, Zap, Target, Flame, 
   BarChart4, ArrowUpRight, Check, Play, MessageSquare, Compass, Eye, AlertCircle
@@ -37,10 +38,10 @@ const Index = () => {
           <div className="flex items-center gap-8">
             <LeadRadarLogo size={36} glow={true} />
             <nav className="hidden md:flex items-center gap-6">
-              <a href="#oportunidades" className="text-sm text-neutral-400 hover:text-white transition-colors">Oportunidades Reais</a>
+              <a href="#oportunidades" className="text-sm text-neutral-400 hover:text-white transition-colors">Oportunidades</a>
               <a href="#como-funciona" className="text-sm text-neutral-400 hover:text-white transition-colors">Como Funciona</a>
+              <a href="#estrategia" className="text-sm text-neutral-400 hover:text-white transition-colors">IA que Mostra Como Fechar</a>
               <a href="#simulador" className="text-sm text-neutral-400 hover:text-white transition-colors">Simulador de Ganhos</a>
-              <a href="#dashboard" className="text-sm text-neutral-400 hover:text-white transition-colors">Testar Scanner</a>
             </nav>
           </div>
           <div className="flex items-center gap-4">
@@ -65,19 +66,19 @@ const Index = () => {
           {/* Viral Stats Counter Badge */}
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-neutral-900 border border-neutral-800 text-blue-400 mb-8 shadow-xl shadow-blue-500/5">
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span>+2.341 oportunidades encontradas</span>
+            <span>AI-generated conversion system</span>
             <span className="text-neutral-700">|</span>
-            <span className="text-white">42 detectadas hoje</span>
+            <span className="text-white">Detectamos a falha e criamos o site com IA</span>
           </div>
 
           {/* Simple, Highly Emotional and Hook-based Headline */}
           <h1 className="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight leading-[1.1] mb-6">
-            Pare de prospectar <br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-blue-600">no escuro.</span>
+            Encontre empresas prontas <br />
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-blue-600">para virar clientes.</span>
           </h1>
 
           <p className="text-base sm:text-xl text-neutral-400 max-w-2xl mx-auto mb-10 leading-relaxed">
-            O <strong className="text-white">LeadRadar AI</strong> encontra negócios locais e empresas com falhas digitais graves e alta chance de fechamento automaticamente para você vender mais rápido.
+            Seu próximo cliente já vem com plano de conversão. O <strong className="text-white">LeadRadar AI</strong> encontra negócios locais com falhas digitais graves e gera a estratégia ideal de fechamento em menos de 1 minuto.
           </p>
 
           {/* Simple CTA Form */}
@@ -126,6 +127,13 @@ const Index = () => {
       <section id="oportunidades" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 border-t border-neutral-900">
         <div className="max-w-5xl mx-auto">
           <TodayOpportunities />
+        </div>
+      </section>
+
+      {/* NEW: AI Strategy Section Showcase (High value premium conversion) */}
+      <section id="estrategia" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 border-t border-neutral-900">
+        <div className="max-w-5xl mx-auto">
+          <AiStrategyGenerator />
         </div>
       </section>
 
