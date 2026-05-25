@@ -42,7 +42,7 @@ const mockStrategies: BusinessStrategy[] = [
       "Perguntas Frequentes (FAQ) interativo para sanar dúvidas comuns de pacientes",
       "Seção elegante com antes e depois de procedimentos odontológicos"
     ],
-    prompt: "Aja como um designer especialista em UI/UX e desenvolvedor web sênior focado no nicho de saúde e odontologia estética de alto padrão. Desenvolva o código de uma página de transformação visual para a 'Clínica Sorriso & Arte', focando na atração de pacientes para os procedimentos de Implantes e Lentes de Contato Dental.\n\n### Conceito Visual & Paleta de Cores:\n- Clean & Trusty: Utilize uma paleta sofisticada com fundo off-white (#FAFAFC), detalhes em azul-marinho profundo (#0F172A) para passar máxima credibilidade científica, e sutis acentos de dourado acetinado (#D4AF37) para representar prestígio e estética.\n- Imagens: Utilize blocos de imagens grandes com bordas arredondadas generosas (rounded-3xl) e sombras suaves para transmitir leveza e acolhimento.\n\n### Estrutura da Página de Conversão:\n1. Seção Hero: Headline focada na transformação do sorriso e resgate da autoestima ('Recupere a segurança para sorrir e mastigar com implantes dentários rápidos e indolores na Clínica Sorriso & Arte'). Subtítulo destacando a equipe de especialistas. Botão de CTA elegante escrito 'Agendar Minha Avaliação pelo WhatsApp' com ícone de calendário.\n2. Painel de Especialidades Estéticas: Cards interativos com descrições curtas e ícones modernos de cada procedimento principal (Lentes de Contato, Implantes Sem Dor, Alinhadores Invisíveis).\n3. Diferenciais da Clínica: Seção com 4 ícones destacando tecnologias de ponta como Scanner 3D Intraoral, Anestesia Computadorizada Indolor e Laboratório Próprio.\n4. Seção 'Dra. Sandra Alencar': Espaço dedicado à biografia da fundadora da clínica, com foto profissional de alta qualidade ao lado de um texto inspirador sobre sua trajetória acadêmica e profissional.\n5. FAQ Interativo: Acordeão com as 4 dúvidas mais comuns sobre implantes dentários, tempo de recuperação e custos de tratamento.\n\n### Qualidade do Código:\n- Utilize componentes estilizados inteiramente com Tailwind CSS, focando em layouts responsivos (flex-col md:flex-row) que garantam pontuação máxima no Google PageSpeed Insights."
+    prompt: "Aja como um designer especialista em UI/UX e desenvolvedor web sênior focado no nicho de saúde e odontologia estética de alto padrão. Desenvolva o código de uma página de transformação visual para a 'Clínica Sorriso & Arte', focando na atração de pacientes para os procedimentos de Implantes e Lentes de Contato Dental.\n\n### Conceito Visual & Paleta de Cores:\n- Clean & Trusty: Utilize uma paleta sofisticada com fundo off-white (#FAFAFC), detalhes in azul-marinho profundo (#0F172A) para passar máxima credibilidade científica, e sutis acentos de dourado acetinado (#D4AF37) para representar prestígio e estética.\n- Imagens: Utilize blocos de imagens grandes com bordas arredondadas generosas (rounded-3xl) e sombras suaves para transmitir leveza e acolhimento.\n\n### Estrutura da Página de Conversão:\n1. Seção Hero: Headline focada na transformação do sorriso e resgate da autoestima ('Recupere a segurança para sorrir e mastigar com implantes dentários rápidos e indolores na Clínica Sorriso & Arte'). Subtítulo destacando a equipe de especialistas. Botão de CTA elegante escrito 'Agendar Minha Avaliação pelo WhatsApp' com ícone de calendário.\n2. Painel de Especialidades Estéticas: Cards interativos com descrições curtas e ícones modernos de cada procedimento principal (Lentes de Contato, Implantes Sem Dor, Alinhadores Invisíveis).\n3. Diferenciais da Clínica: Seção com 4 ícones destacando tecnologias de ponta como Scanner 3D Intraoral, Anestesia Computadorizada Indolor e Laboratório Próprio.\n4. Seção 'Dra. Sandra Alencar': Espaço dedicado à biografia da fundadora da clínica, com foto profissional de alta qualidade ao lado de um texto inspirador sobre sua trajetória acadêmica e profissional.\n5. FAQ Interativo: Acordeão com as 4 dúvidas mais comuns sobre implantes dentários, tempo de recuperação e custos de tratamento.\n\n### Qualidade do Código:\n- Utilize componentes estilizados inteiramente com Tailwind CSS, focando em layouts responsivos (flex-col md:flex-row) que garantam pontuação máxima no Google PageSpeed Insights."
   },
   {
     id: "st-3",
@@ -55,7 +55,7 @@ const mockStrategies: BusinessStrategy[] = [
       "Painel com grade horária interativa e intuitiva de turmas disponíveis",
       "Mural de fotos com depoimentos e resultados transformadores da comunidade"
     ],
-    prompt: "Atue como copywriter de resposta direta e especialista em desenvolvimento de Landing Pages de alta conversão para negócios locais de fitness. Crie uma página de captura agressiva, de altíssimo impacto visual, para o 'CrossFit Alpha Box', com foco na atração de novos alunos interessados em agendar uma Aula Experimental Gratuita.\n\n### Identidade Visual & Estilo:\n- Brutalismo Moderno e Alta Energia: Use fundos escuros de alta densidade (#121212), combinado com a cor verde-limão vibrante ou amarelo-neon (#D2FF26) para botões de CTA primários e badges com alto contraste, gerando atmosfera de adrenalina e foco esportivo.\n- Tipografia: Fontes grandes, robustas, itálicas e em itálico que transmitam a sensação de movimento e velocidade.\n\n### Arquitetura de Conversão Requerida:\n1. Hero Section de Alta Conversão: Título central com proposta irrecusável ('Saia da rotina de treinos chatos e conquiste o melhor condicionamento da sua vida no CrossFit Alpha Box. Reserve hoje sua Aula Experimental Gratuita e ganhe um cupom de avaliação corporal').\n2. Formulário de Captura Direto: Um formulário integrado em um card destacado com inputs minimalistas para Nome, E-mail e WhatsApp, finalizando com um botão de envio neon gigante: 'QUERO MINHA AULA EXPERIMENTAL GRATUITA'.\n3. Grade Horária Interativa: Seção contendo um seletor visual de turnos (Manhã, Tarde e Noite) exibindo os horários das aulas com indicação dinâmica de vagas remanescentes em tempo real para gerar gatilho de escassez.\n4. Seção Comunidade e Coaches: Destaque visual com fotos em carrossel dos instruutores certificados e depoimentos reais em estilo card com o antes e depois de alunos que mudaram de estilo de vida através do Box.\n\n### Otimização Técnica:\n- Use apenas Tailwind CSS com design totalmente otimizado para celulares para carregar em menos de 1 segundo."
+    prompt: "Atue como copywriter de resposta direta e especialista em desenvolvimento de Landing Pages de alta conversão para negócios locais de fitness. Crie uma página de captura agressiva, de altíssimo impacto visual, para o 'CrossFit Alpha Box', com foco na atração de novos alunos interessados em agendar uma Aula Experimental Gratuita.\n\n### Identidade Visual & Estilo:\n- Brutalismo Moderno e Alta Energia: Use fundos escuros de alta densidade (#121212), combinado com a cor verde-limão vibrante ou amarelo-neon (#D2FF26) para botões de CTA primários e badges com alto contraste, gerando atmosfera de adrenalina e foco esportivo.\n- Tipografia: Fontes grandes, robustas, itálicas e em itálico que transmitam a sensação de movimento e velocidade.\n\n### Arquitetura de Conversão Requerida:\n1. Hero Section de Alta Conversão: Título central com proposta irrecusável ('Saia da rotina de treinos chatos e conquiste o melhor condicionamento da sua vida no CrossFit Alpha Box. Reserve hoje sua Aula Experimental Gratuita e ganhe um cupom de avaliação corporal').\n2. Formulário de Captura Direto: Um formulário integrado em um card destacado com inputs minimalistas para Nome, E-mail e WhatsApp, finalizando com um botão de envio neon gigante: 'QUERO MINHA AULA EXPERIMENTAL GRATUITA'.\n3. Grade Horária Interativa: Seção contendo um seletor visual de turnos (Manhã, Tarde e Noite) exibindo os horários das aulas com indicação dinâmica de vagas remanescentes em tempo real para gerar gatilho de escassez.\n4. Seção Comunidade e Coaches: Destaque visual com fotos em carrossel dos instrutores certificados e depoimentos reais em estilo card com o antes e depois de alunos que mudaram de estilo de vida através do Box.\n\n### Otimização Técnica:\n- Use apenas Tailwind CSS com design totalmente otimizado para celulares para carregar em menos de 1 segundo."
   }
 ];
 
@@ -68,15 +68,25 @@ export const AiStrategyGenerator: React.FC = () => {
   
   const terminalRef = useRef<HTMLDivElement>(null);
 
-  // Lock body scroll when preview modal is open to prevent double scroll background bug
+  // Lock both body and html scroll when preview modal is open to completely prevent background scroll
   useEffect(() => {
+    const html = document.documentElement;
     if (isPreviewOpen) {
       document.body.style.overflow = "hidden";
+      document.body.style.height = "100vh";
+      html.style.overflow = "hidden";
+      html.style.height = "100vh";
     } else {
       document.body.style.overflow = "";
+      document.body.style.height = "";
+      html.style.overflow = "";
+      html.style.height = "";
     }
     return () => {
       document.body.style.overflow = "";
+      document.body.style.height = "";
+      html.style.overflow = "";
+      html.style.height = "";
     };
   }, [isPreviewOpen]);
 
@@ -236,9 +246,9 @@ export const AiStrategyGenerator: React.FC = () => {
                   {/* Botão de visualização de prévia limpo e minimalista */}
                   <button
                     onClick={() => setIsPreviewOpen(true)}
-                    className="px-4 py-2 rounded-xl text-[10px] font-bold uppercase transition-all flex items-center gap-2 bg-blue-600 hover:bg-blue-500 text-white shadow-lg hover:scale-[1.02] active:scale-[0.98]"
+                    className="px-4 py-2.5 rounded-xl text-xs font-bold uppercase transition-all flex items-center gap-2 bg-blue-600 hover:bg-blue-500 text-white shadow-lg shadow-blue-500/15 hover:scale-[1.03] active:scale-[0.98]"
                   >
-                    <Eye className="w-4 h-4 text-white" />
+                    <Eye className="w-4.5 h-4.5 text-white" />
                     Ver Prévia do Site
                   </button>
                 </div>
@@ -317,8 +327,11 @@ export const AiStrategyGenerator: React.FC = () => {
               </button>
             </div>
 
-            {/* Simulated Live Mobile Viewport Container */}
-            <div className="flex-1 overflow-y-auto bg-neutral-950 scrollbar-none pb-8 relative z-30">
+            {/* Simulated Live Mobile Viewport Container - OVERSCROLL CONTAINED PREVENTS BACKGROUND SCROLL BUG */}
+            <div 
+              className="flex-1 overflow-y-auto bg-neutral-950 scrollbar-none pb-8 relative z-30"
+              style={{ overscrollBehaviorY: "contain" }}
+            >
               {selected.id === "st-1" && (
                 /* SUSHI PRIME LUXURY DARK DESIGN PREVIEW */
                 <div className="bg-black text-white font-sans text-xs space-y-8 p-5 text-left">
