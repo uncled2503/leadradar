@@ -118,22 +118,12 @@ const initialLeads: LeadOpportunity[] = [
   }
 ];
 
-const BRAZIL_CITIES = [
-  "São Paulo, SP",
-  "Rio de Janeiro, RJ",
-  "Belo Horizonte, MG",
-  "Curitiba, PR",
-  "Porto Alegre, RS",
-  "Brasília, DF",
-  "Salvador, BA",
-  "Fortaleza, CE",
-  "Recife, PE",
-  "Florianópolis, SC",
-  "Goiânia, GO",
-  "Manaus, AM",
-  "Belém, PA",
-  "Vitória, ES",
-  "Natal, RN"
+const FALLBACK_CITIES = [
+  "São Paulo, SP", "Rio de Janeiro, RJ", "Belo Horizonte, MG", "Curitiba, PR",
+  "Porto Alegre, RS", "Brasília, DF", "Salvador, BA", "Fortaleza, CE",
+  "Recife, PE", "Florianópolis, SC", "Goiânia, GO", "Manaus, AM",
+  "Belém, PA", "Vitória, ES", "Natal, RN", "Barueri, SP", "Barretos, SP",
+  "Barreiras, BA", "Bauru, SP", "Campinas, SP", "Guarulhos, SP"
 ];
 
 export const Dashboard: React.FC = () => {
@@ -167,8 +157,10 @@ export const Dashboard: React.FC = () => {
   const [scanCity, setScanCity] = useState("São Paulo, SP");
   const [citySuggestions, setCitySuggestions] = useState<string[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
+  const [allBrazilianCities, setAllBrazilianCities] = useState<string[]>([]);
   const radarIntervalRef = useRef<any>(null);
 
+  // Load all Brazilian cities from IBGE on mount for lightning-fast auto-suggest
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (!session) {
@@ -183,6 +175,25 @@ export const Dashboard: React.FC = () => {
         });
       }
     });
+
+    // Fetch from IBGE
+    fetch("https://servicodados.ibge.gov.br/api/v1/localidades/municipios?ordenacao=nome")
+      .then((res) => {
+        if (!res.ok) throw new Error();
+        return res.json();
+      })
+      .then((data) => {
+        const formatted = data.map((item: any) => {
+          const cityName = item.nome;
+          const ufSigla = item.microrregiao?.mesorregiao?.UF?.sigla || item["regiao-imediata"]?.["regiao-intermediaria"]?.UF?.sigla || "";
+          return ufSigla ? `${cityName}, ${ufSigla}` : cityName;
+        });
+        setAllBrazilianCities(formatted);
+      })
+      .catch(() => {
+        // Fallback robusto se a API do IBGE estiver instável
+        setAllBrazilianCities(FALLBACK_CITIES);
+      });
   }, [navigate]);
 
   // Radar Sweeper loop simulation
@@ -312,11 +323,13 @@ export const Dashboard: React.FC = () => {
 
   const handleCityInputChange = (val: string) => {
     setScanCity(val);
-    if (val.trim()) {
-      const filtered = BRAZIL_CITIES.filter(city => 
-        city.toLowerCase().includes(val.toLowerCase())
+    if (val.trim().length >= 2) {
+      const searchPool = allBrazilianCities.length > 0 ? allBrazilianCities : FALLBACK_CITIES;
+      const filtered = searchPool.filter(city => 
+        city.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+          .includes(val.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""))
       );
-      setCitySuggestions(filtered);
+      setCitySuggestions(filtered.slice(0, 10)); // Limita a 10 sugestões para melhor usabilidade
       setShowSuggestions(true);
     } else {
       setCitySuggestions([]);
@@ -505,7 +518,7 @@ export const Dashboard: React.FC = () => {
                       onChange={(e) => handleCityInputChange(e.target.value)}
                       onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
                       onFocus={() => {
-                        if (scanCity.trim()) setShowSuggestions(true);
+                        if (scanCity.trim().length >= 2) setShowSuggestions(true);
                       }}
                       placeholder="Ex: São Paulo, SP"
                       className="w-full bg-black border border-neutral-900 focus:border-blue-500 rounded-xl py-2.5 pl-10 pr-3 text-xs text-white outline-none transition-all"
