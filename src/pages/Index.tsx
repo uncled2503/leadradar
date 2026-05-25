@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import LeadRadarLogo from "@/components/LeadRadarLogo";
 import InteractiveRadar from "@/components/InteractiveRadar";
 import RoiCalculator from "@/components/RoiCalculator";
@@ -10,15 +11,17 @@ import TodayOpportunities from "@/components/TodayOpportunities";
 import AiStrategyGenerator from "@/components/AiStrategyGenerator";
 import PricingSection from "@/components/PricingSection";
 import { 
-  Radar, ArrowRight, Sparkles, Compass, Eye, AlertCircle, Flame, MessageSquare, X, Mail, ShieldCheck, FileText, Send, ChevronDown, Menu
+  Radar, ArrowRight, Sparkles, Compass, Eye, AlertCircle, Flame, MessageSquare, X, Mail, ShieldCheck, FileText, Send, ChevronDown, Menu, User, LogOut
 } from "lucide-react";
 import { showSuccess } from "@/utils/toast";
 
 const Index = () => {
+  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<"demo" | "radar" | "brand">("demo");
   const [demoEmail, setDemoEmail] = useState("");
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [currentUser, setCurrentUser] = useState<any>(null);
 
   // Footer Modals State
   const [isTermsOpen, setIsTermsOpen] = useState(false);
@@ -29,6 +32,20 @@ const Index = () => {
   const [contactName, setContactName] = useState("");
   const [contactEmail, setContactEmail] = useState("");
   const [contactMessage, setContactMessage] = useState("");
+
+  // Check login state on mount
+  useEffect(() => {
+    const user = localStorage.getItem("current_user");
+    if (user) {
+      setCurrentUser(JSON.parse(user));
+    }
+  }, []);
+
+  const handleLogout = () => {
+    localStorage.removeItem("current_user");
+    setCurrentUser(null);
+    showSuccess("Você saiu da sua conta.");
+  };
 
   const handleSubscribe = (e: React.FormEvent) => {
     e.preventDefault();
@@ -65,13 +82,8 @@ const Index = () => {
     <div className="min-h-screen bg-[#030303] text-white selection:bg-blue-500 selection:text-white font-sans antialiased overflow-x-hidden relative">
       
       {/* ================= BACKGROUND SYSTEM ================= */}
-      {/* 1. Subtle Cybernetic Grid Pattern */}
       <div className="absolute inset-0 bg-[linear-gradient(to_right,#0f172a_1px,transparent_1px),linear-gradient(to_bottom,#0f172a_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_50%,#000_70%,transparent_100%)] opacity-20 pointer-events-none z-0" />
-      
-      {/* 2. Top-most Cinematic Soft Radial Glow */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-[1200px] h-[500px] md:h-[600px] bg-gradient-to-b from-blue-600/10 via-indigo-500/5 to-transparent rounded-full blur-[120px] md:blur-[160px] pointer-events-none z-0" />
-      
-      {/* 3. Deep background neon glows */}
       <div className="absolute top-[1000px] md:top-[1200px] left-[5%] md:left-[10%] w-[350px] md:w-[500px] h-[350px] md:h-[500px] bg-blue-500/5 rounded-full blur-[100px] md:blur-[140px] pointer-events-none z-0 animate-pulse duration-[8000ms]" />
       <div className="absolute top-[2000px] md:top-[2200px] right-[2%] md:right-[5%] w-[400px] md:w-[600px] h-[400px] md:h-[600px] bg-indigo-500/5 rounded-full blur-[110px] md:blur-[150px] pointer-events-none z-0 animate-pulse duration-[10000ms]" />
 
@@ -89,16 +101,36 @@ const Index = () => {
             </nav>
           </div>
           <div className="flex items-center gap-3">
-            <span className="hidden lg:inline-flex items-center gap-1.5 text-xs text-neutral-500 font-mono">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              14.280 scans ativas
-            </span>
-            <a 
-              href="#dashboard" 
-              className="hidden sm:inline-block py-2.5 px-4 bg-white hover:bg-neutral-200 text-black rounded-xl font-bold text-xs transition-transform active:scale-95"
-            >
-              Scanner Grátis
-            </a>
+            {currentUser ? (
+              <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2 bg-neutral-900/80 border border-neutral-800 px-3 py-1.5 rounded-xl text-xs text-neutral-300 font-semibold">
+                  <User className="w-3.5 h-3.5 text-blue-400" />
+                  <span className="max-w-[100px] truncate">{currentUser.name}</span>
+                </div>
+                <button 
+                  onClick={handleLogout}
+                  className="p-2 rounded-xl bg-neutral-900 hover:bg-neutral-850 border border-neutral-800 text-red-400 hover:text-red-300 transition-colors"
+                  title="Sair"
+                >
+                  <LogOut className="w-4 h-4" />
+                </button>
+              </div>
+            ) : (
+              <div className="flex items-center gap-2">
+                <button 
+                  onClick={() => navigate("/auth", { state: { tab: "login" } })}
+                  className="hidden xs:inline-block py-2 px-4 text-xs text-neutral-400 hover:text-white font-semibold transition-colors"
+                >
+                  Entrar
+                </button>
+                <button 
+                  onClick={() => navigate("/auth", { state: { tab: "register" } })}
+                  className="py-2.5 px-4 bg-white hover:bg-neutral-200 text-black rounded-xl font-bold text-xs transition-transform active:scale-95"
+                >
+                  Criar Conta
+                </button>
+              </div>
+            )}
             
             {/* Mobile Menu Toggle */}
             <button 
@@ -150,19 +182,38 @@ const Index = () => {
               Planos
             </a>
             <div className="pt-2">
-              <a 
-                href="#dashboard" 
-                onClick={() => setMobileMenuOpen(false)}
-                className="block w-full text-center py-3 bg-white text-black font-black text-xs rounded-xl transition-all active:scale-95 shadow-md"
-              >
-                Lançar Scanner Grátis
-              </a>
+              {currentUser ? (
+                <div className="space-y-2">
+                  <div className="text-center py-2 text-xs text-neutral-400">
+                    Logado como <strong className="text-white">{currentUser.name}</strong>
+                  </div>
+                  <button 
+                    onClick={() => {
+                      handleLogout();
+                      setMobileMenuOpen(false);
+                    }}
+                    className="block w-full text-center py-3 bg-red-950/30 text-red-400 font-bold text-xs rounded-xl border border-red-900/30"
+                  >
+                    Sair da Conta
+                  </button>
+                </div>
+              ) : (
+                <button 
+                  onClick={() => {
+                    navigate("/auth");
+                    setMobileMenuOpen(false);
+                  }}
+                  className="block w-full text-center py-3 bg-white text-black font-black text-xs rounded-xl transition-all active:scale-95 shadow-md"
+                >
+                  Entrar / Cadastrar
+                </button>
+              )}
             </div>
           </div>
         )}
       </header>
 
-      {/* Hero Section - Super Fluid Padding adjustments for mobile viewports */}
+      {/* Hero Section */}
       <section className="relative pt-16 pb-20 xs:pt-20 xs:pb-24 lg:pt-36 lg:pb-40 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 z-10 text-center">
         <div className="max-w-4xl mx-auto space-y-6 md:space-y-8">
           
@@ -222,7 +273,7 @@ const Index = () => {
           </p>
         </div>
 
-        {/* Tab Switcher Buttons - Scrolling horizontal wrapper on mobile devices to prevent breaks */}
+        {/* Tab Switcher Buttons */}
         <div className="flex justify-center mb-8 px-4 overflow-x-auto scrollbar-none">
           <div className="bg-neutral-950/80 p-1 rounded-2xl border border-neutral-900 flex gap-1 backdrop-blur-md flex-nowrap shrink-0">
             <button
