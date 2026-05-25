@@ -388,7 +388,7 @@ export const Dashboard: React.FC = () => {
                       <p className="text-[11px] font-mono text-blue-400 hover:underline">
                         <a href={site.url} target="_blank" rel="noreferrer" className="flex items-center gap-1">
                           {site.url.replace("https://", "")}
-                          <Globe className="w-3 h-3" />
+                          <Globe className="w-3.5 h-3.5" />
                         </a>
                       </p>
                     </div>
@@ -514,7 +514,7 @@ export const Dashboard: React.FC = () => {
                 <div className="flex-1 p-6 overflow-y-auto border-r border-neutral-900 text-left space-y-6">
                   
                   {/* Header info */}
-                  <div className="border-b border-neutral-900 pb-4 flex justify-between items-start">
+                  <div className="border-b border-neutral-900 pb-4">
                     <div className="space-y-2">
                       <span className="inline-flex items-center gap-1 text-[10px] font-bold text-neutral-500 uppercase tracking-widest">
                         <ShieldCheck className="w-3.5 h-3.5 text-blue-400" />
@@ -527,19 +527,6 @@ export const Dashboard: React.FC = () => {
                         <span>Local: <strong>{selectedLead.location}</strong></span>
                       </div>
                     </div>
-                    
-                    {/* Botão de Fechar minimalista */}
-                    <button
-                      onClick={() => {
-                        setSelectedLead(null);
-                        setDeployStep(null);
-                        setDeploying(false);
-                      }}
-                      className="p-1.5 rounded-lg bg-neutral-900 hover:bg-neutral-850 text-neutral-400 hover:text-white border border-neutral-800 hover:border-neutral-700 transition-all active:scale-95 shrink-0"
-                      title="Fechar detalhes"
-                    >
-                      <X className="w-4 h-4" />
-                    </button>
                   </div>
 
                   {/* Problems section (List style clean) */}
@@ -583,6 +570,22 @@ export const Dashboard: React.FC = () => {
                   
                   <div className="space-y-6">
                     
+                    {/* Painel Operacional Header with red close action */}
+                    <div className="flex justify-between items-center border-b border-neutral-900 pb-3">
+                      <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest">Painel Operacional</span>
+                      <button
+                        onClick={() => {
+                          setSelectedLead(null);
+                          setDeployStep(null);
+                          setDeploying(false);
+                        }}
+                        className="p-1.5 rounded-lg bg-red-950/10 hover:bg-red-950/20 text-red-500 hover:text-red-400 border border-red-900/30 transition-all active:scale-95 shrink-0"
+                        title="Fechar detalhes"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
+
                     {/* Strategic Prompt display */}
                     <div className="space-y-3">
                       <div className="flex justify-between items-center">
