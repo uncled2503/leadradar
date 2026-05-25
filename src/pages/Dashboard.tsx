@@ -464,7 +464,7 @@ export const Dashboard: React.FC = () => {
         {/* Dynamic Inner Layout based on active tab */}
         {activeTab === "dashboard" ? (
           /* ================= NOVO DASHBOARD: APENAS RADAR E PESQUISA ================= */
-          <div className="flex-1 p-6 md:p-8 overflow-y-auto flex flex-col items-center justify-center max-w-4xl mx-auto w-full space-y-8 text-center relative z-10 animate-fade-in">
+          <div className="flex-1 p-6 md:p-8 flex flex-col items-center justify-center max-w-4xl mx-auto w-full space-y-8 text-center relative z-10 animate-fade-in overflow-hidden">
             <div className="space-y-3">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold bg-blue-950/40 text-blue-400 border border-blue-900/40 uppercase tracking-wider">
                 <Wifi className={`w-3.5 h-3.5 ${radarScanning ? "animate-pulse text-emerald-400" : ""}`} />
