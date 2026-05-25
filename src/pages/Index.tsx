@@ -10,10 +10,11 @@ import DashboardDemo from "@/components/DashboardDemo";
 import TodayOpportunities from "@/components/TodayOpportunities";
 import AiStrategyGenerator from "@/components/AiStrategyGenerator";
 import PricingSection from "@/components/PricingSection";
+import { supabase } from "@/integrations/supabase/client";
 import { 
   Radar, ArrowRight, Sparkles, Compass, Eye, AlertCircle, Flame, MessageSquare, X, Mail, ShieldCheck, FileText, Send, ChevronDown, Menu, User, LogOut
 } from "lucide-react";
-import { showSuccess } from "@/utils/toast";
+import { showSuccess, showError } from "@/utils/toast";
 
 const Index = () => {
   const navigate = useNavigate();
@@ -33,18 +34,43 @@ const Index = () => {
   const [contactEmail, setContactEmail] = useState("");
   const [contactMessage, setContactMessage] = useState("");
 
-  // Check login state on mount
+  // Check Supabase Auth State on Mount
   useEffect(() => {
-    const user = localStorage.getItem("current_user");
-    if (user) {
-      setCurrentUser(JSON.parse(user));
-    }
+    // Obter sessão atual
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (session?.user) {
+        setCurrentUser({
+          name: session.user.user_metadata?.first_name || session.user.email?.split("@")[0] || "Usuário",
+          email: session.user.email
+        });
+      }
+    });
+
+    // Ouvir mudanças de estado (Login, Logout, etc)
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (session?.user) {
+        setCurrentUser({
+          name: session.user.user_metadata?.first_name || session.user.email?.split("@")[0] || "Usuário",
+          email: session.user.email
+        });
+      } else {
+        setCurrentUser(null);
+      }
+    });
+
+    return () => {
+      subscription.unsubscribe();
+    };
   }, []);
 
-  const handleLogout = () => {
-    localStorage.removeItem("current_user");
-    setCurrentUser(null);
-    showSuccess("Você saiu da sua conta.");
+  const handleLogout = async () => {
+    try {
+      const { error } = await supabase.auth.signOut();
+      if (error) throw error;
+      showSuccess("Você saiu da sua conta.");
+    } catch (err: any) {
+      showError(err.message || "Erro ao efetuar logout.");
+    }
   };
 
   const handleSubscribe = (e: React.FormEvent) => {
@@ -458,7 +484,7 @@ const Index = () => {
             </div>
             <div className="space-y-4 text-xs text-neutral-400 leading-relaxed">
               <p>
-                Bem-vindo ao <strong>LeadRadar AI</strong>. Ao acessar nossa plataforma ou utilizar nossos simuladores de varredura, você concorda em cumprir e estar vinculado aos seguintes termos de uso.
+                Bem-vindo ao <strong>LeadRadar AI</strong>. Ao acessar nossa plataforma ou utilizar nossos simuladores de varredura, você concorda em cumprir e estar vulcanizado aos seguintes termos de uso.
               </p>
               <div className="space-y-2">
                 <h5 className="font-bold text-white">1. Propósito do Serviço</h5>
@@ -517,7 +543,7 @@ const Index = () => {
                 </p>
               </div>
               <div className="space-y-2">
-                <h5 className="font-bold text-white">2. Segurança de Contas e Acesso</h5>
+                <h5 className="font-bold text-white">2. Security de Contas e Acesso</h5>
                 <p>
                   As informações de cadastro (como e-mail e dados de acesso) são protegidas sob criptografia de ponta a ponta e nunca são compartilhadas com terceiros para fins de marketing ou publicidade externa.
                 </p>

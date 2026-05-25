@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import LeadRadarLogo from "@/components/LeadRadarLogo";
+import { supabase } from "@/integrations/supabase/client";
 import { showSuccess, showError } from "@/utils/toast";
 import { 
   Mail, Lock, User, ArrowRight, Eye, EyeOff, Sparkles, 
@@ -24,19 +25,26 @@ export const Auth: React.FC = () => {
   const [agreeTerms, setAgreeTerms] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  // Parse location state for initial tab
+  // Redireciona se o usuário já estiver logado
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (session) {
+        navigate("/");
+      }
+    });
+  }, [navigate]);
+
   useEffect(() => {
     if (location.state && (location.state as any).tab) {
       setActiveTab((location.state as any).tab);
     }
   }, [location]);
 
-  // Handle local simulation of registration and login
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
 
-    setTimeout(() => {
+    try {
       if (activeTab === "register") {
         if (!agreeTerms) {
           showError("Você precisa concordar com os Termos e Políticas de Privacidade.");
@@ -44,51 +52,50 @@ export const Auth: React.FC = () => {
           return;
         }
 
-        // Simula cadastro salvando no localStorage
-        const users = JSON.parse(localStorage.getItem("mock_users") || "[]");
-        if (users.some((u: any) => u.email === email)) {
-          showError("Este e-mail já está cadastrado.");
-          setLoading(false);
-          return;
-        }
+        const { data, error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: {
+            data: {
+              first_name: name,
+            }
+          }
+        });
 
-        users.push({ name, email, password });
-        localStorage.setItem("mock_users", JSON.stringify(users));
-        localStorage.setItem("current_user", JSON.stringify({ name, email }));
-        
-        showSuccess(`Conta criada com sucesso! Bem-vindo(a), ${name}!`);
-        navigate("/");
+        if (error) throw error;
+
+        showSuccess("Cadastro realizado com sucesso! Verifique seu e-mail ou faça login.");
+        setActiveTab("login");
       } else {
-        // Simula login
-        const users = JSON.parse(localStorage.getItem("mock_users") || "[]");
-        const foundUser = users.find((u: any) => u.email === email && u.password === password);
+        const { data, error } = await supabase.auth.signInWithPassword({
+          email,
+          password,
+        });
 
-        // Se for o primeiro acesso e o localStorage estiver vazio, cria usuário admin mock para facilitar testes
-        if (users.length === 0 && email === "admin@leadradar.ai" && password === "123456") {
-          const defaultUser = { name: "Administrador", email, password };
-          localStorage.setItem("mock_users", JSON.stringify([defaultUser]));
-          localStorage.setItem("current_user", JSON.stringify(defaultUser));
-          showSuccess("Login efetuado com sucesso! Bem-vindo de volta.");
-          navigate("/");
-          return;
-        }
+        if (error) throw error;
 
-        if (!foundUser) {
-          showError("Credenciais inválidas. Use admin@leadradar.ai e senha 123456 para testar.");
-          setLoading(false);
-          return;
-        }
-
-        localStorage.setItem("current_user", JSON.stringify(foundUser));
-        showSuccess(`Login efetuado com sucesso! Bem-vindo de volta, ${foundUser.name}.`);
+        showSuccess("Login efetuado com sucesso!");
         navigate("/");
       }
+    } catch (err: any) {
+      showError(err.message || "Ocorreu um erro ao processar a solicitação.");
+    } finally {
       setLoading(false);
-    }, 1200);
+    }
   };
 
-  const handleSocialLogin = (provider: string) => {
-    showSuccess(`Conectando com ${provider}...`);
+  const handleSocialLogin = async (provider: 'google' | 'github') => {
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider,
+        options: {
+          redirectTo: window.location.origin,
+        }
+      });
+      if (error) throw error;
+    } catch (err: any) {
+      showError(err.message || `Erro ao conectar com ${provider}`);
+    }
   };
 
   return (
@@ -161,14 +168,6 @@ export const Auth: React.FC = () => {
             </button>
           </div>
 
-          {/* Alert demo help */}
-          {activeTab === "login" && (
-            <div className="p-3 rounded-xl bg-blue-950/30 border border-blue-900/40 text-[10px] text-blue-300 flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 text-blue-400 flex-shrink-0" />
-              <span>Para testar, use <strong>admin@leadradar.ai</strong> e senha <strong>123456</strong></span>
-            </div>
-          )}
-
           {/* Auth form */}
           <form onSubmit={handleSubmit} className="space-y-4">
             {activeTab === "register" && (
@@ -206,15 +205,6 @@ export const Auth: React.FC = () => {
             <div className="space-y-1.5">
               <div className="flex justify-between items-center">
                 <label className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest block">Sua Senha</label>
-                {activeTab === "login" && (
-                  <button 
-                    type="button" 
-                    onClick={() => showSuccess("Link de redefinição enviado se o e-mail existir.")} 
-                    className="text-[10px] text-neutral-500 hover:text-white transition-colors"
-                  >
-                    Esqueceu a senha?
-                  </button>
-                )}
               </div>
               <div className="relative">
                 <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-500 w-4 h-4" />
@@ -280,14 +270,14 @@ export const Auth: React.FC = () => {
           {/* Social Sign In Buttons */}
           <div className="grid grid-cols-2 gap-3">
             <button
-              onClick={() => handleSocialLogin("Google")}
+              onClick={() => handleSocialLogin("google")}
               className="py-3 px-4 bg-black hover:bg-neutral-900 border border-neutral-900 hover:border-neutral-800 text-xs text-neutral-300 font-bold rounded-xl transition-all flex items-center justify-center gap-2"
             >
               <Chrome className="w-4 h-4 text-neutral-400" />
               Google
             </button>
             <button
-              onClick={() => handleSocialLogin("GitHub")}
+              onClick={() => handleSocialLogin("github")}
               className="py-3 px-4 bg-black hover:bg-neutral-900 border border-neutral-900 hover:border-neutral-800 text-xs text-neutral-300 font-bold rounded-xl transition-all flex items-center justify-center gap-2"
             >
               <Github className="w-4 h-4 text-neutral-400" />
