@@ -8,6 +8,7 @@ import BrandKit from "@/components/BrandKit";
 import DashboardDemo from "@/components/DashboardDemo";
 import TodayOpportunities from "@/components/TodayOpportunities";
 import AiStrategyGenerator from "@/components/AiStrategyGenerator";
+import PricingSection from "@/components/PricingSection";
 import { 
   Radar, ArrowRight, ShieldCheck, Sparkles, Zap, Target, Flame, 
   BarChart4, ArrowUpRight, Check, Play, MessageSquare, Compass, Eye, AlertCircle
@@ -40,8 +41,9 @@ const Index = () => {
             <nav className="hidden md:flex items-center gap-6">
               <a href="#oportunidades" className="text-sm text-neutral-400 hover:text-white transition-colors">Oportunidades</a>
               <a href="#como-funciona" className="text-sm text-neutral-400 hover:text-white transition-colors">Como Funciona</a>
-              <a href="#estrategia" className="text-sm text-neutral-400 hover:text-white transition-colors">IA que Mostra Como Fechar</a>
-              <a href="#simulador" className="text-sm text-neutral-400 hover:text-white transition-colors">Simulador de Ganhos</a>
+              <a href="#estrategia" className="text-sm text-neutral-400 hover:text-white transition-colors">Estratégia de IA</a>
+              <a href="#simulador" className="text-sm text-neutral-400 hover:text-white transition-colors">Ganhos</a>
+              <a href="#pricing" className="text-sm text-neutral-400 hover:text-white transition-colors">Planos</a>
             </nav>
           </div>
           <div className="flex items-center gap-4">
@@ -253,6 +255,9 @@ const Index = () => {
           <RoiCalculator />
         </div>
       </section>
+
+      {/* Premium Pricing Section */}
+      <PricingSection />
 
       {/* Footer */}
       <footer className="bg-neutral-950 border-t border-neutral-900 py-12 text-neutral-500 text-xs">
