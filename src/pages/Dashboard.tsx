@@ -8,7 +8,8 @@ import { showSuccess, showError } from "@/utils/toast";
 import {
   LayoutDashboard, Star, Trash2, Globe, Sparkles, ArrowRight,
   Settings, LogOut, FileText, Check, Copy, Rocket, Laptop,
-  MessageSquare, Search, ShieldCheck, AlertTriangle, Play, Loader2
+  MessageSquare, Search, ShieldCheck, AlertTriangle, Play, Loader2,
+  Compass
 } from "lucide-react";
 
 interface LeadOpportunity {
@@ -609,22 +610,22 @@ export const Dashboard: React.FC = () => {
 
                         {/* Micro-logs / Output message details */}
                         <div className="text-[10px] text-neutral-500 leading-relaxed space-y-1 font-mono">
-                          {deployStep === "thinking" && <p>> Analisando regras de CRO e mobile-first...</p>}
+                          {deployStep === "thinking" && <p>{"\u003E"} Analisando regras de CRO e mobile-first...</p>}
                           {deployStep === "building" && (
                             <>
-                              <p>> Estruturando index.tsx e tailwind.config.ts...</p>
-                              <p>> Injetando argumentos de copywriting persuasivos...</p>
+                              <p>{"\u003E"} Estruturando index.tsx e tailwind.config.ts...</p>
+                              <p>{"\u003E"} Injetando argumentos de copywriting persuasivos...</p>
                             </>
                           )}
                           {deployStep === "deploying" && (
                             <>
-                              <p>> Alocando CDN global para {selectedLead.subdomain}.leadradar.site...</p>
-                              <p>> Processando SSL de alta segurança...</p>
+                              <p>{"\u003E"} Alocando CDN global para {selectedLead.subdomain}.leadradar.site...</p>
+                              <p>{"\u003E"} Processando SSL de alta segurança...</p>
                             </>
                           )}
                           {deployStep === "ready" && (
                             <div className="space-y-2 pt-1">
-                              <p className="text-emerald-400 font-bold">> Landing page publicada com sucesso!</p>
+                              <p className="text-emerald-400 font-bold">{"\u003E"} Landing page publicada com sucesso!</p>
                               <div className="p-2.5 rounded-lg bg-neutral-900 border border-neutral-800 text-xs text-white select-all font-sans font-medium hover:border-neutral-700 transition-all">
                                 <a href={`https://${selectedLead.subdomain}.leadradar.site`} target="_blank" rel="noreferrer" className="flex items-center justify-between text-blue-400 hover:underline">
                                   <span>{selectedLead.subdomain}.leadradar.site</span>
