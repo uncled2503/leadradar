@@ -45,13 +45,22 @@ const Index = () => {
   };
 
   return (
-    <div className="min-h-screen bg-black text-white selection:bg-blue-500 selection:text-white font-sans antialiased overflow-x-hidden">
+    <div className="min-h-screen bg-[#030303] text-white selection:bg-blue-500 selection:text-white font-sans antialiased overflow-x-hidden relative">
       
-      {/* Cinematic Deep Ambient Glows */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[900px] h-[500px] bg-gradient-to-b from-blue-500/10 to-transparent rounded-full blur-[160px] pointer-events-none" />
+      {/* ================= BACKGROUND SYSTEM ================= */}
+      {/* 1. Subtle Cybernetic Grid Pattern */}
+      <div className="absolute inset-0 bg-[linear-gradient(to_right,#0f172a_1px,transparent_1px),linear-gradient(to_bottom,#0f172a_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_50%,#000_70%,transparent_100%)] opacity-20 pointer-events-none z-0" />
+      
+      {/* 2. Top-most Cinematic Soft Radial Glow (Blue & Indigo) */}
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[600px] bg-gradient-to-b from-blue-600/10 via-indigo-500/5 to-transparent rounded-full blur-[160px] pointer-events-none z-0" />
+      
+      {/* 3. Deep background neon glows to add multi-dimensional depth */}
+      <div className="absolute top-[1200px] left-[10%] w-[500px] h-[500px] bg-blue-500/5 rounded-full blur-[140px] pointer-events-none z-0 animate-pulse duration-[8000ms]" />
+      <div className="absolute top-[2200px] right-[5%] w-[600px] h-[600px] bg-indigo-500/5 rounded-full blur-[150px] pointer-events-none z-0 animate-pulse duration-[10000ms]" />
+      <div className="absolute top-[3500px] left-1/3 w-[500px] h-[500px] bg-emerald-500/3 rounded-full blur-[140px] pointer-events-none z-0" />
 
       {/* Header Navigation */}
-      <header className="border-b border-neutral-900 bg-black/40 backdrop-blur-md sticky top-0 z-50">
+      <header className="border-b border-neutral-900/60 bg-black/40 backdrop-blur-md sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <div className="flex items-center gap-8">
             <LeadRadarLogo size={34} glow={true} />
@@ -79,13 +88,10 @@ const Index = () => {
       </header>
 
       {/* Hero Section - Highly Spacious & Cinematic */}
-      <section className="relative pt-24 pb-28 lg:pt-36 lg:pb-40 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Subtle grid pattern behind the hero */}
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-[600px] bg-[radial-gradient(ellipse_60%_50%_at_50%_0%,rgba(59,130,246,0.03),transparent)] pointer-events-none" />
-
+      <section className="relative pt-24 pb-28 lg:pt-36 lg:pb-40 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 z-10">
         <div className="text-center max-w-4xl mx-auto space-y-8">
           
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-[11px] font-bold bg-neutral-950 border border-neutral-900 text-blue-400 shadow-xl">
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-[11px] font-bold bg-neutral-950/80 border border-neutral-900/60 text-blue-400 shadow-xl backdrop-blur-sm">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
             <span>Sistema Inteligente de Prospecção Comercial Local</span>
           </div>
@@ -99,18 +105,18 @@ const Index = () => {
             Encontre empresas prontas para fechar, gere estratégias automaticamente e descubra oportunidades antes da concorrência.
           </p>
 
-          <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row gap-2 max-w-md mx-auto pt-4">
+          <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row gap-2 max-w-md mx-auto pt-4 relative">
             <input
               type="email"
               required
               value={demoEmail}
               onChange={(e) => setDemoEmail(e.target.value)}
               placeholder="Seu e-mail profissional"
-              className="flex-1 bg-neutral-950 border border-neutral-900 focus:border-blue-500 rounded-xl px-4 py-3 text-xs text-white placeholder-neutral-600 transition-all outline-none"
+              className="flex-1 bg-neutral-950/90 border border-neutral-900/80 focus:border-blue-500 rounded-xl px-4 py-3 text-xs text-white placeholder-neutral-600 transition-all outline-none backdrop-blur-md"
             />
             <button
               type="submit"
-              className="py-3 px-5 bg-white hover:bg-neutral-200 text-black rounded-xl font-bold text-xs transition-all flex items-center justify-center gap-2 whitespace-nowrap"
+              className="py-3 px-5 bg-white hover:bg-neutral-200 text-black rounded-xl font-bold text-xs transition-all flex items-center justify-center gap-2 whitespace-nowrap shadow-lg shadow-white/5"
             >
               Acessar Scanner
               <ArrowRight className="w-3.5 h-3.5" />
@@ -121,17 +127,17 @@ const Index = () => {
       </section>
 
       {/* Spacing System & Heart Section: Today Opportunities */}
-      <section id="oportunidades" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20 border-t border-neutral-950">
+      <section id="oportunidades" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20 border-t border-neutral-900/40 relative z-10">
         <TodayOpportunities />
       </section>
 
       {/* NEW/CORE: Heart of the Product - AI Strategy Section Showcase */}
-      <section id="estrategia" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-24 border-t border-neutral-950">
+      <section id="estrategia" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-24 border-t border-neutral-900/40 relative z-10">
         <AiStrategyGenerator />
       </section>
 
       {/* Interactive Tabs Center (The Live Dashboard/Radar Showroom) */}
-      <section id="dashboard" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+      <section id="dashboard" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20 relative z-10">
         <div className="text-center mb-12 space-y-2">
           <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
             Varredura e Detecção Dinâmica
@@ -143,7 +149,7 @@ const Index = () => {
 
         {/* Tab Switcher Buttons */}
         <div className="flex justify-center mb-8">
-          <div className="bg-neutral-950 p-1.5 rounded-2xl border border-neutral-900 flex gap-1">
+          <div className="bg-neutral-950/80 p-1.5 rounded-2xl border border-neutral-900 flex gap-1 backdrop-blur-md">
             <button
               onClick={() => setActiveTab("demo")}
               className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
@@ -186,7 +192,7 @@ const Index = () => {
       </section>
 
       {/* Simple How it Works section */}
-      <section id="como-funciona" className="bg-neutral-950/40 border-y border-neutral-900 py-24 relative">
+      <section id="como-funciona" className="bg-neutral-950/20 border-y border-neutral-900/60 py-24 relative z-10 backdrop-blur-[2px]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-16 space-y-3">
             <span className="text-xs font-bold text-blue-400 uppercase tracking-widest block">
@@ -232,15 +238,17 @@ const Index = () => {
       </section>
 
       {/* Simulator Section */}
-      <section id="simulador" className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-24">
+      <section id="simulador" className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-24 relative z-10">
         <RoiCalculator />
       </section>
 
       {/* Premium Pricing Section */}
-      <PricingSection />
+      <div className="relative z-10">
+        <PricingSection />
+      </div>
 
       {/* Footer */}
-      <footer className="bg-black border-t border-neutral-900 py-12 text-neutral-500 text-xs">
+      <footer className="bg-black/80 border-t border-neutral-900 py-12 text-neutral-500 text-xs relative z-10 backdrop-blur-md">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="flex items-center gap-3">
             <LeadRadarLogo size={28} glow={false} />
@@ -274,15 +282,11 @@ const Index = () => {
       {/* 1. TERMS OF SERVICE MODAL */}
       {isTermsOpen && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-          {/* Glass Overlay backdrop */}
           <div 
             className="absolute inset-0 bg-black/80 backdrop-blur-md transition-opacity"
             onClick={() => setIsTermsOpen(false)}
           />
-          
-          {/* Modal Container */}
           <div className="bg-neutral-950 border border-neutral-900 rounded-3xl p-6 md:p-8 max-w-lg w-full relative z-10 shadow-2xl overflow-y-auto max-h-[85vh] animate-fade-in">
-            {/* Header */}
             <div className="flex justify-between items-start border-b border-neutral-900 pb-4 mb-6">
               <div className="flex items-center gap-2 text-blue-400">
                 <FileText className="w-5 h-5" />
@@ -295,34 +299,28 @@ const Index = () => {
                 <X className="w-4 h-4" />
               </button>
             </div>
-
-            {/* Content */}
             <div className="space-y-4 text-xs text-neutral-400 leading-relaxed">
               <p>
                 Bem-vindo ao <strong>LeadRadar AI</strong>. Ao acessar nossa plataforma ou utilizar nossos simuladores de varredura, você concorda em cumprir e estar vinculado aos seguintes termos de uso.
               </p>
-              
               <div className="space-y-2">
                 <h5 className="font-bold text-white">1. Propósito do Serviço</h5>
                 <p>
                   O LeadRadar AI atua como um agregador de inteligência pública e simulação de prospecção comercial B2B. Nossas análises de presença de mercado e scores de conversão são baseados em algoritmos e dados disponíveis publicamente na web.
                 </p>
               </div>
-
               <div className="space-y-2">
                 <h5 className="font-bold text-white">2. Uso Permitido</h5>
                 <p>
                   Os scripts de vendas, prompts gerados pela nossa inteligência artificial e relatórios de auditoria destinam-se exclusivamente para auxílio no processo comercial do usuário contratante, sendo proibida sua revenda direta como sistema proprietário concorrente.
                 </p>
               </div>
-
               <div className="space-y-2">
                 <h5 className="font-bold text-white">3. Limitação de Responsabilidade</h5>
                 <p>
                   Não garantimos o fechamento de contratos ou taxas de conversão fixas. O sucesso das abordagens comerciais depende integralmente da execução do operador de vendas e das condições individuais de cada negócio prospectado.
                 </p>
               </div>
-
               <p className="pt-4 border-t border-neutral-900 text-[11px] text-neutral-500">
                 Última atualização: Maio de 2026. LeadRadar AI Tech System.
               </p>
@@ -334,15 +332,11 @@ const Index = () => {
       {/* 2. PRIVACY POLICY MODAL */}
       {isPrivacyOpen && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-          {/* Glass Overlay backdrop */}
           <div 
             className="absolute inset-0 bg-black/80 backdrop-blur-md transition-opacity"
             onClick={() => setIsPrivacyOpen(false)}
           />
-          
-          {/* Modal Container */}
           <div className="bg-neutral-950 border border-neutral-900 rounded-3xl p-6 md:p-8 max-w-lg w-full relative z-10 shadow-2xl overflow-y-auto max-h-[85vh] animate-fade-in">
-            {/* Header */}
             <div className="flex justify-between items-start border-b border-neutral-900 pb-4 mb-6">
               <div className="flex items-center gap-2 text-emerald-400">
                 <ShieldCheck className="w-5 h-5" />
@@ -355,34 +349,28 @@ const Index = () => {
                 <X className="w-4 h-4" />
               </button>
             </div>
-
-            {/* Content */}
             <div className="space-y-4 text-xs text-neutral-400 leading-relaxed">
               <p>
                 Sua privacidade é nossa prioridade absoluta. Esta declaração descreve como coletamos, protegemos e utilizamos dados no ecossistema <strong>LeadRadar AI</strong>.
               </p>
-              
               <div className="space-y-2">
                 <h5 className="font-bold text-white">1. Coleta de Informações Públicas</h5>
                 <p>
                   Nosso sistema realiza a indexação exclusivamente de dados públicos de empresas locais (disponíveis em mapas, redes sociais abertas e registros comerciais de domínio público). Não realizamos coleta de dados pessoais sensíveis ou privados de indivíduos sem consentimento prévio.
                 </p>
               </div>
-
               <div className="space-y-2">
                 <h5 className="font-bold text-white">2. Segurança de Contas e Acesso</h5>
                 <p>
                   As informações de cadastro (como e-mail e dados de acesso) são protegidas sob criptografia de ponta a ponta e nunca são compartilhadas com terceiros para fins de marketing ou publicidade externa.
                 </p>
               </div>
-
               <div className="space-y-2">
                 <h5 className="font-bold text-white">3. Cookies e Rastreamento</h5>
                 <p>
                   Utilizamos identificadores temporários e cookies para preservar o estado do painel de simulação interativa, histórico de oportunidades copiadas e melhoria da velocidade de carregamento da plataforma.
                 </p>
               </div>
-
               <p className="pt-4 border-t border-neutral-900 text-[11px] text-neutral-500">
                 Seus dados estão protegidos em conformidade com as principais diretrizes de privacidade de dados locais.
               </p>
@@ -394,15 +382,11 @@ const Index = () => {
       {/* 3. CONTACT FORM MODAL */}
       {isContactOpen && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-          {/* Glass Overlay backdrop */}
           <div 
             className="absolute inset-0 bg-black/80 backdrop-blur-md transition-opacity"
             onClick={() => setIsContactOpen(false)}
           />
-          
-          {/* Modal Container */}
           <div className="bg-neutral-950 border border-neutral-900 rounded-3xl p-6 md:p-8 max-w-md w-full relative z-10 shadow-2xl animate-fade-in">
-            {/* Header */}
             <div className="flex justify-between items-start border-b border-neutral-900 pb-4 mb-6">
               <div className="flex items-center gap-2 text-blue-400">
                 <Mail className="w-5 h-5" />
@@ -415,8 +399,6 @@ const Index = () => {
                 <X className="w-4 h-4" />
               </button>
             </div>
-
-            {/* Form */}
             <form onSubmit={handleContactSubmit} className="space-y-4">
               <div className="space-y-1">
                 <label className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest block">Nome Completo</label>
@@ -429,7 +411,6 @@ const Index = () => {
                   className="w-full bg-neutral-900 border border-neutral-800 focus:border-blue-500 rounded-xl px-3 py-2 text-xs text-white placeholder-neutral-600 transition-all outline-none"
                 />
               </div>
-
               <div className="space-y-1">
                 <label className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest block">E-mail Corporativo</label>
                 <input
@@ -441,7 +422,6 @@ const Index = () => {
                   className="w-full bg-neutral-900 border border-neutral-800 focus:border-blue-500 rounded-xl px-3 py-2 text-xs text-white placeholder-neutral-600 transition-all outline-none"
                 />
               </div>
-
               <div className="space-y-1">
                 <label className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest block">Mensagem</label>
                 <textarea
@@ -453,7 +433,6 @@ const Index = () => {
                   className="w-full bg-neutral-900 border border-neutral-800 focus:border-blue-500 rounded-xl p-3 text-xs text-white placeholder-neutral-600 transition-all outline-none resize-none"
                 />
               </div>
-
               <button
                 type="submit"
                 className="w-full mt-2 py-3 bg-white hover:bg-neutral-200 text-black rounded-xl font-bold text-xs transition-all flex items-center justify-center gap-2 shadow-lg"
