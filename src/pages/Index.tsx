@@ -10,13 +10,14 @@ import TodayOpportunities from "@/components/TodayOpportunities";
 import AiStrategyGenerator from "@/components/AiStrategyGenerator";
 import PricingSection from "@/components/PricingSection";
 import { 
-  Radar, ArrowRight, Sparkles, Compass, Eye, AlertCircle, Flame, MessageSquare, X, Mail, ShieldCheck, FileText, Send
+  Radar, ArrowRight, Sparkles, Compass, Eye, AlertCircle, Flame, MessageSquare, X, Mail, ShieldCheck, FileText, Send, ChevronDown
 } from "lucide-react";
 import { showSuccess } from "@/utils/toast";
 
 const Index = () => {
   const [activeTab, setActiveTab] = useState<"demo" | "radar" | "brand">("demo");
   const [demoEmail, setDemoEmail] = useState("");
+  const [openFaq, setOpenFaq] = useState<number | null>(null);
 
   // Footer Modals State
   const [isTermsOpen, setIsTermsOpen] = useState(false);
@@ -31,7 +32,7 @@ const Index = () => {
   const handleSubscribe = (e: React.FormEvent) => {
     e.preventDefault();
     if (!demoEmail.trim()) return;
-    showSuccess("Acesso prioritário solicitado!");
+    showSuccess("Acesso prioritário solicitado com sucesso!");
     setDemoEmail("");
   };
 
@@ -44,6 +45,21 @@ const Index = () => {
     setIsContactOpen(false);
   };
 
+  const faqData = [
+    {
+      q: "Como o LeadRadar AI detecta as empresas?",
+      a: "Utilizamos web crawlers avançados que mapeiam registros de mapas geolocalizados, mídias sociais e APIs de SEO para diagnosticar automaticamente gargalos de carregamento, falta de canais de contato ou pixéis de conversão inativos."
+    },
+    {
+      q: "Eu preciso saber programar para usar os prompts de IA?",
+      a: "Não! Os prompts gerados são 100% calibrados para ferramentas visuais no-code de nova geração (como v0.dev ou Bolt.new) ou ChatGPT. Basta copiar, colar e a interface do site é gerada instantaneamente para você apresentar ao cliente."
+    },
+    {
+      q: "Quanto eu consigo cobrar por cada site corrigido?",
+      a: "Nossos usuários cobram em média entre R$ 2.500 e R$ 6.000 por cada site institucional responsivo de alta performance, dependendo do nicho de atuação e do faturamento offline da marca."
+    }
+  ];
+
   return (
     <div className="min-h-screen bg-[#030303] text-white selection:bg-blue-500 selection:text-white font-sans antialiased overflow-x-hidden relative">
       
@@ -51,10 +67,10 @@ const Index = () => {
       {/* 1. Subtle Cybernetic Grid Pattern */}
       <div className="absolute inset-0 bg-[linear-gradient(to_right,#0f172a_1px,transparent_1px),linear-gradient(to_bottom,#0f172a_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_50%,#000_70%,transparent_100%)] opacity-20 pointer-events-none z-0" />
       
-      {/* 2. Top-most Cinematic Soft Radial Glow (Blue & Indigo) */}
+      {/* 2. Top-most Cinematic Soft Radial Glow */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[600px] bg-gradient-to-b from-blue-600/10 via-indigo-500/5 to-transparent rounded-full blur-[160px] pointer-events-none z-0" />
       
-      {/* 3. Deep background neon glows to add multi-dimensional depth */}
+      {/* 3. Deep background neon glows */}
       <div className="absolute top-[1200px] left-[10%] w-[500px] h-[500px] bg-blue-500/5 rounded-full blur-[140px] pointer-events-none z-0 animate-pulse duration-[8000ms]" />
       <div className="absolute top-[2200px] right-[5%] w-[600px] h-[600px] bg-indigo-500/5 rounded-full blur-[150px] pointer-events-none z-0 animate-pulse duration-[10000ms]" />
       <div className="absolute top-[3500px] left-1/3 w-[500px] h-[500px] bg-emerald-500/3 rounded-full blur-[140px] pointer-events-none z-0" />
@@ -101,7 +117,7 @@ const Index = () => {
             <span className="text-transparent bg-clip-text bg-gradient-to-b from-white via-neutral-100 to-neutral-400">inteligência artificial.</span>
           </h1>
 
-          <p className="text-base sm:text-lg text-neutral-400 max-w-xl mx-auto leading-relaxed">
+          <p className="text-base sm:text-lg text-neutral-400 max-w-xl mx-auto leading-relaxed font-normal">
             Encontre empresas prontas para fechar, gere estratégias automaticamente e descubra oportunidades antes da concorrência.
           </p>
 
@@ -112,11 +128,11 @@ const Index = () => {
               value={demoEmail}
               onChange={(e) => setDemoEmail(e.target.value)}
               placeholder="Seu e-mail profissional"
-              className="flex-1 bg-neutral-950/90 border border-neutral-900/80 focus:border-blue-500 rounded-xl px-4 py-3 text-xs text-white placeholder-neutral-600 transition-all outline-none backdrop-blur-md"
+              className="flex-1 bg-neutral-950/90 border border-neutral-900/80 focus:border-blue-500 rounded-xl px-4 py-3.5 text-xs text-white placeholder-neutral-600 transition-all outline-none backdrop-blur-md"
             />
             <button
               type="submit"
-              className="py-3 px-5 bg-white hover:bg-neutral-200 text-black rounded-xl font-bold text-xs transition-all flex items-center justify-center gap-2 whitespace-nowrap shadow-lg shadow-white/5"
+              className="py-3.5 px-6 bg-white hover:bg-neutral-200 text-black rounded-xl font-bold text-xs transition-all flex items-center justify-center gap-2 whitespace-nowrap shadow-lg shadow-white/5 hover:translate-y-[-1px]"
             >
               Acessar Scanner
               <ArrowRight className="w-3.5 h-3.5" />
@@ -246,6 +262,37 @@ const Index = () => {
       <div className="relative z-10">
         <PricingSection />
       </div>
+
+      {/* Modern & High Contrast FAQ Section */}
+      <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-24 relative z-10 border-t border-neutral-900/60">
+        <div className="text-center mb-12 space-y-3">
+          <span className="text-xs font-bold text-blue-400 uppercase tracking-widest block">Dúvidas Frequentes</span>
+          <h2 className="text-3xl font-extrabold text-white tracking-tight">Perguntas Respondidas</h2>
+        </div>
+        <div className="space-y-4">
+          {faqData.map((item, idx) => (
+            <div 
+              key={idx} 
+              className="bg-neutral-950 border border-neutral-900 rounded-2xl overflow-hidden transition-all duration-300"
+            >
+              <button
+                onClick={() => setOpenFaq(openFaq === idx ? null : idx)}
+                className="w-full p-5 flex items-center justify-between text-left text-sm font-bold text-white hover:text-blue-400 transition-colors focus:outline-none"
+              >
+                <span>{item.q}</span>
+                <ChevronDown className={`w-4 h-4 text-neutral-500 transition-transform duration-300 ${openFaq === idx ? "rotate-180 text-blue-400" : ""}`} />
+              </button>
+              <div 
+                className={`transition-all duration-300 ease-in-out ${
+                  openFaq === idx ? "max-h-40 border-t border-neutral-900/40 p-5 opacity-100" : "max-h-0 opacity-0 overflow-hidden"
+                }`}
+              >
+                <p className="text-xs text-neutral-400 leading-relaxed">{item.a}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
 
       {/* Footer */}
       <footer className="bg-black/80 border-t border-neutral-900 py-12 text-neutral-500 text-xs relative z-10 backdrop-blur-md">
