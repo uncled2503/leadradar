@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import { Sparkles, Check, Copy, Terminal, Bot, Zap, AlertCircle } from "lucide-react";
+import { Sparkles, Check, Copy, Terminal, Bot, Zap, AlertCircle, Eye, Monitor, Smartphone, MessageSquare } from "lucide-react";
 import { showSuccess } from "@/utils/toast";
 
 interface BusinessStrategy {
@@ -60,6 +60,7 @@ export const AiStrategyGenerator: React.FC = () => {
   const [analyzing, setAnalyzing] = useState(false);
   const [typedPrompt, setTypedPrompt] = useState("");
   const [copied, setCopied] = useState(false);
+  const [viewMode, setViewMode] = useState<"prompt" | "preview">("preview");
   
   const terminalRef = useRef<HTMLDivElement>(null);
 
@@ -81,12 +82,11 @@ export const AiStrategyGenerator: React.FC = () => {
     return () => clearInterval(interval);
   }, [selected, analyzing]);
 
-  // Efeito de UX inteligente para manter o scroll focado no final do prompt que está sendo digitado
   useEffect(() => {
-    if (terminalRef.current) {
+    if (terminalRef.current && viewMode === "prompt") {
       terminalRef.current.scrollTop = terminalRef.current.scrollHeight;
     }
-  }, [typedPrompt]);
+  }, [typedPrompt, viewMode]);
 
   const handleSelect = (strategy: BusinessStrategy) => {
     setAnalyzing(true);
@@ -208,30 +208,200 @@ export const AiStrategyGenerator: React.FC = () => {
               </div>
             </div>
 
-            {/* AI Generator prompt terminal (Right 7 cols) */}
+            {/* AI Generator prompt terminal & LIVE PREVIEW (Right 7 cols) */}
             <div className="lg:col-span-7 bg-neutral-950 border border-neutral-900 rounded-3xl p-6 lg:p-8 flex flex-col justify-between shadow-2xl relative">
-              <div className="space-y-5">
-                <div className="flex items-center justify-between border-b border-neutral-900 pb-4">
+              <div className="space-y-5 flex-1 flex flex-col">
+                <div className="flex items-center justify-between border-b border-neutral-900 pb-4 flex-wrap gap-2">
                   <span className="text-xs font-bold text-blue-400 uppercase tracking-wider flex items-center gap-2">
                     <Terminal className="w-4 h-4" />
                     Engenharia de Prompt Ativa
                   </span>
-                  <span className="text-[10px] bg-neutral-900 px-2.5 py-0.5 rounded text-neutral-400 border border-neutral-850">
-                    SaaS Engine
-                  </span>
+                  
+                  {/* View mode switcher */}
+                  <div className="flex bg-neutral-900/80 border border-neutral-800 p-1 rounded-xl">
+                    <button
+                      onClick={() => setViewMode("preview")}
+                      className={`px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase transition-all flex items-center gap-1.5 ${
+                        viewMode === "preview"
+                          ? "bg-blue-600 text-white"
+                          : "text-neutral-400 hover:text-white"
+                      }`}
+                    >
+                      <Eye className="w-3.5 h-3.5" />
+                      Prévia do Site
+                    </button>
+                    <button
+                      onClick={() => setViewMode("prompt")}
+                      className={`px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase transition-all flex items-center gap-1.5 ${
+                        viewMode === "prompt"
+                          ? "bg-blue-600 text-white"
+                          : "text-neutral-400 hover:text-white"
+                      }`}
+                    >
+                      <Terminal className="w-3.5 h-3.5" />
+                      Prompt de IA
+                    </button>
+                  </div>
                 </div>
 
-                {/* Padronização do container de prompt: Altura fixa, rolagem vertical e auto-scroll no final */}
-                <div 
-                  ref={terminalRef}
-                  className="bg-black/80 border border-neutral-900 rounded-2xl p-5 font-mono text-[11px] text-neutral-300 leading-relaxed h-[280px] relative overflow-y-auto select-all selection:bg-blue-500/30 scroll-smooth"
-                >
-                  <span className="absolute top-3 right-3 flex h-2.5 w-2.5 z-20">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75" />
-                    <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-blue-500" />
-                  </span>
-                  <p className="whitespace-pre-wrap">{typedPrompt}</p>
-                </div>
+                {/* Padronização do container de prompt / prévia */}
+                {viewMode === "prompt" ? (
+                  <div 
+                    ref={terminalRef}
+                    className="bg-black/80 border border-neutral-900 rounded-2xl p-5 font-mono text-[11px] text-neutral-300 leading-relaxed h-[280px] relative overflow-y-auto select-all selection:bg-blue-500/30 scroll-smooth"
+                  >
+                    <span className="absolute top-3 right-3 flex h-2.5 w-2.5 z-20">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75" />
+                      <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-blue-500" />
+                    </span>
+                    <p className="whitespace-pre-wrap">{typedPrompt}</p>
+                  </div>
+                ) : (
+                  /* LIVE MOCKUP PREVIEWS DIRECTLY RENDERED */
+                  <div className="border border-neutral-900 rounded-2xl h-[280px] bg-neutral-950 overflow-y-auto relative text-left">
+                    {/* Simulated browser frame bar */}
+                    <div className="sticky top-0 left-0 right-0 bg-neutral-900 border-b border-neutral-850 px-4 py-2 flex items-center justify-between z-30">
+                      <div className="flex gap-1.5">
+                        <span className="w-2 h-2 rounded-full bg-red-500" />
+                        <span className="w-2 h-2 rounded-full bg-amber-500" />
+                        <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                      </div>
+                      <div className="bg-black/40 border border-neutral-850 rounded-md py-0.5 px-3 text-[9px] font-mono text-neutral-400 truncate max-w-[200px]">
+                        {selected.id === "st-1" && "sushiprime.com.br"}
+                        {selected.id === "st-2" && "sorrisoclean.odo.br"}
+                        {selected.id === "st-3" && "alphaboxcf.com"}
+                      </div>
+                      <div className="flex items-center gap-1.5 text-neutral-500">
+                        <Smartphone className="w-3 h-3 text-blue-400" />
+                        <span className="text-[9px] font-mono">Mobile view</span>
+                      </div>
+                    </div>
+
+                    {/* Live Preview content based on active strategy */}
+                    <div className="p-4 relative">
+                      {selected.id === "st-1" && (
+                        /* SUSHI PRIME LUXURY DARK DESIGN PREVIEW */
+                        <div className="bg-black text-white font-sans text-xs space-y-6 rounded-xl overflow-hidden p-1 border border-neutral-900">
+                          {/* Top Brand Banner */}
+                          <div className="flex justify-between items-center py-2 px-3 border-b border-neutral-900 bg-neutral-950">
+                            <span className="font-extrabold tracking-tight text-white flex items-center gap-1">
+                              🍣 Sushi<span className="text-[#FF5330]">Prime</span>
+                            </span>
+                            <span className="text-[9px] px-2 py-0.5 rounded bg-amber-950/60 border border-amber-900 text-amber-400 font-bold">
+                              OPEN
+                            </span>
+                          </div>
+                          
+                          {/* Hero presentation */}
+                          <div className="text-center py-4 space-y-3 px-2">
+                            <h5 className="text-sm font-black text-white tracking-tight uppercase">
+                              O melhor da culinária japonesa na sua mesa em até <span className="text-[#FF5330] underline">40 minutos</span>
+                            </h5>
+                            <p className="text-[10px] text-neutral-400 leading-relaxed">
+                              Ingredientes premium selecionados diariamente por sushimen profissionais.
+                            </p>
+                            <button className="w-full py-2.5 px-4 bg-[#FF5330] hover:bg-orange-600 text-white font-black text-[10px] rounded-lg tracking-wider uppercase transition-all flex items-center justify-center gap-1">
+                              <MessageSquare className="w-3.5 h-3.5" /> Pedir Agora via WhatsApp (10% OFF)
+                            </button>
+                          </div>
+
+                          {/* Interactive highlights */}
+                          <div className="space-y-3 px-2">
+                            <span className="text-[9px] font-bold text-neutral-500 uppercase tracking-widest block">Mais pedidos de hoje</span>
+                            <div className="grid grid-cols-2 gap-2">
+                              <div className="p-2 rounded-lg bg-neutral-900 border border-neutral-850 text-center">
+                                <span className="block font-bold">Temaki Filadélfia</span>
+                                <span className="block text-[#FF5330] font-black text-[10px] mt-1">R$ 29,90</span>
+                              </div>
+                              <div className="p-2 rounded-lg bg-neutral-900 border border-neutral-850 text-center">
+                                <span className="block font-bold">Combo 20 Peças</span>
+                                <span className="block text-[#FF5330] font-black text-[10px] mt-1">R$ 54,90</span>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+
+                      {selected.id === "st-2" && (
+                        /* SORRISO & ARTE DE LUXO CLEAN BLUE/GOLD MOCKUP */
+                        <div className="bg-white text-neutral-900 font-sans text-xs space-y-6 rounded-xl overflow-hidden p-1 border border-neutral-100 shadow-md">
+                          {/* Navbar header */}
+                          <div className="flex justify-between items-center py-2.5 px-3 border-b border-neutral-100 bg-neutral-50/50">
+                            <span className="font-bold text-[#0F172A] flex items-center gap-1">
+                              🦷 Sorriso<span className="text-[#D4AF37]">&Arte</span>
+                            </span>
+                            <span className="text-[9px] px-2 py-0.5 rounded bg-emerald-100 border border-emerald-200 text-emerald-800 font-bold">
+                              CRM ATIVO
+                            </span>
+                          </div>
+
+                          {/* Hero transformation content */}
+                          <div className="text-center py-4 space-y-3 px-2">
+                            <h5 className="text-sm font-bold text-[#0F172A] tracking-tight leading-snug">
+                              Recupere a segurança para sorrir com implantes de alta tecnologia
+                            </h5>
+                            <p className="text-[10px] text-neutral-500 leading-relaxed">
+                              Procedimento rápido, indolor e com simulação digital 3D do seu sorriso.
+                            </p>
+                            <button className="w-full py-2.5 px-4 bg-[#0F172A] hover:bg-black text-white font-bold text-[10px] rounded-lg transition-all flex items-center justify-center gap-1.5 shadow-md">
+                              Agendar Minha Avaliação pelo WhatsApp
+                            </button>
+                          </div>
+
+                          {/* Specialties Showcase */}
+                          <div className="space-y-2.5 px-2 pb-2">
+                            <span className="text-[9px] font-bold text-neutral-400 uppercase tracking-widest block">Nossos Tratamentos</span>
+                            <div className="p-3 bg-neutral-50 border border-neutral-100 rounded-lg flex items-center justify-between">
+                              <div>
+                                <span className="font-bold text-[#0F172A] block">Lentes de Contato Dental</span>
+                                <span className="text-[9px] text-neutral-500 mt-0.5 block">Procedimento em 2 sessões</span>
+                              </div>
+                              <span className="text-xs font-bold text-[#D4AF37]">Premium ★</span>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+
+                      {selected.id === "st-3" && (
+                        /* CROSSFIT ALPHA BOX ACCELERATED BRUTALIST DESIGN */
+                        <div className="bg-[#121212] text-white font-mono text-xs space-y-6 rounded-xl overflow-hidden p-1 border border-neutral-800">
+                          {/* Hero Brutalist Banner */}
+                          <div className="flex justify-between items-center py-2 px-3 border-b border-neutral-800 bg-[#1A1A1A]">
+                            <span className="font-black italic text-[#D2FF26]">
+                              ⚡ ALPHA BOX
+                            </span>
+                            <span className="text-[9px] px-2 py-0.5 rounded bg-[#D2FF26] text-black font-extrabold uppercase">
+                              GRÁTIS
+                            </span>
+                          </div>
+
+                          {/* Headline block */}
+                          <div className="p-4 text-center space-y-4">
+                            <h5 className="text-sm font-black italic text-white tracking-tight uppercase leading-none">
+                              SAIA DA ROTINA E RESERVA SUA AULA EXPERIMENTAL GRATUITA HOJE
+                            </h5>
+                            <p className="text-[10px] font-sans text-neutral-400 leading-relaxed">
+                              Conquiste o melhor condicionamento da sua vida no Box mais completo de treinamento de alta intensidade.
+                            </p>
+
+                            {/* Simulated Quick Sign Up input */}
+                            <div className="space-y-2 pt-2 text-left font-sans">
+                              <input 
+                                type="text" 
+                                placeholder="Seu WhatsApp" 
+                                disabled
+                                className="w-full bg-[#1A1A1A] border border-neutral-800 rounded-lg px-3 py-2 text-[10px] outline-none text-white cursor-not-allowed" 
+                              />
+                              <button className="w-full py-2.5 px-4 bg-[#D2FF26] text-black font-extrabold text-[10px] rounded-lg tracking-wider uppercase flex items-center justify-center gap-1 hover:brightness-110">
+                                Quero Minha Aula Experimental
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
               </div>
 
               {/* Action layout */}
