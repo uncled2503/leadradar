@@ -127,6 +127,7 @@ const FALLBACK_CITIES = [
 ];
 
 const POPULAR_NICHES = [
+  "Qualquer Nicho",
   "Restaurantes & Gastronomia",
   "Clínicas Odontológicas",
   "Hamburguerias & Pizzarias",
@@ -138,7 +139,16 @@ const POPULAR_NICHES = [
   "Escritórios de Advocacia",
   "Imobiliárias & Corretores",
   "Oficinas Mecânicas",
-  "Arquitetura & Design"
+  "Arquitetura & Design",
+  "Lojas de Roupas & Varejo",
+  "Supermercados & Hortifruti",
+  "Hotéis, Pousadas & Turismo",
+  "Concessionárias & Revenda de Carros",
+  "Contabilidade & Consultoria",
+  "Casas de Festas & Buffet",
+  "Móveis Planejados & Marcenarias",
+  "Sorveterias, Cafeterias & Docerias",
+  "Fotografia, Cinema & Produtoras"
 ];
 
 export const Dashboard: React.FC = () => {
@@ -168,7 +178,7 @@ export const Dashboard: React.FC = () => {
   const [radarScanning, setRadarScanning] = useState(false);
   const [radarAngle, setRadarAngle] = useState(0);
   const [radarLogs, setRadarLogs] = useState<string[]>([]);
-  const [scanNiche, setScanNiche] = useState("Restaurantes & Gastronomia");
+  const [scanNiche, setScanNiche] = useState("Qualquer Nicho");
   const [scanCity, setScanCity] = useState("São Paulo, SP");
   const [citySuggestions, setCitySuggestions] = useState<string[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
