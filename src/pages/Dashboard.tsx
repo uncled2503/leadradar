@@ -109,7 +109,7 @@ const initialLeads: LeadOpportunity[] = [
     improvements: [
       "Plataforma responsiva para agendamento de banho e tosa online",
       "Integração de clube de benefícios para assinantes recorrentes",
-      "Galeria de fotos com otimização leve de SEO de imagens locais"
+      "Galeria de fotos com otimização leve of SEO de imagens locais"
     ],
     prompt: "Desenvolva o código completo de um site de agendamento rápido de serviços veterinários para o 'Pet Shop Amigo Fiel'. Estilo moderno, limpo, amigável e focado em alta velocidade de resposta no celular.",
     contactPerson: "Clara (Gerente Geral)",
@@ -346,6 +346,12 @@ export const Dashboard: React.FC = () => {
       }
       showSuccess("Deploy Completed! Landing page publicada.");
     }, 5000);
+  };
+
+  const handleDeleteSite = (id: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setGeneratedSites(prev => prev.filter(site => site.id !== id));
+    showSuccess("Site excluído com sucesso!");
   };
 
   const handleCityInputChange = (val: string) => {
@@ -706,27 +712,44 @@ export const Dashboard: React.FC = () => {
               </div>
 
               {activeTab === "sites" ? (
-                /* Generated Sites list */
+                /* Generated Sites list with active Delete button */
                 <div className="divide-y divide-neutral-900">
-                  {generatedSites.map(site => (
-                    <div key={site.id} className="p-4 hover:bg-neutral-950/40 transition-colors space-y-2.5 text-left">
-                      <div className="space-y-1">
-                        <h4 className="text-xs font-bold text-white">{site.company}</h4>
-                        <p className="text-[11px] font-mono text-blue-400 hover:underline">
-                          <a href={site.url} target="_blank" rel="noreferrer" className="flex items-center gap-1">
-                            {site.url.replace("https://", "")}
-                            <Globe className="w-3 h-3" />
-                          </a>
-                        </p>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 text-[9px] font-bold border border-emerald-500/20 uppercase">
-                          Deploy completed
-                        </span>
-                        <span className="text-[10px] text-neutral-500">Live</span>
-                      </div>
+                  {generatedSites.length === 0 ? (
+                    <div className="p-12 text-center text-xs text-neutral-500 space-y-1.5">
+                      <Laptop className="w-8 h-8 mx-auto text-neutral-700 animate-pulse" />
+                      <p>Nenhum site gerado ainda.</p>
                     </div>
-                  ))}
+                  ) : (
+                    generatedSites.map(site => (
+                      <div key={site.id} className="p-4 hover:bg-neutral-950/40 transition-colors space-y-2.5 text-left relative group/site">
+                        <div className="flex justify-between items-start gap-2">
+                          <div className="space-y-1 min-w-0">
+                            <h4 className="text-xs font-bold text-white truncate">{site.company}</h4>
+                            <p className="text-[11px] font-mono text-blue-400 hover:underline truncate">
+                              <a href={site.url} target="_blank" rel="noreferrer" className="flex items-center gap-1">
+                                {site.url.replace("https://", "")}
+                                <Globe className="w-3 h-3" />
+                              </a>
+                            </p>
+                          </div>
+                          {/* Delete button */}
+                          <button
+                            onClick={(e) => handleDeleteSite(site.id, e)}
+                            className="p-1.5 rounded-lg bg-neutral-950 hover:bg-red-950/35 text-neutral-500 hover:text-red-400 border border-neutral-900 hover:border-red-900/30 transition-all active:scale-95 shrink-0"
+                            title="Excluir site"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 text-[9px] font-bold border border-emerald-500/20 uppercase">
+                            Deploy completed
+                          </span>
+                          <span className="text-[10px] text-neutral-500">Live</span>
+                        </div>
+                      </div>
+                    ))
+                  )}
                 </div>
               ) : activeTab === "settings" ? (
                 /* Settings view */
