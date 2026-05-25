@@ -126,6 +126,21 @@ const FALLBACK_CITIES = [
   "Barreiras, BA", "Bauru, SP", "Campinas, SP", "Guarulhos, SP"
 ];
 
+const POPULAR_NICHES = [
+  "Restaurantes & Gastronomia",
+  "Clínicas Odontológicas",
+  "Hamburguerias & Pizzarias",
+  "Salões de Beleza & Barbearias",
+  "Academias & CrossFit",
+  "Pet Shops & Veterinárias",
+  "Clínicas Médicas & Estética",
+  "Escolas & Cursos Livres",
+  "Escritórios de Advocacia",
+  "Imobiliárias & Corretores",
+  "Oficinas Mecânicas",
+  "Arquitetura & Design"
+];
+
 export const Dashboard: React.FC = () => {
   const navigate = useNavigate();
   const [currentUser, setCurrentUser] = useState<any>(null);
@@ -153,10 +168,12 @@ export const Dashboard: React.FC = () => {
   const [radarScanning, setRadarScanning] = useState(false);
   const [radarAngle, setRadarAngle] = useState(0);
   const [radarLogs, setRadarLogs] = useState<string[]>([]);
-  const [scanNiche, setScanNiche] = useState("Restaurantes e Clínicas Locais");
+  const [scanNiche, setScanNiche] = useState("Restaurantes & Gastronomia");
   const [scanCity, setScanCity] = useState("São Paulo, SP");
   const [citySuggestions, setCitySuggestions] = useState<string[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
+  const [nicheSuggestions, setNicheSuggestions] = useState<string[]>([]);
+  const [showNicheSuggestions, setShowNicheSuggestions] = useState(false);
   const [allBrazilianCities, setAllBrazilianCities] = useState<string[]>([]);
   const radarIntervalRef = useRef<any>(null);
 
@@ -329,7 +346,7 @@ export const Dashboard: React.FC = () => {
         city.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
           .includes(val.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""))
       );
-      setCitySuggestions(filtered.slice(0, 10)); // Limita a 10 sugestões para melhor usabilidade
+      setCitySuggestions(filtered.slice(0, 10));
       setShowSuggestions(true);
     } else {
       setCitySuggestions([]);
@@ -340,6 +357,25 @@ export const Dashboard: React.FC = () => {
   const handleSelectCitySuggestion = (city: string) => {
     setScanCity(city);
     setShowSuggestions(false);
+  };
+
+  const handleNicheInputChange = (val: string) => {
+    setScanNiche(val);
+    if (val.trim()) {
+      const filtered = POPULAR_NICHES.filter(niche =>
+        niche.toLowerCase().includes(val.toLowerCase())
+      );
+      setNicheSuggestions(filtered);
+      setShowNicheSuggestions(true);
+    } else {
+      setNicheSuggestions(POPULAR_NICHES);
+      setShowNicheSuggestions(true);
+    }
+  };
+
+  const handleSelectNicheSuggestion = (niche: string) => {
+    setScanNiche(niche);
+    setShowNicheSuggestions(false);
   };
 
   const filteredLeads = leads.filter(lead => {
@@ -494,18 +530,39 @@ export const Dashboard: React.FC = () => {
             {/* Inputs & Controls */}
             <div className="w-full max-w-2xl bg-neutral-950/60 border border-neutral-900 rounded-[24px] p-6 space-y-4 shadow-xl">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-1.5 text-left">
+                <div className="space-y-1.5 text-left relative">
                   <label className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest block">Nicho de Busca</label>
                   <div className="relative">
                     <Compass className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-600 w-4 h-4" />
                     <input
                       type="text"
                       value={scanNiche}
-                      onChange={(e) => setScanNiche(e.target.value)}
+                      onChange={(e) => handleNicheInputChange(e.target.value)}
+                      onBlur={() => setTimeout(() => setShowNicheSuggestions(false), 200)}
+                      onFocus={() => {
+                        setNicheSuggestions(POPULAR_NICHES);
+                        setShowNicheSuggestions(true);
+                      }}
                       placeholder="Ex: Clínicas, Pizzarias, Serviços"
                       className="w-full bg-black border border-neutral-900 focus:border-blue-500 rounded-xl py-2.5 pl-10 pr-3 text-xs text-white outline-none transition-all"
                     />
                   </div>
+
+                  {/* Dynamic Niches Suggestion List */}
+                  {showNicheSuggestions && nicheSuggestions.length > 0 && (
+                    <div className="absolute z-50 left-0 right-0 mt-1 bg-neutral-950 border border-neutral-900 rounded-xl overflow-hidden max-h-40 overflow-y-auto shadow-2xl">
+                      {nicheSuggestions.map((niche, idx) => (
+                        <button
+                          key={idx}
+                          type="button"
+                          onClick={() => handleSelectNicheSuggestion(niche)}
+                          className="w-full text-left px-4 py-2.5 text-xs text-neutral-300 hover:text-white hover:bg-neutral-900 transition-colors border-b border-neutral-900/40 last:border-0"
+                        >
+                          {niche}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
                 <div className="space-y-1.5 text-left relative">
