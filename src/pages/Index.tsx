@@ -10,7 +10,7 @@ import TodayOpportunities from "@/components/TodayOpportunities";
 import AiStrategyGenerator from "@/components/AiStrategyGenerator";
 import PricingSection from "@/components/PricingSection";
 import { 
-  Radar, ArrowRight, Sparkles, Compass, Eye, AlertCircle, Flame, MessageSquare
+  Radar, ArrowRight, Sparkles, Compass, Eye, AlertCircle, Flame, MessageSquare, X, Mail, ShieldCheck, FileText, Send
 } from "lucide-react";
 import { showSuccess } from "@/utils/toast";
 
@@ -18,11 +18,30 @@ const Index = () => {
   const [activeTab, setActiveTab] = useState<"demo" | "radar" | "brand">("demo");
   const [demoEmail, setDemoEmail] = useState("");
 
+  // Footer Modals State
+  const [isTermsOpen, setIsTermsOpen] = useState(false);
+  const [isPrivacyOpen, setIsPrivacyOpen] = useState(false);
+  const [isContactOpen, setIsContactOpen] = useState(false);
+
+  // Contact Form State
+  const [contactName, setContactName] = useState("");
+  const [contactEmail, setContactEmail] = useState("");
+  const [contactMessage, setContactMessage] = useState("");
+
   const handleSubscribe = (e: React.FormEvent) => {
     e.preventDefault();
     if (!demoEmail.trim()) return;
     showSuccess("Acesso prioritário solicitado!");
     setDemoEmail("");
+  };
+
+  const handleContactSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    showSuccess("Mensagem enviada com sucesso! Responderemos em até 24 horas.");
+    setContactName("");
+    setContactEmail("");
+    setContactMessage("");
+    setIsContactOpen(false);
   };
 
   return (
@@ -228,12 +247,224 @@ const Index = () => {
             <span>&copy; {new Date().getFullYear()} LeadRadar AI. Inteligência comercial inteligente de alta performance.</span>
           </div>
           <div className="flex gap-6">
-            <a href="#oportunidades" className="hover:text-neutral-300 transition-colors">Termos</a>
-            <a href="#dashboard" className="hover:text-neutral-300 transition-colors">Privacidade</a>
-            <a href="#simulador" className="hover:text-neutral-300 transition-colors">Contato</a>
+            <button 
+              onClick={() => setIsTermsOpen(true)} 
+              className="hover:text-neutral-300 transition-colors focus:outline-none"
+            >
+              Termos
+            </button>
+            <button 
+              onClick={() => setIsPrivacyOpen(true)} 
+              className="hover:text-neutral-300 transition-colors focus:outline-none"
+            >
+              Privacidade
+            </button>
+            <button 
+              onClick={() => setIsContactOpen(true)} 
+              className="hover:text-neutral-300 transition-colors focus:outline-none"
+            >
+              Contato
+            </button>
           </div>
         </div>
       </footer>
+
+      {/* ==================== INTERACTIVE FOOTER MODALS ==================== */}
+
+      {/* 1. TERMS OF SERVICE MODAL */}
+      {isTermsOpen && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+          {/* Glass Overlay backdrop */}
+          <div 
+            className="absolute inset-0 bg-black/80 backdrop-blur-md transition-opacity"
+            onClick={() => setIsTermsOpen(false)}
+          />
+          
+          {/* Modal Container */}
+          <div className="bg-neutral-950 border border-neutral-900 rounded-3xl p-6 md:p-8 max-w-lg w-full relative z-10 shadow-2xl overflow-y-auto max-h-[85vh] animate-fade-in">
+            {/* Header */}
+            <div className="flex justify-between items-start border-b border-neutral-900 pb-4 mb-6">
+              <div className="flex items-center gap-2 text-blue-400">
+                <FileText className="w-5 h-5" />
+                <h4 className="text-lg font-bold text-white">Termos de Uso</h4>
+              </div>
+              <button 
+                onClick={() => setIsTermsOpen(false)}
+                className="p-1.5 rounded-lg bg-neutral-900 hover:bg-neutral-850 text-neutral-400 hover:text-white transition-colors"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Content */}
+            <div className="space-y-4 text-xs text-neutral-400 leading-relaxed">
+              <p>
+                Bem-vindo ao <strong>LeadRadar AI</strong>. Ao acessar nossa plataforma ou utilizar nossos simuladores de varredura, você concorda em cumprir e estar vinculado aos seguintes termos de uso.
+              </p>
+              
+              <div className="space-y-2">
+                <h5 className="font-bold text-white">1. Propósito do Serviço</h5>
+                <p>
+                  O LeadRadar AI atua como um agregador de inteligência pública e simulação de prospecção comercial B2B. Nossas análises de presença de mercado e scores de conversão são baseados em algoritmos e dados disponíveis publicamente na web.
+                </p>
+              </div>
+
+              <div className="space-y-2">
+                <h5 className="font-bold text-white">2. Uso Permitido</h5>
+                <p>
+                  Os scripts de vendas, prompts gerados pela nossa inteligência artificial e relatórios de auditoria destinam-se exclusivamente para auxílio no processo comercial do usuário contratante, sendo proibida sua revenda direta como sistema proprietário concorrente.
+                </p>
+              </div>
+
+              <div className="space-y-2">
+                <h5 className="font-bold text-white">3. Limitação de Responsabilidade</h5>
+                <p>
+                  Não garantimos o fechamento de contratos ou taxas de conversão fixas. O sucesso das abordagens comerciais depende integralmente da execução do operador de vendas e das condições individuais de cada negócio prospectado.
+                </p>
+              </div>
+
+              <p className="pt-4 border-t border-neutral-900 text-[11px] text-neutral-500">
+                Última atualização: Maio de 2026. LeadRadar AI Tech System.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 2. PRIVACY POLICY MODAL */}
+      {isPrivacyOpen && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+          {/* Glass Overlay backdrop */}
+          <div 
+            className="absolute inset-0 bg-black/80 backdrop-blur-md transition-opacity"
+            onClick={() => setIsPrivacyOpen(false)}
+          />
+          
+          {/* Modal Container */}
+          <div className="bg-neutral-950 border border-neutral-900 rounded-3xl p-6 md:p-8 max-w-lg w-full relative z-10 shadow-2xl overflow-y-auto max-h-[85vh] animate-fade-in">
+            {/* Header */}
+            <div className="flex justify-between items-start border-b border-neutral-900 pb-4 mb-6">
+              <div className="flex items-center gap-2 text-emerald-400">
+                <ShieldCheck className="w-5 h-5" />
+                <h4 className="text-lg font-bold text-white">Política de Privacidade</h4>
+              </div>
+              <button 
+                onClick={() => setIsPrivacyOpen(false)}
+                className="p-1.5 rounded-lg bg-neutral-900 hover:bg-neutral-850 text-neutral-400 hover:text-white transition-colors"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Content */}
+            <div className="space-y-4 text-xs text-neutral-400 leading-relaxed">
+              <p>
+                Sua privacidade é nossa prioridade absoluta. Esta declaração descreve como coletamos, protegemos e utilizamos dados no ecossistema <strong>LeadRadar AI</strong>.
+              </p>
+              
+              <div className="space-y-2">
+                <h5 className="font-bold text-white">1. Coleta de Informações Públicas</h5>
+                <p>
+                  Nosso sistema realiza a indexação exclusivamente de dados públicos de empresas locais (disponíveis em mapas, redes sociais abertas e registros comerciais de domínio público). Não realizamos coleta de dados pessoais sensíveis ou privados de indivíduos sem consentimento prévio.
+                </p>
+              </div>
+
+              <div className="space-y-2">
+                <h5 className="font-bold text-white">2. Segurança de Contas e Acesso</h5>
+                <p>
+                  As informações de cadastro (como e-mail e dados de acesso) são protegidas sob criptografia de ponta a ponta e nunca são compartilhadas com terceiros para fins de marketing ou publicidade externa.
+                </p>
+              </div>
+
+              <div className="space-y-2">
+                <h5 className="font-bold text-white">3. Cookies e Rastreamento</h5>
+                <p>
+                  Utilizamos identificadores temporários e cookies para preservar o estado do painel de simulação interativa, histórico de oportunidades copiadas e melhoria da velocidade de carregamento da plataforma.
+                </p>
+              </div>
+
+              <p className="pt-4 border-t border-neutral-900 text-[11px] text-neutral-500">
+                Seus dados estão protegidos em conformidade com as principais diretrizes de privacidade de dados locais.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 3. CONTACT FORM MODAL */}
+      {isContactOpen && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+          {/* Glass Overlay backdrop */}
+          <div 
+            className="absolute inset-0 bg-black/80 backdrop-blur-md transition-opacity"
+            onClick={() => setIsContactOpen(false)}
+          />
+          
+          {/* Modal Container */}
+          <div className="bg-neutral-950 border border-neutral-900 rounded-3xl p-6 md:p-8 max-w-md w-full relative z-10 shadow-2xl animate-fade-in">
+            {/* Header */}
+            <div className="flex justify-between items-start border-b border-neutral-900 pb-4 mb-6">
+              <div className="flex items-center gap-2 text-blue-400">
+                <Mail className="w-5 h-5" />
+                <h4 className="text-lg font-bold text-white">Fale Conosco</h4>
+              </div>
+              <button 
+                onClick={() => setIsContactOpen(false)}
+                className="p-1.5 rounded-lg bg-neutral-900 hover:bg-neutral-850 text-neutral-400 hover:text-white transition-colors"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Form */}
+            <form onSubmit={handleContactSubmit} className="space-y-4">
+              <div className="space-y-1">
+                <label className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest block">Nome Completo</label>
+                <input
+                  type="text"
+                  required
+                  value={contactName}
+                  onChange={(e) => setContactName(e.target.value)}
+                  placeholder="Seu nome"
+                  className="w-full bg-neutral-900 border border-neutral-800 focus:border-blue-500 rounded-xl px-3 py-2 text-xs text-white placeholder-neutral-600 transition-all outline-none"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest block">E-mail Corporativo</label>
+                <input
+                  type="email"
+                  required
+                  value={contactEmail}
+                  onChange={(e) => setContactEmail(e.target.value)}
+                  placeholder="voce@empresa.com"
+                  className="w-full bg-neutral-900 border border-neutral-800 focus:border-blue-500 rounded-xl px-3 py-2 text-xs text-white placeholder-neutral-600 transition-all outline-none"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest block">Mensagem</label>
+                <textarea
+                  required
+                  rows={4}
+                  value={contactMessage}
+                  onChange={(e) => setContactMessage(e.target.value)}
+                  placeholder="Como nossa inteligência comercial pode ajudar a sua equipe?"
+                  className="w-full bg-neutral-900 border border-neutral-800 focus:border-blue-500 rounded-xl p-3 text-xs text-white placeholder-neutral-600 transition-all outline-none resize-none"
+                />
+              </div>
+
+              <button
+                type="submit"
+                className="w-full mt-2 py-3 bg-white hover:bg-neutral-200 text-black rounded-xl font-bold text-xs transition-all flex items-center justify-center gap-2 shadow-lg"
+              >
+                <Send className="w-3.5 h-3.5" />
+                Enviar Mensagem
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
 
     </div>
   );
