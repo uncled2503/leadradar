@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { Radar, Target, MapPin, Building2, TrendingUp, Sparkles, AlertCircle } from "lucide-react";
-import { showSuccess } from "@/utils/toast";
 
 interface DetectedLead {
   id: string;
@@ -44,7 +43,6 @@ export const InteractiveRadar: React.FC = () => {
           sampleLeads.forEach((lead) => {
             if (Math.abs(next - lead.angle) < scanSpeed && !detected.some((d) => d.id === lead.id)) {
               setDetected((current) => [...current, lead]);
-              showSuccess(`Oportunidade capturada: ${lead.company}`);
             }
           });
           

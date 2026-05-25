@@ -49,7 +49,6 @@ export const DashboardDemo: React.FC = () => {
         if (currentIndex >= potentialNewEvents.length) {
           clearInterval(interval);
           setIsScanning(false);
-          showSuccess("Varredura concluída! Todas as oportunidades locais mapeadas.");
           return;
         }
 
@@ -65,7 +64,6 @@ export const DashboardDemo: React.FC = () => {
             time: "Agora mesmo",
             ...rawEvent
           };
-          showSuccess(`Nova oportunidade encontrada: ${newEvent.company}!`);
           return [newEvent, ...prev.slice(0, 5)];
         });
 
