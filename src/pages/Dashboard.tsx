@@ -9,7 +9,7 @@ import {
   LayoutDashboard, Star, Trash2, Globe, Sparkles, ArrowRight,
   Settings, LogOut, FileText, Check, Copy, Rocket, Laptop,
   MessageSquare, Search, ShieldCheck, AlertTriangle, Play, Loader2,
-  Compass
+  Compass, X
 } from "lucide-react";
 
 interface LeadOpportunity {
@@ -514,17 +514,32 @@ export const Dashboard: React.FC = () => {
                 <div className="flex-1 p-6 overflow-y-auto border-r border-neutral-900 text-left space-y-6">
                   
                   {/* Header info */}
-                  <div className="space-y-2 border-b border-neutral-900 pb-4">
-                    <span className="inline-flex items-center gap-1 text-[10px] font-bold text-neutral-500 uppercase tracking-widest">
-                      <ShieldCheck className="w-3.5 h-3.5 text-blue-400" />
-                      Auditoria Cognitiva Comercial
-                    </span>
-                    <h2 className="text-lg font-black text-white">{selectedLead.name}</h2>
-                    <div className="flex items-center gap-4 text-xs text-neutral-400">
-                      <span>Nicho: <strong>{selectedLead.category}</strong></span>
-                      <span>&bull;</span>
-                      <span>Local: <strong>{selectedLead.location}</strong></span>
+                  <div className="border-b border-neutral-900 pb-4 flex justify-between items-start">
+                    <div className="space-y-2">
+                      <span className="inline-flex items-center gap-1 text-[10px] font-bold text-neutral-500 uppercase tracking-widest">
+                        <ShieldCheck className="w-3.5 h-3.5 text-blue-400" />
+                        Auditoria Cognitiva Comercial
+                      </span>
+                      <h2 className="text-lg font-black text-white">{selectedLead.name}</h2>
+                      <div className="flex items-center gap-4 text-xs text-neutral-400">
+                        <span>Nicho: <strong>{selectedLead.category}</strong></span>
+                        <span>&bull;</span>
+                        <span>Local: <strong>{selectedLead.location}</strong></span>
+                      </div>
                     </div>
+                    
+                    {/* Botão de Fechar minimalista */}
+                    <button
+                      onClick={() => {
+                        setSelectedLead(null);
+                        setDeployStep(null);
+                        setDeploying(false);
+                      }}
+                      className="p-1.5 rounded-lg bg-neutral-900 hover:bg-neutral-850 text-neutral-400 hover:text-white border border-neutral-800 hover:border-neutral-700 transition-all active:scale-95 shrink-0"
+                      title="Fechar detalhes"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
                   </div>
 
                   {/* Problems section (List style clean) */}
