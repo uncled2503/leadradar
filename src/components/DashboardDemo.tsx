@@ -5,7 +5,7 @@ import {
   Play, Sparkles, MessageSquare, AlertCircle, TrendingUp, Compass, 
   MapPin, Check, Copy, Flame, Wifi, Activity, Smartphone, Ban, Globe
 } from "lucide-react";
-import { showSuccess } from "@/utils/toast";
+import { showSuccess, showError } from "@/utils/toast";
 
 interface RealTimeEvent {
   id: string;
@@ -24,46 +24,68 @@ const initialEvents: RealTimeEvent[] = [
   { id: "ev-4", time: "Há 8 min", company: "Studio Fit Pilates", category: "Fitness", flaw: "Mensagens automáticas do Google desativadas", severity: "medium", score: 88 },
 ];
 
+const potentialNewEvents: Omit<RealTimeEvent, "id" | "time">[] = [
+  { company: "Pizzaria Bella Napoli", category: "Gastronomia", flaw: "Sem site próprio ou link de pedidos no perfil", severity: "critical", score: 97 },
+  { company: "Sorriso Clean Odontologia", category: "Saúde", flaw: "Fora do Google Maps e invisível em buscas locais", severity: "high", score: 95 },
+  { company: "Pet Shop Amigo Fiel", category: "Serviços", flaw: "Site lento (8.4s) que perde 45% dos cliques", severity: "medium", score: 89 },
+  { company: "Academia Iron Force", category: "Fitness", flaw: "Instagram sem botão de contato ou WhatsApp", severity: "critical", score: 93 },
+  { company: "Confeitaria Doce Sonho", category: "Gastronomia", flaw: "Cardápio apenas em PDF pesado de carregar", severity: "high", score: 91 },
+  { company: "Clínica de Estética Glow", category: "Saúde", flaw: "Sem anúncios locais e pixel desconfigurado", severity: "medium", score: 86 },
+];
+
 export const DashboardDemo: React.FC = () => {
   const [events, setEvents] = useState<RealTimeEvent[]>(initialEvents);
   const [isScanning, setIsScanning] = useState(false);
   const [searchQuery, setSearchQuery] = useState("Restaurantes e comércios locais sem site em São Paulo");
   const [approachCopy, setApproachCopy] = useState<string | null>(null);
 
-  // Auto-generate some dynamic fake live notifications when scanning is active
+  // Controlled scanning sequence to avoid duplicates and stop automatically
   useEffect(() => {
     let interval: NodeJS.Timeout;
     if (isScanning) {
+      let currentIndex = 0;
+      
       interval = setInterval(() => {
-        const newEvent: RealTimeEvent = {
-          id: `ev-${Date.now()}`,
-          time: "Agora mesmo",
-          company: [
-            "Pizzaria Bella Napoli", "Clínica Sorriso Clean", "Pet Shop Amigo Fiel", 
-            "Academia Iron Force", "Confeitaria Doce Sonho", "Hambúrguer de Bairro"
-          ][Math.floor(Math.random() * 6)],
-          category: ["Gastronomia", "Saúde", "Serviços", "Fitness"][Math.floor(Math.random() * 4)],
-          flaw: [
-            "Sem site próprio ou link no perfil", 
-            "Fora do Google Maps e perdendo buscas regionais",
-            "Site lento de 8.4s que perde 45% dos cliques",
-            "Anúncios inativos com pixel de rastreamento com erro"
-          ][Math.floor(Math.random() * 4)],
-          severity: ["high", "critical", "medium"][Math.floor(Math.random() * 3)] as any,
-          score: Math.floor(Math.random() * 15) + 82,
-        };
+        if (currentIndex >= potentialNewEvents.length) {
+          clearInterval(interval);
+          setIsScanning(false);
+          showSuccess("Varredura concluída! Todas as oportunidades locais mapeadas.");
+          return;
+        }
 
-        setEvents(prev => [newEvent, ...prev.slice(0, 4)]);
-        showSuccess(`Nova oportunidade encontrada: ${newEvent.company}!`);
-      }, 3500);
+        const rawEvent = potentialNewEvents[currentIndex];
+        
+        setEvents(prev => {
+          // Prevent duplicates by checking if name is already inside current list
+          if (prev.some(e => e.company === rawEvent.company)) {
+            return prev;
+          }
+          const newEvent: RealTimeEvent = {
+            id: `ev-dyn-${Date.now()}-${currentIndex}`,
+            time: "Agora mesmo",
+            ...rawEvent
+          };
+          showSuccess(`Nova oportunidade encontrada: ${newEvent.company}!`);
+          return [newEvent, ...prev.slice(0, 5)];
+        });
+
+        currentIndex++;
+      }, 3000);
     }
     return () => clearInterval(interval);
   }, [isScanning]);
 
-  const handleStartScan = (e: React.FormEvent) => {
+  const handleToggleScan = (e: React.FormEvent) => {
     e.preventDefault();
-    setIsScanning(true);
-    showSuccess("Buscador automático de oportunidades ativado!");
+    if (isScanning) {
+      setIsScanning(false);
+      showSuccess("Varredura pausada pelo usuário.");
+    } else {
+      // Clear out older results to start clean
+      setEvents(initialEvents);
+      setIsScanning(true);
+      showSuccess("Buscador automático de oportunidades ativado!");
+    }
   };
 
   const handleCopyQuickText = (company: string) => {
@@ -88,7 +110,7 @@ export const DashboardDemo: React.FC = () => {
           </div>
           <span className="text-neutral-700 font-mono text-xs select-none">|</span>
           <span className="text-xs text-neutral-400 font-mono flex items-center gap-1.5">
-            <Wifi className="w-3.5 h-3.5 text-blue-400 animate-pulse" />
+            <Wifi className={`w-3.5 h-3.5 text-blue-400 ${isScanning ? "animate-pulse" : ""}`} />
             Feed de Sinais em Tempo Real
           </span>
         </div>
@@ -99,7 +121,7 @@ export const DashboardDemo: React.FC = () => {
               ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20" 
               : "bg-blue-500/10 text-blue-400 border-blue-500/20"
           }`}>
-            {isScanning ? "Varredura Dinâmica Ligada" : "Modo Sandbox Ativo"}
+            {isScanning ? "Varrendo a Web Dinamicamente" : "Auto-Buscador Pronto"}
           </span>
         </div>
       </div>
@@ -107,7 +129,7 @@ export const DashboardDemo: React.FC = () => {
       <div className="p-6 space-y-6">
         
         {/* Simple Input Selector */}
-        <form onSubmit={handleStartScan} className="flex flex-col sm:flex-row gap-2">
+        <form onSubmit={handleToggleScan} className="flex flex-col sm:flex-row gap-2">
           <div className="relative flex-1">
             <Compass className="absolute left-4 top-1/2 -translate-y-1/2 text-neutral-500 w-5 h-5" />
             <input
@@ -122,14 +144,14 @@ export const DashboardDemo: React.FC = () => {
             type="submit"
             className={`font-semibold px-6 py-3.5 rounded-xl transition-all duration-300 flex items-center justify-center gap-2 ${
               isScanning 
-                ? "bg-neutral-900 text-neutral-300 border border-neutral-800 hover:bg-neutral-850" 
+                ? "bg-red-950/40 text-red-400 border border-red-900/40 hover:bg-red-900/20" 
                 : "bg-blue-600 hover:bg-blue-500 text-white shadow-[0_4px_20px_rgba(59,130,246,0.3)]"
             }`}
           >
             {isScanning ? (
               <>
-                <span className="w-4 h-4 border-2 border-emerald-400/20 border-t-emerald-400 rounded-full animate-spin" />
-                Varrendo a Web...
+                <span className="w-4 h-4 border-2 border-red-400/20 border-t-red-400 rounded-full animate-spin" />
+                Pausar Varredura
               </>
             ) : (
               <>
