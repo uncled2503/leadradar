@@ -4,7 +4,8 @@ import React, { useState, useEffect, useRef } from "react";
 import { 
   Sparkles, Check, Copy, Terminal, Bot, Zap, AlertCircle, 
   Eye, Smartphone, X, MessageSquare, Star, Clock, Heart, 
-  Calendar, Shield, Trophy, Dumbbell, MapPin, Award, ArrowRight, UserCheck, Play
+  Calendar, Shield, Trophy, Dumbbell, MapPin, Award, ArrowRight, UserCheck, Play, 
+  ChevronRight, ShoppingBag, ShieldCheck, HeartPulse, Sparkle, Utensils, HelpCircle, Users, Flame, Percent
 } from "lucide-react";
 import { showSuccess } from "@/utils/toast";
 
@@ -29,7 +30,7 @@ const mockStrategies: BusinessStrategy[] = [
       "Sistema de cupom de primeira compra integrado para conversão imediata",
       "Selo de prova social integrada ao Google Meu Negócio exibindo avaliações reais"
     ],
-    prompt: "Atue como um Engenheiro de Front-end Sênior especialista em CRO (Conversion Rate Optimization). Desenvolva o código completo de uma Landing Page Mobile-First de altíssima performance para o restaurante 'Sushi Prime Delivery'. \n\n### Diretrizes Visuais & Estética:\n- Tema Dark de Luxo: Utilize fundos em tons de preto absoluto (#000000) e cinza-grafite profundo (#0B0B0B), com detalhes metálicos, bordas sutis e glows elétricos na cor laranja-salmão premium (#FF5330) para destacar botões e elementos interativos.\n- Tipografia: Sem-serifa moderna, com headlines robustas in caixa alta e espaçamento condensado.\n\n### Arquitetura de Componentes Necessária:\n1. Hero Section: Título ultra-persuasivo focado na velocidade do delivery ('O melhor da culinária japonesa na sua mesa em até 40 minutos com ingredientes frescos selecionados'), acompanhado de um botão de CTA gigante e pulsante escrito 'Pedir Agora via WhatsApp - Ganhe 10% OFF' com ícone de WhatsApp.\n2. Carrossel de Destaques: Exibição visual dos 4 pratos mais vendidos com preços, selos de desconto e botões individuais de adição direta ao carrinho de compras fictício.\n3. Seção 'Por que o Sushi Prime?': Grid de 3 colunas detalhando os pilares da marca (Ingredientes Frescos, Entrega Segura em Embalagens Térmicas, Sushimen Especialistas).\n4. Seção de Avaliações (Prova Social): Carrossel minimalista contendo 3 depoimentos reais extraídos do Google, incluindo estrelas douradas e fotos dos clientes.\n5. Rodapé: Links rápidos para o Instagram oficial, horário de funcionamento e endereço do hub de delivery físico.\n\n### Tecnologias e Estilização:\n- Escreva código HTML/TSX limpo usando classes utilitárias do Tailwind CSS.\n- Implemente transições suaves no hover de todos os botões e efeitos de foco acessíveis."
+    prompt: "Atue como um Engenheiro de Front-end Sênior especialista em CRO (Conversion Rate Optimization). Desenvolva o código completo de uma Landing Page Mobile-First de altíssima performance para o restaurante 'Sushi Prime Delivery'. \n\n### Diretrizes Visuais & Estética:\n- Tema Dark de Luxo: Utilize fundos em tons de preto absoluto (#000000) e cinza-grafite profundo (#0B0B0B), com detalhes metálicos, bordas sutis e glows elétricos na cor laranja-salmão premium (#FF5330) para destacar botões e elementos interativos.\n- Tipografia: Sem-serifa moderna, com headlines robustas em caixa alta e espaçamento condensado.\n\n### Arquitetura de Componentes Necessária:\n1. Hero Section: Título ultra-persuasivo focado na velocidade do delivery ('O melhor da culinária japonesa na sua mesa em até 40 minutos com ingredientes frescos selecionados'), acompanhado de um botão de CTA gigante e pulsante escrito 'Pedir Agora via WhatsApp - Ganhe 10% OFF' com ícone de WhatsApp.\n2. Carrossel de Destaques: Exibição visual dos 4 pratos mais vendidos com preços, selos de desconto e botões individuais de adição direta ao carrinho de compras fictício.\n3. Seção 'Por que o Sushi Prime?': Grid de 3 colunas detalhando os pilares da marca (Ingredientes Frescos, Entrega Segura em Embalagens Térmicas, Sushimen Especialistas).\n4. Seção de Avaliações (Prova Social): Carrossel minimalista contendo 3 depoimentos reais extraídos do Google, incluindo estrelas douradas e fotos dos clientes.\n5. Rodapé: Links rápidos para o Instagram oficial, horário de funcionamento e endereço do hub de delivery físico.\n\n### Tecnologias e Estilização:\n- Escreva código HTML/TSX limpo usando classes utilitárias do Tailwind CSS.\n- Implemente transições suaves no hover de todos os botões e efeitos de foco acessíveis."
   },
   {
     id: "st-2",
@@ -191,7 +192,7 @@ export const AiStrategyGenerator: React.FC = () => {
               <div className="space-y-6">
                 <div className="flex justify-between items-start border-b border-neutral-900 pb-4">
                   <div>
-                    <span className="text-[10px] text-neutral-500 uppercase tracking-widest font-semibold block">Empresa Analisada</span>
+                    <span className="text-[10px] text-neutral-500 uppercase tracking-widest block">Empresa Analisada</span>
                     <h4 className="text-xl font-bold text-white mt-1">{selected.name}</h4>
                   </div>
                   <span className="text-xs font-bold text-blue-400 bg-blue-950/60 border border-blue-900/40 px-2.5 py-1 rounded-full">
@@ -243,13 +244,13 @@ export const AiStrategyGenerator: React.FC = () => {
                     Engenharia de Prompt Ativa
                   </span>
                   
-                  {/* Botão de visualização de prévia limpo e minimalista */}
+                  {/* Botão de visualização de prévia limpo e de alto destaque */}
                   <button
                     onClick={() => setIsPreviewOpen(true)}
-                    className="px-4 py-2.5 rounded-xl text-xs font-bold uppercase transition-all flex items-center gap-2 bg-blue-600 hover:bg-blue-500 text-white shadow-lg shadow-blue-500/15 hover:scale-[1.03] active:scale-[0.98]"
+                    className="px-5 py-3 rounded-xl text-xs font-bold uppercase transition-all flex items-center gap-2 bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-white shadow-xl hover:scale-[1.03] active:scale-[0.98]"
                   >
                     <Eye className="w-4.5 h-4.5 text-white" />
-                    Ver Prévia do Site
+                    Ver Exemplo de Site Completo
                   </button>
                 </div>
 
@@ -302,18 +303,24 @@ export const AiStrategyGenerator: React.FC = () => {
           {/* Backdrop to close modal */}
           <div className="absolute inset-0 cursor-zoom-out" onClick={() => setIsPreviewOpen(false)} />
           
-          {/* Simulated Premium Smartphone Frame (Increased width to 460px and height to 860px for a massive high-end layout) */}
-          <div className="bg-[#0b0c10] border-[8px] border-neutral-800 rounded-[64px] w-full max-w-[460px] relative z-10 shadow-[0_0_120px_rgba(59,130,246,0.35)] overflow-hidden flex flex-col h-[860px] max-h-[94vh]">
+          {/* Simulated Premium Smartphone Frame (Increased size to allow complex and dense high-end designs) */}
+          <div className="bg-[#090a0f] border-[10px] border-neutral-800 rounded-[58px] w-full max-w-[430px] relative z-10 shadow-[0_0_120px_rgba(59,130,246,0.4)] overflow-hidden flex flex-col h-[880px] max-h-[96vh]">
             
-            {/* Top Phone Camera Notch Island */}
-            <div className="absolute top-3 left-1/2 -translate-x-1/2 w-36 h-7 bg-black rounded-full z-50 flex items-center justify-center border border-neutral-900">
-              <span className="w-3 h-3 bg-neutral-900 border border-neutral-800 rounded-full mr-2" />
-              <span className="w-2.5 h-1.5 bg-blue-900/40 rounded-full" />
+            {/* Top Phone Camera Notch Island / Dynamic Island simulated */}
+            <div className="absolute top-3.5 left-1/2 -translate-x-1/2 w-36 h-7 bg-black rounded-full z-50 flex items-center justify-center border border-neutral-900 shadow-md">
+              <span className="w-2.5 h-2.5 bg-neutral-900 border border-neutral-800 rounded-full mr-3 animate-pulse" />
+              <div className="w-16 h-1 bg-neutral-900 rounded-full" />
             </div>
 
-            {/* Simulated browser header */}
-            <div className="bg-neutral-950 border-b border-neutral-900 pt-12 pb-4 px-8 flex items-center justify-between relative z-40">
-              <div className="bg-neutral-900 border border-neutral-800 rounded-full py-2 px-6 text-xs font-mono text-neutral-300 truncate w-56 text-center shadow-inner">
+            {/* Simulated browser address bar (Highly refined details) */}
+            <div className="bg-neutral-950 border-b border-neutral-900 pt-12 pb-4 px-6 flex items-center justify-between relative z-40">
+              <div className="flex items-center gap-1.5 text-neutral-500">
+                <span className="w-2 h-2 rounded-full bg-red-500/60" />
+                <span className="w-2 h-2 rounded-full bg-amber-500/60" />
+                <span className="w-2 h-2 rounded-full bg-emerald-500/60" />
+              </div>
+              <div className="bg-neutral-900 border border-neutral-800 rounded-full py-1.5 px-4 text-[10px] font-mono text-neutral-300 truncate w-56 text-center shadow-inner flex items-center justify-center gap-1">
+                <span className="text-neutral-500">https://</span>
                 {selected.id === "st-1" && "sushiprime.com.br"}
                 {selected.id === "st-2" && "sorrisoclean.odo.br"}
                 {selected.id === "st-3" && "alphaboxcf.com"}
@@ -321,182 +328,348 @@ export const AiStrategyGenerator: React.FC = () => {
 
               <button 
                 onClick={() => setIsPreviewOpen(false)}
-                className="p-2 rounded-full bg-neutral-900 hover:bg-neutral-800 text-neutral-400 hover:text-white transition-colors"
+                className="p-1.5 rounded-full bg-neutral-900 hover:bg-neutral-850 text-neutral-400 hover:text-white transition-colors"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            {/* Simulated Live Mobile Viewport Container - OVERSCROLL CONTAINED PREVENTS BACKGROUND SCROLL BUG */}
+            {/* Simulated Live Mobile Viewport Container - Highly descriptive sections, multi-layered layout */}
             <div 
-              className="flex-1 overflow-y-auto bg-[#050505] scrollbar-none pb-12 relative z-30"
+              className="flex-1 overflow-y-auto bg-black scrollbar-none pb-16 relative z-30"
               style={{ overscrollBehaviorY: "contain" }}
             >
+              
               {selected.id === "st-1" && (
-                /* SUSHI PRIME LUXURY DARK DESIGN PREVIEW */
-                <div className="bg-[#000000] text-white font-sans text-sm space-y-10 p-6 text-left">
-                  {/* Header / Brand */}
-                  <div className="flex justify-between items-center py-3 border-b border-neutral-900/80 pb-4">
-                    <span className="font-extrabold tracking-tight text-white flex items-center gap-2 text-lg">
+                /* 🍣 SUSHI PRIME DELUXE LONG FORMAT DESIGN PREVIEW */
+                <div className="bg-black text-white font-sans text-xs space-y-12 p-6 text-left">
+                  
+                  {/* Brand Navigation Bar */}
+                  <div className="flex justify-between items-center py-2.5 border-b border-neutral-900 pb-4">
+                    <span className="font-extrabold tracking-tight text-white flex items-center gap-2 text-base">
                       🍣 Sushi<span className="text-[#FF5330] font-black">Prime</span>
                     </span>
-                    <span className="text-xs px-3.5 py-1.5 rounded-full bg-orange-950/50 border border-orange-700/50 text-orange-400 font-extrabold flex items-center gap-2">
-                      <Clock className="w-4 h-4 text-orange-400 animate-pulse" /> ABERTO AGORA
+                    <span className="text-[9px] px-3 py-1.5 rounded-full bg-orange-950/40 border border-orange-700/50 text-orange-400 font-extrabold flex items-center gap-1.5">
+                      <Clock className="w-3.5 h-3.5 text-orange-400 animate-pulse" /> ABERTO AGORA
                     </span>
                   </div>
 
-                  {/* Cinematic Hero */}
-                  <div className="text-center py-10 space-y-6 px-4 bg-gradient-to-b from-[#1c0803] via-[#0b0301] to-black rounded-[32px] border border-neutral-900 relative overflow-hidden">
-                    <div className="absolute top-0 left-1/2 -translate-x-1/2 w-64 h-64 bg-[#FF5330]/15 rounded-full blur-[80px] pointer-events-none" />
+                  {/* Cinematic Hero Block */}
+                  <div className="text-center py-10 space-y-6 px-4 bg-gradient-to-b from-[#1c0803] via-[#090302] to-black rounded-[32px] border border-neutral-900 relative overflow-hidden shadow-2xl">
+                    <div className="absolute top-0 left-1/2 -translate-x-1/2 w-64 h-64 bg-[#FF5330]/10 rounded-full blur-[80px] pointer-events-none" />
                     
-                    <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-orange-950/60 border border-orange-900/60 text-xs font-bold text-orange-400 tracking-wider">
-                      ★ DELIVERY PREMIUM DE SUSHIS
+                    <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-orange-950/60 border border-orange-900/60 text-[10px] font-black text-orange-400 tracking-wider">
+                      <Sparkle className="w-3.5 h-3.5 animate-spin" /> EXCLUSIVO DELIVERY SÃO PAULO
                     </span>
-                    <h5 className="text-2xl sm:text-3xl font-black tracking-tight uppercase leading-tight">
-                      O Melhor do Japão na Sua Mesa em até <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-red-400 font-extrabold">40 Minutos</span>
+                    <h5 className="text-2xl font-black tracking-tight uppercase leading-none">
+                      O melhor da culinária japonesa na sua mesa em até <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 via-red-500 to-orange-400 font-black">40 minutos</span>
                     </h5>
-                    <p className="text-sm text-neutral-400 leading-relaxed max-w-xs mx-auto">
-                      Ingredientes premium de classificação internacional selecionados diariamente por sushimen especialistas. Sabor puro e peixe fresco.
+                    <p className="text-[11px] text-neutral-400 leading-relaxed max-w-xs mx-auto">
+                      Ingredientes selecionados diariamente, salmão fresco de classificação internacional e sushimen especialistas. Sabor puro entregue em embalagens térmicas lacradas.
                     </p>
                     
-                    {/* Highly polished glow button */}
-                    <button className="w-full py-4 px-6 bg-[#FF5330] hover:bg-orange-600 text-white font-black text-sm rounded-2xl tracking-wider uppercase transition-all flex items-center justify-center gap-2.5 shadow-[0_6px_25px_rgba(255,83,48,0.4)]">
-                      <MessageSquare className="w-5 h-5 text-white" />
-                      Pedir via WhatsApp (10% OFF)
+                    {/* Pulsing high contrast action CTA */}
+                    <button className="w-full py-4 px-5 bg-[#FF5330] hover:bg-orange-600 text-white font-black text-xs rounded-2xl tracking-wider uppercase transition-all flex items-center justify-center gap-2 shadow-[0_6px_25px_rgba(255,83,48,0.4)] animate-bounce duration-[3000ms]">
+                      <ShoppingBag className="w-4.5 h-4.5 text-white" />
+                      Pedir Agora via WhatsApp - 10% OFF
                     </button>
                   </div>
 
-                  {/* High Quality Menu grid */}
-                  <div className="space-y-5">
-                    <span className="text-xs font-bold text-neutral-500 uppercase tracking-widest block">Mais Pedidos de Hoje</span>
-                    <div className="grid grid-cols-2 gap-4">
-                      {/* Product Item 1 */}
-                      <div className="p-4 rounded-3xl bg-neutral-900/40 border border-neutral-850/80 text-center flex flex-col justify-between hover:border-neutral-800 transition-all duration-300">
-                        <div className="space-y-2">
-                          <span className="text-4xl block">🍣</span>
-                          <span className="block font-bold text-neutral-200 text-base">Temaki Filadélfia</span>
-                          <p className="text-xs text-neutral-500 leading-normal">Salmão premium fresco, cream cheese autêntico e cebolinha fina.</p>
+                  {/* First Order Promotional Box */}
+                  <div className="p-4 rounded-2xl bg-gradient-to-r from-neutral-900 to-orange-950/20 border border-neutral-800 flex items-center justify-between gap-4">
+                    <div className="space-y-1">
+                      <span className="text-[9px] font-bold text-orange-400 uppercase tracking-wider block">Primeira Compra?</span>
+                      <p className="font-bold text-white text-xs">Use o cupom PRIME15 no chat</p>
+                    </div>
+                    <span className="px-3 py-1.5 rounded bg-orange-500 text-black font-black text-xs">
+                      15% OFF
+                    </span>
+                  </div>
+
+                  {/* Complete Interactive Menu Section */}
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between border-b border-neutral-900 pb-2">
+                      <span className="text-xs font-bold text-neutral-200 uppercase tracking-widest block">Destaques do Cardápio</span>
+                      <span className="text-[10px] text-orange-400 font-semibold flex items-center gap-1">Ver todos <ChevronRight className="w-3 h-3" /></span>
+                    </div>
+
+                    <div className="space-y-4">
+                      {/* Combo Premium */}
+                      <div className="p-4 rounded-2xl bg-neutral-900/60 border border-neutral-850 flex gap-4 hover:border-neutral-800 transition-colors">
+                        <span className="text-3xl p-2 bg-black rounded-xl h-fit">🍱</span>
+                        <div className="space-y-1 flex-1 min-w-0">
+                          <div className="flex justify-between items-center">
+                            <h6 className="font-bold text-white text-xs truncate">Combo Prime Exclusivo (30 Peças)</h6>
+                            <span className="text-[#FF5330] font-black whitespace-nowrap">R$ 79,90</span>
+                          </div>
+                          <p className="text-[10px] text-neutral-400 leading-relaxed">
+                            10 Sashimis de salmão fresco, 5 niguiris, 5 uramakis, 5 hossomakis e 5 dyo de maracujá.
+                          </p>
+                          <span className="inline-flex items-center gap-1 text-[8px] bg-orange-950/35 px-2 py-0.5 rounded text-orange-400 font-semibold border border-orange-900/40">
+                            🔥 MAIS VENDIDO
+                          </span>
                         </div>
-                        <span className="block text-[#FF5330] font-black text-base mt-4">R$ 29,90</span>
                       </div>
-                      
-                      {/* Product Item 2 */}
-                      <div className="p-4 rounded-3xl bg-neutral-900/40 border border-neutral-850/80 text-center flex flex-col justify-between hover:border-neutral-800 transition-all duration-300">
-                        <div className="space-y-2">
-                          <span className="text-4xl block">🥢</span>
-                          <span className="block font-bold text-neutral-200 text-base">Combo 20 Peças</span>
-                          <p className="text-xs text-neutral-500 leading-normal">Hossomaki, uramaki de salmão, niguiri e sashimis finos.</p>
+
+                      {/* Temaki Deluxe */}
+                      <div className="p-4 rounded-2xl bg-neutral-900/60 border border-neutral-850 flex gap-4 hover:border-neutral-800 transition-colors">
+                        <span className="text-3xl p-2 bg-black rounded-xl h-fit">🍣</span>
+                        <div className="space-y-1 flex-1 min-w-0">
+                          <div className="flex justify-between items-center">
+                            <h6 className="font-bold text-white text-xs truncate">Temaki Filadélfia Grelhado</h6>
+                            <span className="text-[#FF5330] font-black whitespace-nowrap">R$ 34,90</span>
+                          </div>
+                          <p className="text-[10px] text-neutral-400 leading-relaxed">
+                            Corte nobre de salmão grelhado, cream cheese Philadelphia original, cebolinha e gergelim torrado.
+                          </p>
                         </div>
-                        <span className="block text-[#FF5330] font-black text-base mt-4">R$ 54,90</span>
+                      </div>
+
+                      {/* Hot Roll Crocante */}
+                      <div className="p-4 rounded-2xl bg-neutral-900/60 border border-neutral-850 flex gap-4 hover:border-neutral-800 transition-colors">
+                        <span className="text-3xl p-2 bg-black rounded-xl h-fit">🥢</span>
+                        <div className="space-y-1 flex-1 min-w-0">
+                          <div className="flex justify-between items-center">
+                            <h6 className="font-bold text-white text-xs truncate">Hot Roll Especial (10 un.)</h6>
+                            <span className="text-[#FF5330] font-black whitespace-nowrap">R$ 29,90</span>
+                          </div>
+                          <p className="text-[10px] text-neutral-400 leading-relaxed">
+                            Hot roll super crocante com massa fina panko, salmão, cream cheese premium e calda de tarê da casa.
+                          </p>
+                        </div>
                       </div>
                     </div>
                   </div>
 
-                  {/* Why Us Cards */}
-                  <div className="p-5 rounded-3xl bg-neutral-900/20 border border-neutral-900 space-y-4">
-                    <span className="text-xs font-bold text-orange-400 block uppercase tracking-wide">Qualidade Garantida</span>
-                    <div className="flex items-start gap-3.5 text-xs">
-                      <span className="text-orange-500 font-bold text-base">✔</span>
-                      <p className="text-neutral-400"><strong className="text-white">Embalagens Térmicas:</strong> Seu pedido chega na temperatura perfeita e impecável para o consumo.</p>
-                    </div>
-                    <div className="flex items-start gap-3.5 text-xs">
-                      <span className="text-orange-500 font-bold text-base">✔</span>
-                      <p className="text-neutral-400"><strong className="text-white">Preparo Artesanal:</strong> Elaborado sob demanda após a compra por sushimen especialistas.</p>
+                  {/* Professional Quality Badges & Pillars */}
+                  <div className="p-5 rounded-[24px] bg-neutral-950 border border-neutral-900 space-y-4">
+                    <span className="text-xs font-bold text-orange-400 block uppercase tracking-wide">Padrão de Qualidade Sushi Prime</span>
+                    
+                    <div className="grid grid-cols-2 gap-4 text-left">
+                      <div className="space-y-1.5 p-3 rounded-xl bg-neutral-900/30 border border-neutral-850">
+                        <span className="text-lg block">❄️</span>
+                        <h6 className="font-bold text-white text-[11px]">Cadeia de Frio</h6>
+                        <p className="text-[10px] text-neutral-500 leading-normal">Peixes mantidos sob temperatura controlada em todas as etapas.</p>
+                      </div>
+
+                      <div className="space-y-1.5 p-3 rounded-xl bg-neutral-900/30 border border-neutral-850">
+                        <span className="text-lg block">👨‍🍳</span>
+                        <h6 className="font-bold text-white text-[11px]">Sushimen Chef</h6>
+                        <p className="text-[10px] text-neutral-500 leading-normal">Profissionais renomados na preparação tradicional japonesa.</p>
+                      </div>
                     </div>
                   </div>
+
+                  {/* Realistic Social Proof Section */}
+                  <div className="space-y-4">
+                    <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest block">O que dizem no Google Meu Negócio</span>
+                    
+                    <div className="p-4 rounded-2xl bg-neutral-900/40 border border-neutral-850 space-y-3">
+                      <div className="flex justify-between items-center">
+                        <div className="flex items-center gap-2">
+                          <div className="w-8 h-8 rounded-full bg-orange-950 text-orange-400 font-bold flex items-center justify-center text-[11px]">
+                            RF
+                          </div>
+                          <div>
+                            <span className="font-bold text-white block text-[11px]">Rodrigo F. Siqueira</span>
+                            <span className="text-[9px] text-neutral-500 block">Local Guide • 42 avaliações</span>
+                          </div>
+                        </div>
+                        <div className="flex gap-0.5 text-amber-400">
+                          {[...Array(5)].map((_, i) => (
+                            <Star key={i} className="w-3 h-3 fill-amber-400" />
+                          ))}
+                        </div>
+                      </div>
+                      <p className="text-[11px] text-neutral-300 italic leading-relaxed">
+                        "Melhor delivery da zona sul disparado. Chegou em 25 minutos, o peixe estava incrivelmente fresco e a apresentação da embalagem é de restaurante fino. Recomendo muito!"
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Operational & Delivery details */}
+                  <div className="border-t border-neutral-900 pt-6 space-y-4 text-xs text-neutral-400">
+                    <div className="flex items-center gap-2">
+                      <MapPin className="w-4 h-4 text-orange-500" />
+                      <span>Entregamos na Zona Sul, Pinheiros, Jardins e região central.</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <ShieldCheck className="w-4 h-4 text-emerald-500" />
+                      <span>Todos os pedidos acompanham sachê de shoyu, hashi e gengibre fresco.</span>
+                    </div>
+                  </div>
+
                 </div>
               )}
 
               {selected.id === "st-2" && (
-                /* SORRISO & ARTE DE LUXO CLEAN BLUE/GOLD MOCKUP */
-                <div className="bg-[#FAF9F5] text-[#0F172A] font-sans text-sm space-y-10 p-6 text-left">
-                  {/* Navbar header */}
-                  <div className="flex justify-between items-center py-3 border-b border-neutral-200/80 pb-4">
-                    <span className="font-extrabold text-[#0F172A] text-lg flex items-center gap-2">
+                /* 🦷 CLINICA SORRISO & ARTE HIGH FIDELITY CLINICAL PRESENTATION */
+                <div className="bg-[#FAF9F5] text-[#0F172A] font-sans text-xs space-y-12 p-6 text-left">
+                  
+                  {/* Premium Brand Header */}
+                  <div className="flex justify-between items-center py-2.5 border-b border-neutral-200/60 pb-4">
+                    <span className="font-extrabold text-[#0F172A] text-base flex items-center gap-1.5">
                       🦷 Sorriso<span className="text-[#C5A059] font-black">&Arte</span>
                     </span>
-                    <span className="text-xs px-3.5 py-1.5 rounded-full bg-[#0F172A] text-white font-extrabold flex items-center gap-1.5">
-                      <Shield className="w-4 h-4 text-[#C5A059]" /> CLÍNICA PREMIUM
+                    <span className="text-[10px] px-3.5 py-1.5 rounded-full bg-[#0F172A] text-white font-extrabold flex items-center gap-1">
+                      <Shield className="w-3.5 h-3.5 text-[#C5A059]" /> CLÍNICA CERTIFICADA
                     </span>
                   </div>
 
-                  {/* Hero presentation with gold accents */}
-                  <div className="text-center py-10 space-y-6 px-4 bg-white rounded-[32px] border border-neutral-200/60 shadow-md relative overflow-hidden">
-                    <div className="absolute top-0 left-1/2 -translate-x-1/2 w-48 h-48 bg-amber-500/5 rounded-full blur-3xl pointer-events-none" />
+                  {/* Cinematic Hero Presentation */}
+                  <div className="text-center py-10 space-y-6 px-4 bg-white rounded-[32px] border border-neutral-200/60 shadow-lg relative overflow-hidden">
+                    <div className="absolute top-0 left-1/2 -translate-x-1/2 w-64 h-64 bg-amber-500/5 rounded-full blur-[80px] pointer-events-none" />
                     
-                    <div className="flex justify-center gap-1">
+                    <div className="flex justify-center gap-0.5">
                       {[...Array(5)].map((_, i) => (
                         <Star key={i} className="w-4.5 h-4.5 fill-[#C5A059] text-[#C5A059]" />
                       ))}
                     </div>
                     
                     <h5 className="text-2xl font-black text-[#0F172A] tracking-tight leading-snug">
-                      Recupere a Segurança para <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#0F172A] to-[#C5A059] font-black">Sorrir e Mastigar</span>
+                      Recupere a segurança para <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#0F172A] via-[#5c4a2a] to-[#C5A059] font-black">Sorrir e Mastigar</span>
                     </h5>
-                    <p className="text-sm text-neutral-500 leading-relaxed max-w-xs mx-auto">
-                      Implantes rápidos, lentes de contato e tratamentos estéticos de altíssimo padrão com tecnologia indolor integrada.
+                    <p className="text-[11px] text-neutral-500 leading-relaxed max-w-xs mx-auto">
+                      Implantes de carga imediata e lentes de contato dental de altíssima fidelidade. Atendimento premium e exclusivo com anestesia computadorizada sem agulhas.
                     </p>
                     
-                    <button className="w-full py-4 px-6 bg-[#0F172A] hover:bg-black text-[#FAF9F5] font-extrabold text-sm rounded-2xl shadow-lg shadow-black/10 transition-all flex items-center justify-center gap-2.5">
-                      <Calendar className="w-5 h-5 text-[#C5A059]" />
-                      Agendar Consulta no WhatsApp
+                    {/* Medical appointment CTAs */}
+                    <button className="w-full py-4 px-5 bg-[#0F172A] hover:bg-black text-[#FAF9F5] font-extrabold text-xs rounded-2xl shadow-lg shadow-black/10 transition-all flex items-center justify-center gap-2.5">
+                      <Calendar className="w-4.5 h-4.5 text-[#C5A059]" />
+                      Pré-Agendar Consulta de Avaliação
                     </button>
                   </div>
 
-                  {/* Specialties grid */}
+                  {/* Before / After Digital Transformations Showcase */}
                   <div className="space-y-4">
-                    <span className="text-xs font-bold text-neutral-400 uppercase tracking-widest block">Nossos Procedimentos</span>
-                    <div className="p-5 bg-white border border-neutral-200/60 rounded-3xl shadow-md space-y-4">
-                      <div className="flex items-center justify-between border-b border-neutral-100 pb-4">
-                        <div>
-                          <span className="font-bold text-[#0F172A] text-sm">Lentes de Contato Dental</span>
-                          <span className="block text-xs text-neutral-400 mt-1">Estética rápida, harmônica e indolor.</span>
+                    <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest block">Galeria de Transformações (Casos Reais)</span>
+                    
+                    <div className="p-4 bg-white border border-neutral-200/50 rounded-2xl shadow-md space-y-3 text-center">
+                      <div className="grid grid-cols-2 gap-2">
+                        <div className="p-3 bg-[#FAF9F5] rounded-xl border border-neutral-150">
+                          <span className="text-[10px] text-neutral-400 block mb-1">Antes do Tratamento</span>
+                          <span className="text-xl block">🦷 🚫</span>
+                          <span className="block font-bold text-red-500 mt-2 text-[11px]">Insegurança Estética</span>
                         </div>
-                        <span className="text-[#C5A059] font-bold text-sm">★ Premium</span>
+                        <div className="p-3 bg-[#0F172A] rounded-xl">
+                          <span className="text-[10px] text-[#C5A059] block mb-1">Resultado Final</span>
+                          <span className="text-xl block">✨ 😁</span>
+                          <span className="block font-bold text-white mt-2 text-[11px]">Sorriso Perfeito</span>
+                        </div>
                       </div>
-                      
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <span className="font-bold text-[#0F172A] text-sm">Implantes Dentários</span>
-                          <span className="block text-xs text-neutral-400 mt-1">Reabilitação oral rápida e confortável.</span>
+                      <p className="text-[10px] text-neutral-500 italic mt-2">
+                        Transformação estética realizada com 10 lentes de porcelana ultra-finas personalizadas via scanner digital.
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Comprehensive clinical procedures lists */}
+                  <div className="space-y-4">
+                    <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest block">Especialidades e Tratamentos</span>
+                    
+                    <div className="space-y-3.5">
+                      {/* Procedure 1 */}
+                      <div className="p-4 bg-white border border-neutral-200/60 rounded-2xl shadow-sm space-y-2">
+                        <div className="flex justify-between items-center border-b border-neutral-100 pb-2">
+                          <span className="font-bold text-[#0F172A] text-xs">Lentes de Porcelana Premium</span>
+                          <span className="px-2.5 py-0.5 rounded bg-[#FAF9F5] border border-[#C5A059]/40 text-[#C5A059] text-[9px] font-black">ESTÉTICA DE ELITE</span>
                         </div>
-                        <span className="text-[#C5A059] font-bold text-sm">★ Tecnologia</span>
+                        <p className="text-[10px] text-neutral-500 leading-relaxed">
+                          Folhas de porcelana de apenas 0.3mm aplicadas com desgaste mínimo dos dentes. Correção imediata de cor, formato e espaçamento em tempo recorde.
+                        </p>
+                      </div>
+
+                      {/* Procedure 2 */}
+                      <div className="p-4 bg-white border border-neutral-200/60 rounded-2xl shadow-sm space-y-2">
+                        <div className="flex justify-between items-center border-b border-neutral-100 pb-2">
+                          <span className="font-bold text-[#0F172A] text-xs">Implantes de Carga Imediata</span>
+                          <span className="px-2.5 py-0.5 rounded bg-[#FAF9F5] border border-[#C5A059]/40 text-[#C5A059] text-[9px] font-black">REABILITAÇÃO ORAL</span>
+                        </div>
+                        <p className="text-[10px] text-neutral-500 leading-relaxed">
+                          Recuperação total dos dentes ausentes com pinos de titânio de alta pureza e coroas fixas em até 48 horas. Conforto total na mastigação.
+                        </p>
+                      </div>
+
+                      {/* Procedure 3 */}
+                      <div className="p-4 bg-white border border-neutral-200/60 rounded-2xl shadow-sm space-y-2">
+                        <div className="flex justify-between items-center border-b border-neutral-100 pb-2">
+                          <span className="font-bold text-[#0F172A] text-xs">Alinhadores Invisíveis</span>
+                          <span className="px-2.5 py-0.5 rounded bg-[#FAF9F5] border border-[#C5A059]/40 text-[#C5A059] text-[9px] font-black">ALINHAMENTO</span>
+                        </div>
+                        <p className="text-[10px] text-neutral-500 leading-relaxed">
+                          Correção do posicionamento dos dentes sem o desconforto de aparelhos metálicos tradicionais. Totalmente transparente e removível.
+                        </p>
                       </div>
                     </div>
                   </div>
 
-                  {/* Doctor Bio section */}
-                  <div className="p-5 bg-[#F2EFE9] rounded-3xl border border-neutral-200/50 flex items-center gap-4 shadow-sm">
-                    <div className="w-14 h-14 rounded-full bg-neutral-300 border border-white flex items-center justify-center text-2xl shadow-inner">
-                      👩‍⚕️
-                    </div>
-                    <div className="text-left space-y-0.5">
-                      <h6 className="font-bold text-[#0F172A] text-sm">Dra. Sandra Alencar</h6>
-                      <p className="text-xs text-[#C5A059] font-bold">CRO-RJ 29.102 / Responsável Técnica</p>
-                      <p className="text-xs text-neutral-500 mt-1">Mestra em Ortodontia e Estética Avançada pela USP.</p>
+                  {/* Scientific Technology & Safety Pillars */}
+                  <div className="p-5 bg-[#FAF9F5] border border-neutral-200 rounded-3xl space-y-4 shadow-inner">
+                    <span className="text-xs font-bold text-[#0F172A] block uppercase">Tecnologia Avançada Sorriso & Arte</span>
+                    
+                    <div className="space-y-3.5 text-[11px] text-neutral-600">
+                      <div className="flex items-start gap-3">
+                        <span className="p-1 rounded bg-[#0F172A] text-white font-bold text-[10px]">1</span>
+                        <p><strong className="text-[#0F172A]">Scanner Intraoral 3D:</strong> Chega de moldagens com massas desconfortáveis. Mapeamento digital de alta precisão em menos de 3 minutos.</p>
+                      </div>
+                      
+                      <div className="flex items-start gap-3">
+                        <span className="p-1 rounded bg-[#0F172A] text-white font-bold text-[10px]">2</span>
+                        <p><strong className="text-[#0F172A]">Laboratório Próprio:</strong> Protéticos integrados ao estúdio que moldam e ajustam os trabalhos estéticos de forma instantânea para você.</p>
+                      </div>
                     </div>
                   </div>
+
+                  {/* Dr Bio / Specialist Profile */}
+                  <div className="p-5 bg-[#F2EFE9] rounded-3xl border border-neutral-200/50 flex items-start gap-4">
+                    <span className="text-3xl p-3 bg-white rounded-2xl shadow-sm">👩‍⚕️</span>
+                    <div className="space-y-1">
+                      <h6 className="font-extrabold text-[#0F172A] text-xs">Dra. Sandra Alencar</h6>
+                      <p className="text-[9px] text-[#C5A059] font-black uppercase tracking-wider">CRO-RJ 29.102 / Diretora Clínica</p>
+                      <p className="text-[10px] text-neutral-500 leading-relaxed">
+                        Mestra em Reabilitação Oral e Implantodontia pela USP com especializações internacionais nos Estados Unidos. Mais de 4.000 sorrisos transformados.
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Interactive FAQs for Medical Patients */}
+                  <div className="space-y-3">
+                    <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest block">Dúvidas Frequentes dos Pacientes</span>
+                    
+                    <div className="p-3 bg-white border border-neutral-200 rounded-xl space-y-1.5 text-[11px]">
+                      <span className="font-bold text-[#0F172A] block">O tratamento de implantes dói?</span>
+                      <p className="text-neutral-500 leading-relaxed">Não. Com as nossas técnicas modernas de sedação consciente e anestesia eletrônica sem agulhas, o procedimento é totalmente indolor.</p>
+                    </div>
+                  </div>
+
+                  {/* Clinical Footer Details */}
+                  <div className="border-t border-neutral-200/80 pt-6 space-y-3 text-[11px] text-neutral-500">
+                    <p className="flex items-center gap-2"><MapPin className="w-4 h-4 text-[#C5A059]" /> Av. das Américas, 4200 - Barra da Tijuca, Rio de Janeiro</p>
+                    <p className="flex items-center gap-2"><ShieldCheck className="w-4 h-4 text-emerald-600" /> Registro Anvisa nº 812930129 / Ambiente 100% esterilizado</p>
+                  </div>
+
                 </div>
               )}
 
               {selected.id === "st-3" && (
-                /* CROSSFIT ALPHA BOX ACCELERATED BRUTALIST DESIGN */
-                <div className="bg-[#0e0e0e] text-white font-mono text-sm space-y-10 p-6 text-left">
-                  {/* Navbar header */}
-                  <div className="flex justify-between items-center py-3.5 border-b border-neutral-900 pb-4">
-                    <span className="font-black italic text-[#D2FF26] text-lg flex items-center gap-2">
+                /* 🏋️ CROSSFIT ALPHA BOX ACCELERATED BRUTALIST PRESENTATION */
+                <div className="bg-[#0b0b0b] text-white font-mono text-xs space-y-12 p-6 text-left">
+                  
+                  {/* Raw Brutalist Header */}
+                  <div className="flex justify-between items-center py-2.5 border-b border-neutral-900 pb-4">
+                    <span className="font-black italic text-[#D2FF26] text-base flex items-center gap-1.5">
                       ⚡ ALPHA BOX
                     </span>
-                    <span className="text-[10px] px-3.5 py-1.5 rounded bg-[#D2FF26] text-black font-extrabold tracking-wider uppercase">
+                    <span className="text-[9px] px-3 py-1 rounded bg-[#D2FF26] text-black font-extrabold tracking-wider uppercase">
                       GO FOR IT
                     </span>
                   </div>
 
-                  {/* Brutalist energy block */}
-                  <div className="text-center py-10 space-y-6 bg-gradient-to-b from-neutral-950 via-neutral-900 to-black border border-neutral-850 rounded-[32px] p-5 relative overflow-hidden">
+                  {/* Brutalist high energy Hero Block */}
+                  <div className="text-center py-10 space-y-6 bg-gradient-to-b from-neutral-950 via-neutral-900 to-black border-2 border-[#D2FF26]/30 rounded-[32px] p-5 relative overflow-hidden shadow-2xl">
                     <div className="absolute top-0 right-0 w-32 h-32 bg-[#D2FF26]/5 rounded-full blur-[80px] pointer-events-none" />
                     
-                    <span className="inline-flex items-center gap-2 text-xs font-black uppercase text-[#D2FF26] border border-[#D2FF26]/40 px-3.5 py-1 rounded">
+                    <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase text-[#D2FF26] border border-[#D2FF26]/40 px-3.5 py-1.5 rounded">
                       [ TREINAMENTO DE ALTA INTENSIDADE ]
                     </span>
                     
@@ -504,49 +677,86 @@ export const AiStrategyGenerator: React.FC = () => {
                       SAIA DA ROTINA DE TREINOS CHATOS HOJE MESMO
                     </h5>
                     
-                    <p className="text-xs text-neutral-400 font-sans leading-relaxed">
-                      Treine em comunidade, conquiste força bruta e o melhor condicionamento físico com acompanhamento individual de alta performance.
+                    <p className="text-[11px] text-neutral-400 font-sans leading-relaxed">
+                      Treine em comunidade, conquiste força física real e alcance sua melhor forma sob a mentoria de coaches campeões de CrossFit.
                     </p>
                     
                     {/* Simulated aggressive button */}
-                    <button className="w-full py-4 px-6 bg-[#D2FF26] text-black font-black text-sm tracking-wider uppercase rounded-2xl transition-transform hover:scale-[1.01] shadow-[0_6px_25px_rgba(210,255,38,0.3)] flex items-center justify-center gap-2">
-                      <Dumbbell className="w-5 h-5 text-black animate-bounce" />
+                    <button className="w-full py-4 px-6 bg-[#D2FF26] hover:bg-lime-400 text-black font-black text-xs tracking-wider uppercase rounded-2xl transition-transform hover:scale-[1.01] shadow-[0_6px_25px_rgba(210,255,38,0.3)] flex items-center justify-center gap-2">
+                      <Dumbbell className="w-4.5 h-4.5 text-black animate-bounce" />
                       QUERO AULA EXPERIMENTAL GRÁTIS
                     </button>
                   </div>
 
-                  {/* Interactive Schedules Grid mockup */}
+                  {/* Interactive Schedules Grid */}
                   <div className="space-y-4">
-                    <span className="text-xs text-neutral-500 uppercase tracking-widest block font-bold">Grade Horária de Turmas</span>
+                    <span className="text-xs text-[#D2FF26] uppercase tracking-wider block font-black">// HORÁRIOS DE TURMAS DISPONÍVEIS</span>
                     <div className="grid grid-cols-3 gap-3">
-                      <div className="p-3 bg-neutral-900 border border-neutral-850 rounded-2xl text-center shadow-inner">
-                        <span className="block text-xs text-neutral-400 font-sans">Manhã</span>
-                        <span className="block text-[#D2FF26] font-bold text-sm mt-1.5">06h / 08h</span>
+                      <div className="p-3.5 bg-neutral-950 border border-neutral-900 rounded-xl text-center shadow-inner">
+                        <span className="block text-[10px] text-neutral-500 font-sans">Manhã</span>
+                        <span className="block text-[#D2FF26] font-bold text-xs mt-1">06:00h</span>
                       </div>
-                      <div className="p-3 bg-[#D2FF26] rounded-2xl text-center text-black shadow-md">
-                        <span className="block text-xs font-sans font-bold">Almoço</span>
-                        <span className="block font-black text-sm mt-1.5">12h / 13h</span>
+                      <div className="p-3.5 bg-[#D2FF26] rounded-xl text-center text-black">
+                        <span className="block text-[10px] font-sans font-black">Almoço</span>
+                        <span className="block font-black text-xs mt-1">12:00h</span>
                       </div>
-                      <div className="p-3 bg-neutral-900 border border-neutral-850 rounded-2xl text-center shadow-inner">
-                        <span className="block text-xs text-neutral-400 font-sans">Noite</span>
-                        <span className="block text-[#D2FF26] font-bold text-sm mt-1.5">18h / 20h</span>
+                      <div className="p-3.5 bg-neutral-950 border border-neutral-900 rounded-xl text-center shadow-inner">
+                        <span className="block text-[10px] text-neutral-500 font-sans">Noite</span>
+                        <span className="block text-[#D2FF26] font-bold text-xs mt-1">19:30h</span>
                       </div>
                     </div>
                   </div>
 
-                  {/* Quick features list */}
-                  <div className="space-y-4 font-sans text-xs text-neutral-400 border-t border-neutral-900 pt-6">
-                    <div className="flex items-center gap-3 text-white font-bold">
-                      <Trophy className="w-5 h-5 text-[#D2FF26]" />
-                      <span>Coaches Certificados nível L1 e L2 do CrossFit</span>
-                    </div>
-                    <div className="flex items-center gap-3 text-white font-bold">
-                      <MapPin className="w-5 h-5 text-[#D2FF26]" />
-                      <span>Vestiários Premium e Estacionamento Grátis para Alunos</span>
+                  {/* Transformation statistics and achievements */}
+                  <div className="p-5 bg-neutral-950 border border-neutral-900 rounded-2xl space-y-4">
+                    <span className="text-[10px] font-black text-neutral-400 uppercase tracking-widest block">// NOSSOS RESULTADOS REAIS</span>
+                    
+                    <div className="grid grid-cols-2 gap-4 text-center">
+                      <div className="p-3 rounded bg-neutral-900/60 border border-neutral-850">
+                        <span className="text-xl font-extrabold text-[#D2FF26] block">-12kg</span>
+                        <span className="text-[10px] text-neutral-400 font-sans mt-1 block">Média de queima de gordura em 90 dias</span>
+                      </div>
+                      <div className="p-3 rounded bg-neutral-900/60 border border-neutral-850">
+                        <span className="text-xl font-extrabold text-[#D2FF26] block">+30%</span>
+                        <span className="text-[10px] text-neutral-400 font-sans mt-1 block">Ganho médio de massa muscular magra</span>
+                      </div>
                     </div>
                   </div>
+
+                  {/* Meet the Coaches with Credentials */}
+                  <div className="space-y-4">
+                    <span className="text-xs text-neutral-500 uppercase tracking-wider block font-bold">// COACHES CERTIFICADOS</span>
+                    
+                    <div className="space-y-3">
+                      <div className="p-4 rounded-xl bg-neutral-900/40 border border-neutral-850 flex items-center gap-4">
+                        <span className="text-3xl p-2 bg-black rounded-lg">🏋️‍♂️</span>
+                        <div className="space-y-0.5">
+                          <span className="font-bold text-white block text-xs">Coach Marcos Alpha</span>
+                          <span className="text-[9px] text-[#D2FF26] block uppercase tracking-wider">CrossFit L3 Certified Trainer</span>
+                          <p className="text-[10px] text-neutral-500 font-sans mt-1">Especialista em LPO e Condicionamento de Alta Performance.</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Box Amenities / Premium Structure */}
+                  <div className="p-5 bg-neutral-900/30 border border-neutral-900 rounded-2xl space-y-4">
+                    <span className="text-xs font-bold text-[#D2FF26] block uppercase">// ESTRUTURA E DIFERENCIAIS</span>
+                    <div className="space-y-3 font-sans text-xs text-neutral-400">
+                      <div className="flex items-center gap-2.5 text-white font-bold">
+                        <Trophy className="w-4.5 h-4.5 text-[#D2FF26] flex-shrink-0" />
+                        <span>Equipamentos oficiais homologados internacionais</span>
+                      </div>
+                      <div className="flex items-center gap-2.5 text-white font-bold">
+                        <MapPin className="w-4.5 h-4.5 text-[#D2FF26] flex-shrink-0" />
+                        <span>Espaço amplo de 800m² com vestiários completos</span>
+                      </div>
+                    </div>
+                  </div>
+
                 </div>
               )}
+
             </div>
 
             {/* Bottom Simulated Home Bar Indicator */}
