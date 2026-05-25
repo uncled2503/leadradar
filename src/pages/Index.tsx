@@ -12,7 +12,7 @@ import AiStrategyGenerator from "@/components/AiStrategyGenerator";
 import PricingSection from "@/components/PricingSection";
 import { supabase } from "@/integrations/supabase/client";
 import { 
-  Radar, ArrowRight, Sparkles, Compass, Eye, AlertCircle, Flame, MessageSquare, X, Mail, ShieldCheck, FileText, Send, ChevronDown, Menu, User, LogOut
+  Radar, ArrowRight, Sparkles, Compass, Eye, AlertCircle, Flame, MessageSquare, X, Mail, ShieldCheck, FileText, Send, ChevronDown, Menu, User, LogOut, LayoutDashboard
 } from "lucide-react";
 import { showSuccess, showError } from "@/utils/toast";
 
@@ -43,6 +43,8 @@ const Index = () => {
           name: session.user.user_metadata?.first_name || session.user.email?.split("@")[0] || "Usuário",
           email: session.user.email
         });
+        // Se já está logado, redireciona amigavelmente para o Dashboard secreto
+        navigate("/dashboard");
       }
     });
 
@@ -53,6 +55,7 @@ const Index = () => {
           name: session.user.user_metadata?.first_name || session.user.email?.split("@")[0] || "Usuário",
           email: session.user.email
         });
+        navigate("/dashboard");
       } else {
         setCurrentUser(null);
       }
@@ -61,7 +64,7 @@ const Index = () => {
     return () => {
       subscription.unsubscribe();
     };
-  }, []);
+  }, [navigate]);
 
   const handleLogout = async () => {
     try {
@@ -78,6 +81,7 @@ const Index = () => {
     if (!demoEmail.trim()) return;
     showSuccess("Acesso prioritário solicitado com sucesso!");
     setDemoEmail("");
+    navigate("/auth", { state: { tab: "register" } });
   };
 
   const handleContactSubmit = (e: React.FormEvent) => {
@@ -129,10 +133,13 @@ const Index = () => {
           <div className="flex items-center gap-3">
             {currentUser ? (
               <div className="flex items-center gap-3">
-                <div className="flex items-center gap-2 bg-neutral-900/80 border border-neutral-800 px-3 py-1.5 rounded-xl text-xs text-neutral-300 font-semibold">
-                  <User className="w-3.5 h-3.5 text-blue-400" />
-                  <span className="max-w-[100px] truncate">{currentUser.name}</span>
-                </div>
+                <button
+                  onClick={() => navigate("/dashboard")}
+                  className="flex items-center gap-1.5 bg-blue-600/15 border border-blue-500/35 hover:bg-blue-600/25 px-3.5 py-1.5 rounded-xl text-xs text-blue-400 font-extrabold transition-all"
+                >
+                  <LayoutDashboard className="w-3.5 h-3.5" />
+                  <span>Painel Secreto</span>
+                </button>
                 <button 
                   onClick={handleLogout}
                   className="p-2 rounded-xl bg-neutral-900 hover:bg-neutral-850 border border-neutral-800 text-red-400 hover:text-red-300 transition-colors"
@@ -204,9 +211,15 @@ const Index = () => {
             <div className="pt-2">
               {currentUser ? (
                 <div className="space-y-2">
-                  <div className="text-center py-2 text-xs text-neutral-400">
-                    Logado como <strong className="text-white">{currentUser.name}</strong>
-                  </div>
+                  <button
+                    onClick={() => {
+                      navigate("/dashboard");
+                      setMobileMenuOpen(false);
+                    }}
+                    className="block w-full text-center py-3 bg-blue-600 text-white font-bold text-xs rounded-xl"
+                  >
+                    Ir para o Painel Secreto
+                  </button>
                   <button 
                     onClick={() => {
                       handleLogout();
