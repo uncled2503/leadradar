@@ -145,15 +145,9 @@ const Index = () => {
               <div className="flex items-center gap-2">
                 <button 
                   onClick={() => navigate("/auth", { state: { tab: "login" } })}
-                  className="hidden xs:inline-block py-2 px-4 text-xs text-neutral-400 hover:text-white font-semibold transition-colors"
-                >
-                  Entrar
-                </button>
-                <button 
-                  onClick={() => navigate("/auth", { state: { tab: "register" } })}
                   className="py-2.5 px-4 bg-white hover:bg-neutral-200 text-black rounded-xl font-bold text-xs transition-transform active:scale-95"
                 >
-                  Criar Conta
+                  Entrar / Cadastrar
                 </button>
               </div>
             )}
