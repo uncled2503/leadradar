@@ -17,11 +17,13 @@ export const Auth: React.FC = () => {
   // Tabs: 'login' | 'register'
   const [activeTab, setActiveTab] = useState<"login" | "register">("login");
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   
   // Form fields
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [agreeTerms, setAgreeTerms] = useState(false);
   const [loading, setLoading] = useState(false);
 
@@ -52,6 +54,12 @@ export const Auth: React.FC = () => {
           return;
         }
 
+        if (password !== confirmPassword) {
+          showError("As senhas inseridas não coincidem.");
+          setLoading(false);
+          return;
+        }
+
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
@@ -64,7 +72,7 @@ export const Auth: React.FC = () => {
 
         if (error) throw error;
 
-        showSuccess("Cadastro realizado com sucesso! Verifique seu e-mail ou faça login.");
+        showSuccess("Cadastro realizado com sucesso! Faça login para começar.");
         setActiveTab("login");
       } else {
         const { data, error } = await supabase.auth.signInWithPassword({
@@ -143,6 +151,7 @@ export const Auth: React.FC = () => {
                 setActiveTab("login");
                 setEmail("");
                 setPassword("");
+                setConfirmPassword("");
               }}
               className={`flex-1 py-2.5 rounded-xl text-xs font-bold transition-all ${
                 activeTab === "login"
@@ -157,6 +166,7 @@ export const Auth: React.FC = () => {
                 setActiveTab("register");
                 setEmail("");
                 setPassword("");
+                setConfirmPassword("");
               }}
               className={`flex-1 py-2.5 rounded-xl text-xs font-bold transition-all ${
                 activeTab === "register"
@@ -203,9 +213,7 @@ export const Auth: React.FC = () => {
             </div>
 
             <div className="space-y-1.5">
-              <div className="flex justify-between items-center">
-                <label className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest block">Sua Senha</label>
-              </div>
+              <label className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest block">Sua Senha</label>
               <div className="relative">
                 <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-500 w-4 h-4" />
                 <input
@@ -225,6 +233,31 @@ export const Auth: React.FC = () => {
                 </button>
               </div>
             </div>
+
+            {/* Confirm Password field only shown on registration */}
+            {activeTab === "register" && (
+              <div className="space-y-1.5">
+                <label className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest block">Confirmar Senha</label>
+                <div className="relative">
+                  <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-500 w-4 h-4" />
+                  <input
+                    type={showConfirmPassword ? "text" : "password"}
+                    required
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    placeholder="Confirme sua senha"
+                    className="w-full bg-black border border-neutral-900 focus:border-blue-500 rounded-xl py-3 pl-11 pr-10 text-xs text-white placeholder-neutral-600 transition-all outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-white p-1"
+                  >
+                    {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+              </div>
+            )}
 
             {/* Terms check for register */}
             {activeTab === "register" && (
