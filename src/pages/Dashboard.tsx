@@ -9,7 +9,7 @@ import {
   LayoutDashboard, Star, Trash2, Globe, Sparkles, ArrowRight,
   Settings, LogOut, FileText, Check, Copy, Rocket, Laptop,
   MessageSquare, Search, ShieldCheck, AlertTriangle, Play, Loader2,
-  Compass, X, MapPin, Target, Wifi, Activity, Terminal
+  Compass, X, MapPin, Target, Wifi, Activity, Terminal, Flame, Zap
 } from "lucide-react";
 
 interface LeadOpportunity {
@@ -109,7 +109,7 @@ const initialLeads: LeadOpportunity[] = [
     improvements: [
       "Plataforma responsiva para agendamento de banho e tosa online",
       "Integração de clube de benefícios para assinantes recorrentes",
-      "Galeria de fotos com otimização leve of SEO de imagens locais"
+      "Galeria de fotos com otimização leve de SEO de imagens locais"
     ],
     prompt: "Desenvolva o código completo de um site de agendamento rápido de serviços veterinários para o 'Pet Shop Amigo Fiel'. Estilo moderno, limpo, amigável e focado em alta velocidade de resposta no celular.",
     contactPerson: "Clara (Gerente Geral)",
@@ -166,6 +166,9 @@ export const Dashboard: React.FC = () => {
   const [hiddenLeadIds, setHiddenLeadIds] = useState<string[]>([]);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
+  // Upgrade Modal State
+  const [isPricingOpen, setIsPricingOpen] = useState(false);
+
   // Deploy Simulation flow
   const [deploying, setDeploying] = useState(false);
   const [deployStep, setDeployStep] = useState<"thinking" | "building" | "deploying" | "ready" | null>(null);
@@ -196,9 +199,9 @@ export const Dashboard: React.FC = () => {
         setCurrentUser({
           name: session.user.user_metadata?.first_name || session.user.email?.split("@")[0] || "Operador",
           email: session.user.email,
-          usage: 42,
-          limit: 100,
-          plan: "Pro Master"
+          usage: 3,
+          limit: 10,
+          plan: "Plano Gratuito"
         });
       }
     });
@@ -238,6 +241,12 @@ export const Dashboard: React.FC = () => {
   }, [radarScanning]);
 
   const handleStartRadarScan = () => {
+    if (currentUser?.usage >= currentUser?.limit) {
+      showError("Limite de scans do plano gratuito atingido. Faça upgrade para continuar varrendo redes!");
+      setIsPricingOpen(true);
+      return;
+    }
+
     if (radarScanning) {
       setRadarScanning(false);
       return;
@@ -273,6 +282,10 @@ export const Dashboard: React.FC = () => {
         "🚀 Oportunidades catalogadas. Vá para a aba 'Oportunidades' para abordar estes leads."
       ]);
       setRadarScanning(false);
+      setCurrentUser((prev: any) => ({
+        ...prev,
+        usage: Math.min(prev.usage + 1, prev.limit)
+      }));
       showSuccess("Varredura Concluída! Acesse a aba Oportunidades para ver os resultados.");
     }, 5000);
   };
@@ -281,6 +294,17 @@ export const Dashboard: React.FC = () => {
     await supabase.auth.signOut();
     showSuccess("Você saiu com segurança.");
     navigate("/");
+  };
+
+  const handleUpgradePlan = (planName: string, limitVal: number) => {
+    setCurrentUser((prev: any) => ({
+      ...prev,
+      plan: planName,
+      usage: 0,
+      limit: limitVal
+    }));
+    setIsPricingOpen(false);
+    showSuccess(`Upgrade realizado com sucesso! Seu plano agora é o ${planName}.`);
   };
 
   const toggleSaveLead = (id: string, e: React.MouseEvent) => {
@@ -405,7 +429,7 @@ export const Dashboard: React.FC = () => {
   });
 
   return (
-    <div className="min-h-screen bg-[#030303] text-[#f4f4f5] flex font-sans antialiased overflow-hidden selection:bg-blue-600/30 selection:text-white">
+    <div className="min-h-screen bg-[#030303] text-[#f4f4f5] flex font-sans antialiased overflow-hidden selection:bg-blue-600/30 selection:text-white relative">
       
       {/* Background radial elements */}
       <div className="absolute top-0 left-0 w-[400px] h-[400px] bg-blue-500/5 rounded-full blur-[140px] pointer-events-none animate-pulse" />
@@ -466,7 +490,7 @@ export const Dashboard: React.FC = () => {
               </div>
               <div className="min-w-0 text-left">
                 <h5 className="text-[11px] font-bold text-white truncate leading-none mb-1">{currentUser?.name || "Operador"}</h5>
-                <span className="text-[9px] text-neutral-500 tracking-wider font-mono uppercase">{currentUser?.plan || "Pro"}</span>
+                <span className="text-[9px] text-neutral-500 tracking-wider font-mono uppercase">{currentUser?.plan || "Plano Gratuito"}</span>
               </div>
             </div>
             <button 
@@ -477,14 +501,25 @@ export const Dashboard: React.FC = () => {
             </button>
           </div>
           
-          <div className="px-2 space-y-1.5">
+          <div className="px-2 space-y-2">
             <div className="flex justify-between text-[9px] text-neutral-500">
               <span>Scans restantes</span>
-              <span className="font-mono text-neutral-400">58 / 100</span>
+              <span className="font-mono text-neutral-400">{currentUser ? currentUser.limit - currentUser.usage : 7} / {currentUser ? currentUser.limit : 10}</span>
             </div>
             <div className="w-full h-1 bg-neutral-900 rounded-full overflow-hidden">
-              <div className="bg-blue-500/80 h-full rounded-full" style={{ width: "42%" }} />
+              <div 
+                className="bg-blue-500/80 h-full rounded-full transition-all duration-300" 
+                style={{ width: currentUser ? `${(currentUser.usage / currentUser.limit) * 100}%` : "30%" }} 
+              />
             </div>
+            {/* Elegant Upgrade trigger CTA */}
+            <button
+              onClick={() => setIsPricingOpen(true)}
+              className="w-full mt-1 py-1.5 bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-[10px] text-white font-extrabold rounded-lg flex items-center justify-center gap-1 shadow-md transition-all active:scale-95 duration-200"
+            >
+              <Sparkles className="w-3 h-3 text-white" />
+              Ver Planos & Upgrade
+            </button>
           </div>
         </div>
       </aside>
@@ -1077,6 +1112,144 @@ export const Dashboard: React.FC = () => {
         )}
 
       </main>
+
+      {/* ========================================================================= */}
+      {/* ======================= INTERACTIVE UPGRADE MODAL ======================= */}
+      {/* ========================================================================= */}
+      {isPricingOpen && (
+        <div className="fixed inset-0 z-[200] flex items-center justify-center p-4">
+          <div 
+            className="absolute inset-0 bg-black/85 backdrop-blur-md transition-opacity"
+            onClick={() => setIsPricingOpen(false)}
+          />
+          <div className="bg-neutral-950 border border-neutral-900 rounded-[32px] p-6 md:p-8 max-w-5xl w-full relative z-10 shadow-2xl overflow-y-auto max-h-[90vh] animate-fade-in text-center space-y-8">
+            
+            <div className="flex justify-between items-start border-b border-neutral-900 pb-4">
+              <div className="flex items-center gap-2 text-blue-400 text-left">
+                <Sparkles className="w-5 h-5 text-blue-500" />
+                <div>
+                  <h4 className="text-lg font-black text-white">Adquirir Licença LeadRadar AI</h4>
+                  <p className="text-xs text-neutral-400">Escolha o plano ideal para a sua operação de prospecção comercial.</p>
+                </div>
+              </div>
+              <button 
+                onClick={() => setIsPricingOpen(false)}
+                className="p-1.5 rounded-lg bg-neutral-900 hover:bg-neutral-850 text-neutral-400 hover:text-white transition-colors"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Plans Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-left items-stretch">
+              
+              {/* STARTER */}
+              <div className="bg-neutral-950 border border-neutral-900 hover:border-neutral-800 rounded-2xl p-5 flex flex-col justify-between transition-all">
+                <div className="space-y-4">
+                  <div>
+                    <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-wider block">Starter</span>
+                    <div className="flex items-baseline gap-1 mt-1">
+                      <span className="text-3xl font-black text-white">R$ 97</span>
+                      <span className="text-neutral-500 text-xs">/mês</span>
+                    </div>
+                  </div>
+                  <ul className="space-y-2 text-[11px] text-neutral-300 border-t border-neutral-900/60 pt-4">
+                    <li className="flex items-center gap-2">
+                      <Check className="w-3.5 h-3.5 text-neutral-500" />
+                      <span>100 oportunidades por mês</span>
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <Check className="w-3.5 h-3.5 text-neutral-500" />
+                      <span>Opportunity Score™</span>
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <Check className="w-3.5 h-3.5 text-neutral-500" />
+                      <span>Geração de prompts de site com IA</span>
+                    </li>
+                  </ul>
+                </div>
+                <button
+                  onClick={() => handleUpgradePlan("Starter", 100)}
+                  className="mt-6 w-full py-2.5 bg-neutral-900 hover:bg-neutral-850 text-white font-bold text-xs rounded-xl border border-neutral-800 transition-colors"
+                >
+                  Começar agora
+                </button>
+              </div>
+
+              {/* PRO */}
+              <div className="bg-neutral-950 border-2 border-blue-500/40 rounded-2xl p-5 flex flex-col justify-between transition-all relative shadow-[0_0_30px_rgba(59,130,246,0.1)]">
+                <div className="absolute -top-3 right-4 bg-blue-600 text-white text-[9px] uppercase tracking-wider font-extrabold px-2.5 py-0.5 rounded-full flex items-center gap-1">
+                  <Flame className="w-2.5 h-2.5" /> Popular
+                </div>
+                <div className="space-y-4">
+                  <div>
+                    <span className="text-[10px] font-bold text-blue-400 uppercase tracking-wider block">Pro Standard</span>
+                    <div className="flex items-baseline gap-1 mt-1">
+                      <span className="text-3xl font-black text-white">R$ 297</span>
+                      <span className="text-neutral-500 text-xs">/mês</span>
+                    </div>
+                  </div>
+                  <ul className="space-y-2 text-[11px] text-neutral-200 border-t border-neutral-900/60 pt-4">
+                    <li className="flex items-center gap-2">
+                      <Check className="w-3.5 h-3.5 text-blue-400" />
+                      <span>1.000 oportunidades por mês</span>
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <Check className="w-3.5 h-3.5 text-blue-400" />
+                      <span>IA de análise completa</span>
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <Check className="w-3.5 h-3.5 text-blue-400" />
+                      <span>Geração ilimitada de copy</span>
+                    </li>
+                  </ul>
+                </div>
+                <button
+                  onClick={() => handleUpgradePlan("Pro Standard", 1000)}
+                  className="mt-6 w-full py-2.5 bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-white font-bold text-xs rounded-xl shadow-lg transition-all active:scale-[0.98]"
+                >
+                  Escolher Plano Pro
+                </button>
+              </div>
+
+              {/* SCALE */}
+              <div className="bg-neutral-950 border border-neutral-900 hover:border-neutral-800 rounded-2xl p-5 flex flex-col justify-between transition-all">
+                <div className="space-y-4">
+                  <div>
+                    <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-wider block">Scale Enterprise</span>
+                    <div className="flex items-baseline gap-1 mt-1">
+                      <span className="text-3xl font-black text-white">R$ 697</span>
+                      <span className="text-neutral-500 text-xs">/mês</span>
+                    </div>
+                  </div>
+                  <ul className="space-y-2 text-[11px] text-neutral-300 border-t border-neutral-900/60 pt-4">
+                    <li className="flex items-center gap-2">
+                      <Check className="w-3.5 h-3.5 text-neutral-500" />
+                      <span>Oportunidades ilimitadas (10.000)</span>
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <Check className="w-3.5 h-3.5 text-neutral-500" />
+                      <span>API Access & Integrador CRM</span>
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <Check className="w-3.5 h-3.5 text-neutral-500" />
+                      <span>Suporte e consultoria exclusiva</span>
+                    </li>
+                  </ul>
+                </div>
+                <button
+                  onClick={() => handleUpgradePlan("Scale Enterprise", 10000)}
+                  className="mt-6 w-full py-2.5 bg-neutral-900 hover:bg-neutral-850 text-white font-bold text-xs rounded-xl border border-neutral-800 transition-colors"
+                >
+                  Entrar no Scale
+                </button>
+              </div>
+
+            </div>
+
+          </div>
+        </div>
+      )}
 
     </div>
   );
