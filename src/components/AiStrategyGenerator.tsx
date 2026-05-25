@@ -53,7 +53,7 @@ const mockStrategies: BusinessStrategy[] = [
       "Painel com grade horária interativa e intuitiva de turmas disponíveis",
       "Mural de fotos com depoimentos e resultados transformadores da comunidade"
     ],
-    prompt: "Atue como copywriter de resposta direta e especialista em desenvolvimento de Landing Pages de alta conversão para negócios locais de fitness. Crie uma página de captura agressiva, de altíssimo impacto visual, para o 'CrossFit Alpha Box', com foco na atração de novos alunos interessados em agendar uma Aula Experimental Gratuita.\n\n### Identidade Visual & Estilo:\n- Brutalismo Moderno e Alta Energia: Use fundos escuros de alta densidade (#121212), combinado com a cor verde-limão vibrante ou amarelo-neon (#D2FF26) para botões de CTA primários e badges com alto contraste, gerando atmosfera de adrenaline e foco esportivo.\n- Tipografia: Fontes grandes, robustas, itálicas e em itálico que transmitam a sensação de movimento e velocidade.\n\n### Arquitetura de Conversão Requerida:\n1. Hero Section de Alta Conversão: Título central com proposta irrecusável ('Saia da rotina de treinos chatos e conquiste o melhor condicionamento da sua vida no CrossFit Alpha Box. Reserve hoje sua Aula Experimental Gratuita e ganhe um cupom de avaliação corporal').\n2. Formulário de Captura Direto: Um formulário integrado em um card destacado com inputs minimalistas para Nome, E-mail e WhatsApp, finalizando com um botão de envio neon gigante: 'QUERO MINHA AULA EXPERIMENTAL GRATUITA'.\n3. Grade Horária Interativa: Seção contendo um seletor visual de turnos (Manhã, Tarde e Noite) exibindo os horários das aulas com indicação dinâmica de vagas remanescentes em tempo real para gerar gatilho de escassez.\n4. Seção Comunidade e Coaches: Destaque visual com fotos em carrossel dos instrutores certificados e depoimentos reais em estilo card com o antes e depois de alunos que mudaram de estilo de vida através do Box.\n\n### Otimização Técnica:\n- Use apenas Tailwind CSS com design totalmente otimizado para celulares para carregar em menos de 1 segundo."
+    prompt: "Atue como copywriter de resposta direta e especialista em desenvolvimento de Landing Pages de alta conversão para negócios locais de fitness. Crie uma página de captura agressiva, de altíssimo impacto visual, para o 'CrossFit Alpha Box', com foco na atração de novos alunos interessados em agendar uma Aula Experimental Gratuita.\n\n### Identidade Visual & Estilo:\n- Brutalismo Moderno e Alta Energia: Use fundos escuros de alta densidade (#121212), combinado com a cor verde-limão vibrante ou amarelo-neon (#D2FF26) para botões de CTA primários e badges com alto contraste, gerando atmosfera de adrenalina e foco esportivo.\n- Tipografia: Fontes grandes, robustas, itálicas e em itálico que transmitam a sensação de movimento e velocidade.\n\n### Arquitetura de Conversão Requerida:\n1. Hero Section de Alta Conversão: Título central com proposta irrecusável ('Saia da rotina de treinos chatos e conquiste o melhor condicionamento da sua vida no CrossFit Alpha Box. Reserve hoje sua Aula Experimental Gratuita e ganhe um cupom de avaliação corporal').\n2. Formulário de Captura Direto: Um formulário integrado em um card destacado com inputs minimalistas para Nome, E-mail e WhatsApp, finalizando com um botão de envio neon gigante: 'QUERO MINHA AULA EXPERIMENTAL GRATUITA'.\n3. Grade Horária Interativa: Seção contendo um seletor visual de turnos (Manhã, Tarde e Noite) exibindo os horários das aulas com indicação dinâmica de vagas remanescentes em tempo real para gerar gatilho de escassez.\n4. Seção Comunidade e Coaches: Destaque visual com fotos em carrossel dos instrutores certificados e depoimentos reais em estilo card com o antes e depois de alunos que mudaram de estilo de vida através do Box.\n\n### Otimização Técnica:\n- Use apenas Tailwind CSS com design totalmente otimizado para celulares para carregar em menos de 1 segundo."
   }
 ];
 
@@ -107,39 +107,29 @@ export const AiStrategyGenerator: React.FC = () => {
 
   return (
     <div className="relative">
-      {/* Decorative ambient glows behind the heart of the product */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] bg-blue-500/5 rounded-full blur-[140px] pointer-events-none animate-pulse" />
-
-      <div className="space-y-16 relative z-10">
+      <div className="space-y-12 relative z-10">
         
-        {/* Cinematic Header section */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
-          <div className="space-y-4 max-w-2xl">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-blue-950/80 text-blue-400 border border-blue-900/40">
-              <Sparkles className="w-3.5 h-3.5 text-blue-400" />
+        {/* Header section */}
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 text-left">
+          <div className="space-y-2 max-w-xl">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-white leading-tight">
               Estratégia de Conversão Ativa
-            </span>
-            <h2 className="text-3xl sm:text-5xl font-black tracking-tight text-white leading-tight">
-              A IA já mostra como <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-blue-500 to-sky-300">
-                fechar o cliente.
-              </span>
             </h2>
-            <p className="text-base text-neutral-400">
-              Geramos o diagnóstico perfeito analisando a presença digital do negócio. Você recebe os pontos de falha exatos e o prompt pronto para construir uma proposta visual imbatível na IA.
+            <p className="text-xs text-neutral-400">
+              Geramos o diagnóstico perfeito analisando a presença digital do negócio. Você recebe os pontos de falha e o prompt estruturado para a IA.
             </p>
           </div>
 
           {/* Clean Segment Selector */}
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-1.5 bg-neutral-900/40 p-1 rounded-xl border border-neutral-800/40">
             {mockStrategies.map((item) => (
               <button
                 key={item.id}
                 onClick={() => handleSelect(item)}
-                className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all border ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
                   selected.id === item.id && !analyzing
-                    ? "bg-blue-600 border-blue-400 text-white shadow-lg shadow-blue-500/10"
-                    : "bg-neutral-950/60 border-neutral-900 text-neutral-400 hover:text-white"
+                    ? "bg-neutral-800 text-white"
+                    : "text-neutral-400 hover:text-white"
                 }`}
               >
                 {item.name.split(" ")[0]}
@@ -150,37 +140,28 @@ export const AiStrategyGenerator: React.FC = () => {
 
         {/* Dynamic Interactive Panel */}
         {analyzing ? (
-          <div className="border border-neutral-900 rounded-3xl p-16 text-center flex flex-col items-center justify-center min-h-[440px] bg-neutral-950/20 backdrop-blur-md">
-            <div className="relative mb-6">
-              <div className="w-16 h-16 rounded-full border border-blue-500/20 border-t-blue-500 animate-spin" />
-              <Bot className="w-6 h-6 text-blue-400 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
-            </div>
-            <p className="text-sm text-neutral-300 font-bold animate-pulse">Consultando APIs e montando roteiro de venda...</p>
-            <p className="text-xs text-neutral-500 mt-2">Mapeando velocidade de carregamento e pixel de tráfego.</p>
+          <div className="border border-neutral-900 rounded-2xl p-16 text-center flex flex-col items-center justify-center min-h-[360px] bg-neutral-950/20 backdrop-blur-md">
+            <div className="w-12 h-12 rounded-full border border-neutral-800 border-t-white animate-spin mb-4" />
+            <p className="text-xs text-neutral-300 font-bold animate-pulse">Montando roteiro de venda...</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch text-left">
             
             {/* Diagnostics details (Left 5 cols) */}
-            <div className="lg:col-span-5 bg-neutral-950/45 backdrop-blur-md border border-neutral-900 rounded-3xl p-6 lg:p-8 space-y-6 flex flex-col justify-between">
-              <div className="space-y-6">
-                <div className="flex justify-between items-start border-b border-neutral-900 pb-4">
-                  <div>
-                    <span className="text-[10px] text-neutral-500 uppercase tracking-widest font-semibold block">Empresa Analisada</span>
-                    <h4 className="text-xl font-bold text-white mt-1">{selected.name}</h4>
-                  </div>
-                  <span className="text-xs font-bold text-blue-400 bg-blue-950/60 border border-blue-900/40 px-2.5 py-1 rounded-full">
-                    94% Conversão
-                  </span>
+            <div className="lg:col-span-5 bg-[#0c0c0c] border border-neutral-900 rounded-2xl p-6 space-y-5 flex flex-col justify-between">
+              <div className="space-y-5">
+                <div className="border-b border-neutral-900 pb-3">
+                  <span className="text-[10px] text-neutral-500 uppercase tracking-widest block font-medium">Empresa</span>
+                  <h4 className="text-lg font-bold text-white mt-0.5">{selected.name}</h4>
                 </div>
 
                 {/* Pain Points */}
-                <div className="space-y-3">
-                  <span className="text-xs font-semibold text-neutral-400 block">Falhas graves localizadas:</span>
-                  <div className="space-y-2">
+                <div className="space-y-2">
+                  <span className="text-[10px] font-semibold text-neutral-400 block">FALHAS APONTADAS:</span>
+                  <div className="space-y-1.5">
                     {selected.flaws.map((flaw, idx) => (
                       <div key={idx} className="flex items-center gap-2 text-xs text-red-400/90 font-medium">
-                        <AlertCircle className="w-4 h-4 text-red-500/80 flex-shrink-0" />
+                        <AlertCircle className="w-3.5 h-3.5 text-red-500/80 flex-shrink-0" />
                         <span>{flaw}</span>
                       </div>
                     ))}
@@ -188,14 +169,12 @@ export const AiStrategyGenerator: React.FC = () => {
                 </div>
 
                 {/* Custom AI Improvements */}
-                <div className="space-y-3 pt-4 border-t border-neutral-900">
-                  <span className="text-xs font-bold text-neutral-300 block">Proposta de melhorias imediatas:</span>
-                  <div className="space-y-2.5">
+                <div className="space-y-2 pt-4 border-t border-neutral-900">
+                  <span className="text-[10px] font-bold text-neutral-300 block">MELHORIAS PROPOSTAS:</span>
+                  <div className="space-y-1.5">
                     {selected.improvements.map((imp, idx) => (
-                      <div key={idx} className="flex items-start gap-2.5 text-xs text-neutral-400">
-                        <span className="p-0.5 rounded bg-blue-950 border border-blue-900 text-blue-400 mt-0.5 flex-shrink-0">
-                          <Check className="w-3 h-3" />
-                        </span>
+                      <div key={idx} className="flex items-start gap-2 text-xs text-neutral-400">
+                        <span className="text-blue-500 font-bold mt-0.5">•</span>
                         <span>{imp}</span>
                       </div>
                     ))}
@@ -203,53 +182,49 @@ export const AiStrategyGenerator: React.FC = () => {
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-neutral-900 flex items-center gap-2 text-[11px] text-neutral-500 leading-relaxed">
-                <Zap className="w-4 h-4 text-amber-400 flex-shrink-0" />
-                <span>Roteiro calibrado para encantar o tomador de decisão.</span>
+              <div className="pt-4 border-t border-neutral-900 flex items-center gap-2 text-[10px] text-neutral-500">
+                <Zap className="w-3.5 h-3.5 text-amber-500 flex-shrink-0" />
+                <span>Pronto para encantar o cliente final.</span>
               </div>
             </div>
 
             {/* AI Generator prompt terminal (Right 7 cols) */}
-            <div className="lg:col-span-7 bg-neutral-950 border border-neutral-900 rounded-3xl p-6 lg:p-8 flex flex-col justify-between shadow-2xl relative">
-              <div className="space-y-5 flex-1 flex flex-col">
-                <div className="flex items-center justify-between border-b border-neutral-900 pb-4 flex-wrap gap-2">
-                  <span className="text-xs font-bold text-blue-400 uppercase tracking-wider flex items-center gap-2">
-                    <Terminal className="w-4 h-4" />
+            <div className="lg:col-span-7 bg-[#0c0c0c] border border-neutral-900 rounded-2xl p-6 flex flex-col justify-between shadow-2xl relative">
+              <div className="space-y-4 flex-1 flex flex-col">
+                <div className="flex items-center justify-between border-b border-neutral-900 pb-3">
+                  <span className="text-xs font-bold text-blue-400 uppercase tracking-wider flex items-center gap-1.5">
+                    <Terminal className="w-3.5 h-3.5" />
                     Engenharia de Prompt Ativa
                   </span>
                 </div>
 
-                {/* Container de prompt padronizado com altura fixa e rolagem vertical */}
+                {/* Container de prompt padronizado */}
                 <div 
                   ref={terminalRef}
-                  className="bg-black/80 border border-neutral-900 rounded-2xl p-5 font-mono text-[11px] text-neutral-300 leading-relaxed h-[280px] relative overflow-y-auto select-all selection:bg-blue-500/30 scroll-smooth"
+                  className="bg-black/40 border border-neutral-900 rounded-xl p-4 font-mono text-[10px] text-neutral-400 leading-relaxed h-[220px] relative overflow-y-auto"
                 >
-                  <span className="absolute top-3 right-3 flex h-2.5 w-2.5 z-20">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75" />
-                    <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-blue-500" />
-                  </span>
                   <p className="whitespace-pre-wrap">{typedPrompt}</p>
                 </div>
               </div>
 
               {/* Action layout */}
-              <div className="mt-6 flex flex-col sm:flex-row gap-4 items-center justify-between border-t border-neutral-900 pt-6">
-                <p className="text-[11px] text-neutral-500 max-w-sm text-center sm:text-left leading-relaxed">
-                  Copie o prompt e cole no v0.dev ou ChatGPT para renderizar o design em segundos.
+              <div className="mt-4 flex flex-col sm:flex-row gap-4 items-center justify-between border-t border-neutral-900 pt-4">
+                <p className="text-[10px] text-neutral-500 max-w-xs text-center sm:text-left leading-relaxed">
+                  Copie o prompt e use no v0.dev ou ChatGPT para gerar o site.
                 </p>
                 
                 <button
                   onClick={handleCopyPrompt}
-                  className="w-full sm:w-auto py-3 px-6 bg-white hover:bg-neutral-200 text-black rounded-xl font-bold text-xs transition-all flex items-center justify-center gap-2 flex-shrink-0 shadow-lg"
+                  className="w-full sm:w-auto py-2.5 px-5 bg-white hover:bg-neutral-200 text-black rounded-xl font-bold text-xs transition-all flex items-center justify-center gap-2 flex-shrink-0 shadow-lg"
                 >
                   {copied ? (
                     <>
-                      <Check className="w-4 h-4 text-emerald-600" />
+                      <Check className="w-3.5 h-3.5 text-emerald-600" />
                       Copiado!
                     </>
                   ) : (
                     <>
-                      <Copy className="w-4 h-4 text-neutral-700" />
+                      <Copy className="w-3.5 h-3.5 text-neutral-700" />
                       Copiar Prompt
                     </>
                   )}
@@ -261,7 +236,6 @@ export const AiStrategyGenerator: React.FC = () => {
         )}
 
       </div>
-
     </div>
   );
 };
