@@ -16,12 +16,12 @@ interface DetectedLead {
 }
 
 const sampleLeads: DetectedLead[] = [
-  { id: "1", company: "Zeta Payments", industry: "Fintech", signal: "Substituindo Stripe por checkout customizado", score: 98, angle: 45, distance: 35, size: 3 },
-  { id: "2", company: "Aether AI", industry: "Artificial Intelligence", signal: "Anunciou captação Seed de R$12M", score: 94, angle: 130, distance: 55, size: 2 },
-  { id: "3", company: "Kromos Logística", industry: "Transporte/SaaS", signal: "Contratando 3 Diretores de Vendas Outbound", score: 91, angle: 220, distance: 75, size: 1 },
-  { id: "4", company: "Stellar Commerce", industry: "E-commerce", signal: "Migrando de Shopify para Headless", score: 89, angle: 310, distance: 45, size: 2 },
-  { id: "5", company: "Nexus Health", industry: "Healthtech", signal: "Aumento de 40% nas visitas da página de preços", score: 96, angle: 15, distance: 65, size: 3 },
-  { id: "6", company: "Vortex Cloud", industry: "Segurança B2B", signal: "Publicou vaga para Head de Growth", score: 87, angle: 280, distance: 80, size: 1 },
+  { id: "1", company: "Sushi Prime Delivery", industry: "Gastronomia", signal: "Sem cardápio próprio ou link no Instagram", score: 98, angle: 45, distance: 35, size: 3 },
+  { id: "2", company: "Dra. Sandra Alencar", industry: "Saúde & Odonto", signal: "Site demora mais de 6s para carregar no celular", score: 94, angle: 130, distance: 55, size: 2 },
+  { id: "3", company: "CrossFit Alpha Box", industry: "Fitness", signal: "Mensagens automáticas do Google inativas", score: 91, angle: 220, distance: 75, size: 1 },
+  { id: "4", company: "Boutique Bella Donna", industry: "Varejo", signal: "Sem pixel de vendas ou anúncios instalados", score: 89, angle: 310, distance: 45, size: 2 },
+  { id: "5", company: "Pizzaria Bella Napoli", industry: "Gastronomia", signal: "Instagram abandonado e sem link de vendas", score: 96, angle: 15, distance: 65, size: 3 },
+  { id: "6", company: "Sorriso Clean Odonto", industry: "Saúde & Odonto", signal: "Invisível nas pesquisas do Google Meu Negócio", score: 87, angle: 280, distance: 80, size: 1 },
 ];
 
 export const InteractiveRadar: React.FC = () => {
@@ -44,7 +44,7 @@ export const InteractiveRadar: React.FC = () => {
           sampleLeads.forEach((lead) => {
             if (Math.abs(next - lead.angle) < scanSpeed && !detected.some((d) => d.id === lead.id)) {
               setDetected((current) => [...current, lead]);
-              showSuccess(`Nova oportunidade detectada: ${lead.company}`);
+              showSuccess(`Oportunidade capturada: ${lead.company}`);
             }
           });
           
@@ -96,11 +96,11 @@ export const InteractiveRadar: React.FC = () => {
 
       <div className="relative z-10 flex flex-col lg:flex-row gap-8 items-center">
         {/* Radar Map Visualizer */}
-        <div className="flex flex-col items-center flex-shrink-0">
+        <div className="flex flex-col items-center flex-shrink-0 w-full lg:w-auto">
           <div className="text-center mb-4">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-950/40 text-blue-400 border border-blue-500/20">
               <span className={`w-2 h-2 rounded-full ${scanning ? "bg-emerald-400 animate-ping" : "bg-blue-400"}`} />
-              {scanning ? "Módulo Ativo: Escaneando Sinais" : "Radar em Standby"}
+              {scanning ? "Módulo Ativo: Rastreando Falhas" : "Scanner Pronto"}
             </span>
           </div>
 
@@ -168,7 +168,7 @@ export const InteractiveRadar: React.FC = () => {
                 className="flex-1 py-3 px-4 bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-white rounded-xl font-medium text-sm transition-all duration-300 shadow-[0_4px_20px_rgba(59,130,246,0.3)] hover:translate-y-[-1px] flex items-center justify-center gap-2"
               >
                 <Radar className="w-4 h-4 animate-spin" style={{ animationDuration: "3s" }} />
-                Iniciar Varredura
+                Buscar Oportunidades
               </button>
             ) : (
               <button
@@ -176,7 +176,7 @@ export const InteractiveRadar: React.FC = () => {
                 className="flex-1 py-3 px-4 bg-neutral-900 border border-neutral-800 hover:bg-neutral-800 text-neutral-300 rounded-xl font-medium text-sm transition-colors flex items-center justify-center gap-2"
               >
                 <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
-                Pausar Escaneamento
+                Pausar Radar
               </button>
             )}
           </div>
@@ -188,16 +188,16 @@ export const InteractiveRadar: React.FC = () => {
             <div>
               <h3 className="text-lg font-bold text-white flex items-center gap-2">
                 <Sparkles className="w-4 h-4 text-blue-400" />
-                Oportunidades Ativas Captadas
+                Empresas com Falha Ativa Captadas
               </h3>
               <p className="text-xs text-neutral-400 mt-0.5">
-                Inteligência baseada em gatilhos de tecnologia, contratações e tráfego.
+                Inteligência visual que detecta problemas de captação de clientes.
               </p>
             </div>
             
             {/* Category Filter Pills */}
             <div className="flex gap-1.5">
-              {["Todos", "Fintech", "Artificial Intelligence", "E-commerce"].map((cat) => (
+              {["Todos", "Gastronomia", "Saúde & Odonto", "Fitness"].map((cat) => (
                 <button
                   key={cat}
                   onClick={() => setActiveSegment(cat)}
@@ -207,7 +207,7 @@ export const InteractiveRadar: React.FC = () => {
                       : "text-neutral-400 hover:text-neutral-200 hover:bg-neutral-900 border border-transparent"
                   }`}
                 >
-                  {cat === "Todos" ? "Todos" : cat === "Artificial Intelligence" ? "IA" : cat}
+                  {cat}
                 </button>
               ))}
             </div>
@@ -219,10 +219,10 @@ export const InteractiveRadar: React.FC = () => {
               <div className="border border-dashed border-neutral-800 rounded-xl p-8 text-center flex flex-col items-center justify-center h-[180px]">
                 <Radar className="w-8 h-8 text-neutral-600 mb-2" />
                 <p className="text-sm text-neutral-400 font-medium">
-                  {scanning ? "Varrendo canais... Aguardando correspondência" : "Clique em 'Iniciar Varredura' acima"}
+                  {scanning ? "Varrendo a internet... Aguardando falhas digitais" : "Clique em 'Buscar Oportunidades' acima"}
                 </p>
                 <p className="text-xs text-neutral-500 mt-1">
-                  Sinais de intenção são processados em tempo real.
+                  Varremos as redes e mapas por empresas locais necessitando de otimização.
                 </p>
               </div>
             ) : (
@@ -247,15 +247,15 @@ export const InteractiveRadar: React.FC = () => {
                           {lead.industry}
                         </span>
                       </div>
-                      <p className="text-xs text-neutral-400 truncate mt-1">
-                        ⚡ {lead.signal}
+                      <p className="text-xs text-red-400 truncate mt-1">
+                        ⚠️ {lead.signal}
                       </p>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-3 flex-shrink-0">
                     <div className="text-right">
-                      <span className="text-xs text-neutral-400 block">Lead Score</span>
+                      <span className="text-xs text-neutral-400 block">Close Score</span>
                       <span className="text-sm font-bold text-blue-400">{lead.score}%</span>
                     </div>
                     <div className="w-1.5 h-8 rounded-full bg-neutral-800 overflow-hidden">
@@ -275,27 +275,27 @@ export const InteractiveRadar: React.FC = () => {
                   <MapPin className="w-3.5 h-3.5" />
                   Dossiê de Oportunidade
                 </span>
-                <span className="text-xs text-neutral-500">Gatilho de Alta Conversão</span>
+                <span className="text-xs text-neutral-500">Alta propensão de fechamento</span>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <h4 className="font-bold text-white text-base">{selectedLead.company}</h4>
                   <p className="text-xs text-neutral-400 mt-1 leading-relaxed">
-                    Detectamos uma discrepância técnica e busca ativa por especialistas no mercado. Perfeito para abordar como consultor especialista ou solução enterprise.
+                    Esta empresa está faturando bem no físico, mas o ambiente digital está quebrado. Eles fecham o projeto de site/otimização rapidamente porque sentem a perda de clientes na pele.
                   </p>
                 </div>
                 <div className="space-y-2 text-xs">
                   <div className="flex justify-between py-1 border-b border-neutral-800/50">
-                    <span className="text-neutral-400">Canal Sugerido:</span>
-                    <span className="text-white font-medium">LinkedIn Outbound + E-mail</span>
+                    <span className="text-neutral-400">Ponto de Dor Principal:</span>
+                    <span className="text-white font-medium">{selectedLead.signal}</span>
                   </div>
                   <div className="flex justify-between py-1 border-b border-neutral-800/50">
-                    <span className="text-neutral-400">Cargo do Tomador:</span>
-                    <span className="text-white font-medium">VP de Produto, CTO</span>
+                    <span className="text-neutral-400">Canal Sugerido:</span>
+                    <span className="text-white font-medium">WhatsApp Direto / Instagram DM</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-neutral-400">Inteligência:</span>
-                    <span className="text-emerald-400 font-semibold">9.8x mais propenso a fechar</span>
+                    <span className="text-neutral-400">Facilidade de Conversão:</span>
+                    <span className="text-emerald-400 font-semibold">Garantida em poucas horas</span>
                   </div>
                 </div>
               </div>

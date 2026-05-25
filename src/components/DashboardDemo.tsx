@@ -1,278 +1,276 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { 
-  Search, Play, ShieldAlert, CheckCircle, ArrowRight, Sparkles, Filter, 
-  Send, Users, MapPin, Building, Calendar, Mail, Linkedin, DatabaseZap, Clock
+  Play, Sparkles, MessageSquare, AlertCircle, TrendingUp, Compass, 
+  MapPin, Check, Copy, Flame, Wifi, Activity, Smartphone, Ban, Globe
 } from "lucide-react";
-import { showSuccess, showError } from "@/utils/toast";
+import { showSuccess } from "@/utils/toast";
 
-interface Lead {
-  name: string;
-  role: string;
+interface RealTimeEvent {
+  id: string;
+  time: string;
   company: string;
-  headcount: string;
-  location: string;
-  techStack: string[];
-  intentSignal: string;
+  category: string;
+  flaw: string;
+  severity: "high" | "medium" | "critical";
   score: number;
-  email: string;
-  linkedin: string;
 }
 
-const mockLeads: Lead[] = [
-  {
-    name: "Guilherme Santos",
-    role: "VP de Growth & Vendas",
-    company: "PayCloud Fintech",
-    headcount: "150-250 colaboradores",
-    location: "São Paulo, SP",
-    techStack: ["React", "Stripe API", "Hubspot", "Segment"],
-    intentSignal: "Gatilho de intenção: Buscando ativamente alternativas ao processador de pagamentos atual devido a novos limites de tarifas.",
-    score: 97,
-    email: "g.santos@paycloud.io",
-    linkedin: "linkedin.com/in/guilherme-growth-paycloud",
-  },
-  {
-    name: "Mariana Alencar",
-    role: "Diretora de Tecnologia",
-    company: "Logix Sistemas",
-    headcount: "50-100 colaboradores",
-    location: "Florianópolis, SC",
-    techStack: ["Next.js", "AWS", "Vercel", "Tailwind CSS"],
-    intentSignal: "Gatilho de intenção: Abriu 3 novas vagas para Engenharia de IA generativa com foco em integrações de APIs corporativas.",
-    score: 93,
-    email: "mariana.alencar@logix.tech",
-    linkedin: "linkedin.com/in/mariana-alencar-cto",
-  },
-  {
-    name: "Roberto Dias",
-    role: "Fundador & CEO",
-    company: "Stellar E-commerce",
-    headcount: "10-50 colaboradores",
-    location: "Belo Horizonte, MG",
-    techStack: ["Shopify Plus", "Klaviyo", "Google Analytics 4"],
-    intentSignal: "Gatilho de intenção: Monitorado acessando nossa documentação técnica de APIs de sincronização e integrações de canais.",
-    score: 91,
-    email: "roberto@stellarshop.com.br",
-    linkedin: "linkedin.com/in/roberto-stellar-ceo",
-  },
+const initialEvents: RealTimeEvent[] = [
+  { id: "ev-1", time: "Há 1 min", company: "Barbearia Dom Pedro", category: "Serviços Locais", flaw: "Sem site e botão de agendamento online", severity: "high", score: 92 },
+  { id: "ev-2", time: "Há 3 min", company: "Burger House Gourmet", category: "Restaurantes", flaw: "Instagram sem link e fora do Google Maps", severity: "critical", score: 96 },
+  { id: "ev-3", time: "Há 5 min", company: "Dra. Ana Costa - Dermatologista", category: "Medicina", flaw: "Site lento e sem pixel de captação de pacientes", severity: "high", score: 94 },
+  { id: "ev-4", time: "Há 8 min", company: "Studio Fit Pilates", category: "Fitness", flaw: "Mensagens automáticas do Google desativadas", severity: "medium", score: 88 },
 ];
 
 export const DashboardDemo: React.FC = () => {
-  const [query, setQuery] = useState("Empresas SaaS e fintechs contratando time de vendas em SP com mais de 50 pessoas");
-  const [loading, setLoading] = useState(false);
-  const [results, setResults] = useState<Lead[]>([]);
-  const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
+  const [events, setEvents] = useState<RealTimeEvent[]>(initialEvents);
+  const [isScanning, setIsScanning] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("Restaurantes e comércios locais sem site em São Paulo");
+  const [approachCopy, setApproachCopy] = useState<string | null>(null);
 
-  const handleSearch = (e: React.FormEvent) => {
+  // Auto-generate some dynamic fake live notifications when scanning is active
+  useEffect(() => {
+    let interval: NodeJS.Timeout;
+    if (isScanning) {
+      interval = setInterval(() => {
+        const newEvent: RealTimeEvent = {
+          id: `ev-${Date.now()}`,
+          time: "Agora mesmo",
+          company: [
+            "Pizzaria Bella Napoli", "Clínica Sorriso Clean", "Pet Shop Amigo Fiel", 
+            "Academia Iron Force", "Confeitaria Doce Sonho", "Hambúrguer de Bairro"
+          ][Math.floor(Math.random() * 6)],
+          category: ["Gastronomia", "Saúde", "Serviços", "Fitness"][Math.floor(Math.random() * 4)],
+          flaw: [
+            "Sem site próprio ou link no perfil", 
+            "Fora do Google Maps e perdendo buscas regionais",
+            "Site lento de 8.4s que perde 45% dos cliques",
+            "Anúncios inativos com pixel de rastreamento com erro"
+          ][Math.floor(Math.random() * 4)],
+          severity: ["high", "critical", "medium"][Math.floor(Math.random() * 3)] as any,
+          score: Math.floor(Math.random() * 15) + 82,
+        };
+
+        setEvents(prev => [newEvent, ...prev.slice(0, 4)]);
+        showSuccess(`Nova oportunidade encontrada: ${newEvent.company}!`);
+      }, 3500);
+    }
+    return () => clearInterval(interval);
+  }, [isScanning]);
+
+  const handleStartScan = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!query.trim()) return;
-    
-    setLoading(true);
-    setResults([]);
-    
-    // Simulate smart AI generation search
-    setTimeout(() => {
-      setResults(mockLeads);
-      setLoading(false);
-      showSuccess("Radar atualizado com 3 correspondências de altíssima intenção!");
-    }, 1500);
+    setIsScanning(true);
+    showSuccess("Buscador automático de oportunidades ativado!");
   };
 
-  const handleCopyEmail = (email: string, index: number) => {
-    navigator.clipboard.writeText(email);
-    setCopiedIndex(index);
-    showSuccess(`E-mail ${email} copiado com sucesso!`);
-    setTimeout(() => setCopiedIndex(null), 2000);
+  const handleCopyQuickText = (company: string) => {
+    const text = `Olá! Notei que a ${company} é super bem avaliada na região, mas vocês estão perdendo cerca de 30% a 40% das vendas por não terem um site próprio e otimizado para celulares. Posso te enviar um diagnóstico gratuito de 2 minutos mostrando como corrigir isso e vender mais?`;
+    navigator.clipboard.writeText(text);
+    setApproachCopy(company);
+    showSuccess("Copiado com sucesso! Pronto para colar no WhatsApp.");
+    setTimeout(() => setApproachCopy(null), 2500);
   };
 
   return (
-    <div className="bg-neutral-950 border border-neutral-900 rounded-3xl overflow-hidden shadow-2xl">
-      {/* SaaS Dashboard Top bar (sleek tech look) */}
-      <div className="bg-neutral-900/80 px-6 py-4 border-b border-neutral-800/80 flex items-center justify-between flex-wrap gap-4">
+    <div className="bg-neutral-950 border border-neutral-900 rounded-3xl overflow-hidden shadow-2xl relative">
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-96 h-96 bg-blue-500/5 rounded-full blur-3xl pointer-events-none" />
+
+      {/* Sleek Minimalist Topbar */}
+      <div className="bg-neutral-900/40 px-6 py-4 border-b border-neutral-900 flex items-center justify-between flex-wrap gap-4">
         <div className="flex items-center gap-3">
           <div className="flex gap-1.5">
-            <span className="w-3 h-3 rounded-full bg-red-500/80 block" />
-            <span className="w-3 h-3 rounded-full bg-yellow-500/80 block" />
-            <span className="w-3 h-3 rounded-full bg-green-500/80 block" />
+            <span className="w-2.5 h-2.5 rounded-full bg-red-500/40" />
+            <span className="w-2.5 h-2.5 rounded-full bg-yellow-500/40" />
+            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500/40" />
           </div>
-          <span className="text-neutral-500 text-xs font-mono select-none">|</span>
-          <span className="text-xs text-neutral-400 font-mono bg-neutral-950/80 px-2 py-1 rounded border border-neutral-800">
-            app.leadradar.com.br/dashboard
+          <span className="text-neutral-700 font-mono text-xs select-none">|</span>
+          <span className="text-xs text-neutral-400 font-mono flex items-center gap-1.5">
+            <Wifi className="w-3.5 h-3.5 text-blue-400 animate-pulse" />
+            Feed de Sinais em Tempo Real
           </span>
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="px-2.5 py-0.5 rounded bg-blue-950 text-blue-400 text-xs font-bold border border-blue-900/30">
-            Enterprise Sandbox
+          <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border transition-colors ${
+            isScanning 
+              ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20" 
+              : "bg-blue-500/10 text-blue-400 border-blue-500/20"
+          }`}>
+            {isScanning ? "Varredura Dinâmica Ligada" : "Modo Sandbox Ativo"}
           </span>
         </div>
       </div>
 
-      <div className="p-6">
-        {/* Inner Search bar simulating smart NLP AI search */}
-        <div className="mb-6">
-          <label className="block text-xs font-semibold text-neutral-400 uppercase tracking-widest mb-2 flex items-center gap-2">
-            <DatabaseZap className="w-4 h-4 text-blue-400" />
-            Sinal de Busca por IA (Linguagem Natural)
-          </label>
-          <form onSubmit={handleSearch} className="flex gap-2">
-            <div className="relative flex-1">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-neutral-500 w-5 h-5" />
-              <input
-                type="text"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Ex: SaaS que acabaram de receber investimento e estão usando AWS..."
-                className="w-full bg-neutral-900 border border-neutral-800 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 rounded-xl py-3.5 pl-12 pr-4 text-sm text-white placeholder-neutral-500 transition-all outline-none"
-              />
-            </div>
-            <button
-              type="submit"
-              disabled={loading}
-              className="bg-blue-600 hover:bg-blue-500 text-white font-medium px-6 py-3.5 rounded-xl transition-all duration-200 flex items-center gap-2 flex-shrink-0 disabled:opacity-50"
-            >
-              {loading ? (
-                <>
-                  <span className="w-4 h-4 border-2 border-white/20 border-t-white rounded-full animate-spin" />
-                  Buscando Sinais...
-                </>
-              ) : (
-                <>
-                  <Play className="w-4 h-4" />
-                  Escanear
-                </>
-              )}
-            </button>
-          </form>
-          <p className="text-[11px] text-neutral-500 mt-2">
-            Pressione Enter ou clique em Escanear para simular uma busca com filtros reais de tecnologia instalada e contratação.
-          </p>
-        </div>
-
-        {/* Loading Spinner or Results display */}
-        {loading ? (
-          <div className="py-16 text-center flex flex-col items-center justify-center border border-neutral-900 rounded-2xl bg-neutral-900/10">
-            <div className="relative w-16 h-16 mb-4">
-              <div className="absolute inset-0 rounded-full border-4 border-blue-500/20" />
-              <div className="absolute inset-0 rounded-full border-4 border-t-blue-400 animate-spin" />
-            </div>
-            <h4 className="font-bold text-white text-base">Iniciando Varredura LeadRadar</h4>
-            <p className="text-xs text-neutral-400 mt-1 max-w-sm">
-              Vasculhando perfis corporativos, portfólios de vagas de emprego, sinais de intenção de tráfego de IPs institucionais...
-            </p>
+      <div className="p-6 space-y-6">
+        
+        {/* Simple Input Selector */}
+        <form onSubmit={handleStartScan} className="flex flex-col sm:flex-row gap-2">
+          <div className="relative flex-1">
+            <Compass className="absolute left-4 top-1/2 -translate-y-1/2 text-neutral-500 w-5 h-5" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Ex: Clínicas e academias com falhas no Google em Curitiba"
+              className="w-full bg-neutral-900 border border-neutral-800 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 rounded-xl py-3.5 pl-12 pr-4 text-xs text-white placeholder-neutral-500 transition-all outline-none"
+            />
           </div>
-        ) : results.length > 0 ? (
-          <div className="space-y-4 animate-fade-in">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-neutral-400 uppercase tracking-widest flex items-center gap-2">
-                <Clock className="w-4 h-4 text-blue-400" />
-                Sinais Identificados Hoje ({results.length})
+          <button
+            type="submit"
+            className={`font-semibold px-6 py-3.5 rounded-xl transition-all duration-300 flex items-center justify-center gap-2 ${
+              isScanning 
+                ? "bg-neutral-900 text-neutral-300 border border-neutral-800 hover:bg-neutral-850" 
+                : "bg-blue-600 hover:bg-blue-500 text-white shadow-[0_4px_20px_rgba(59,130,246,0.3)]"
+            }`}
+          >
+            {isScanning ? (
+              <>
+                <span className="w-4 h-4 border-2 border-emerald-400/20 border-t-emerald-400 rounded-full animate-spin" />
+                Varrendo a Web...
+              </>
+            ) : (
+              <>
+                <Play className="w-4 h-4" />
+                Ligar Auto-Buscador
+              </>
+            )}
+          </button>
+        </form>
+
+        {/* Dashboard Grid - Less CRM, More Intelligence Hub */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          
+          {/* Feed List (Left side, takes 7 columns) */}
+          <div className="lg:col-span-7 space-y-3">
+            <div className="flex items-center justify-between text-xs text-neutral-400 px-1">
+              <span className="font-bold uppercase tracking-wider flex items-center gap-1">
+                <Activity className="w-3.5 h-3.5 text-blue-400" />
+                Sinais de Negócios Perdendo Clientes
               </span>
-              <span className="text-xs text-neutral-500">Última sincronização: Agora mesmo</span>
+              <span>Filtrado por: Alta conversão</span>
             </div>
 
-            <div className="grid grid-cols-1 gap-4">
-              {results.map((lead, idx) => (
+            <div className="space-y-2.5">
+              {events.map((ev) => (
                 <div 
-                  key={idx} 
-                  className="bg-neutral-900 border border-neutral-800/80 hover:border-neutral-700 rounded-2xl p-5 transition-all duration-300 relative group"
+                  key={ev.id}
+                  className="p-4 rounded-2xl bg-neutral-900/60 border border-neutral-800/80 hover:border-neutral-700 hover:bg-neutral-900 transition-all duration-300 flex flex-col sm:flex-row sm:items-center justify-between gap-4 group"
                 >
-                  {/* Lead Score Badge */}
-                  <div className="absolute top-5 right-5 flex items-center gap-2">
-                    <span className="text-xs text-neutral-400">Match Intent:</span>
-                    <span className="px-2 py-1 rounded bg-blue-950 text-blue-400 font-bold text-xs border border-blue-900/30">
-                      {lead.score}%
-                    </span>
+                  <div className="space-y-1.5">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h5 className="font-bold text-white text-sm">{ev.company}</h5>
+                      <span className="text-[10px] text-neutral-500">{ev.time}</span>
+                    </div>
+                    
+                    {/* Visual flaw representation with minimal modern badges */}
+                    <div className="flex items-center gap-2 flex-wrap text-[11px]">
+                      <span className="inline-flex items-center gap-1 text-red-400 bg-red-950/20 border border-red-900/30 px-2 py-0.5 rounded-lg">
+                        <AlertCircle className="w-3 h-3 text-red-400" />
+                        {ev.flaw}
+                      </span>
+                    </div>
                   </div>
 
-                  <div className="flex flex-col lg:flex-row lg:items-start gap-4">
-                    {/* Basic Info */}
-                    <div className="space-y-2 lg:max-w-xs w-full">
-                      <div>
-                        <h4 className="font-bold text-white text-base leading-tight">{lead.name}</h4>
-                        <p className="text-xs text-neutral-400 mt-0.5">{lead.role}</p>
-                      </div>
-
-                      <div className="space-y-1 pt-1 text-xs">
-                        <div className="flex items-center gap-1.5 text-neutral-400">
-                          <Building className="w-3.5 h-3.5 text-blue-500/70" />
-                          <span className="text-neutral-300 truncate font-semibold">{lead.company}</span>
-                        </div>
-                        <div className="flex items-center gap-1.5 text-neutral-400">
-                          <Users className="w-3.5 h-3.5" />
-                          <span>{lead.headcount}</span>
-                        </div>
-                        <div className="flex items-center gap-1.5 text-neutral-400">
-                          <MapPin className="w-3.5 h-3.5" />
-                          <span>{lead.location}</span>
-                        </div>
-                      </div>
+                  {/* Actions & Score */}
+                  <div className="flex items-center justify-between sm:justify-end gap-4 border-t border-neutral-850 pt-2 sm:border-0 sm:pt-0">
+                    <div className="text-left sm:text-right">
+                      <span className="text-[9px] text-neutral-500 block uppercase tracking-wider">Opportunity Score™</span>
+                      <span className="text-xs font-bold text-blue-400">{ev.score}%</span>
                     </div>
-
-                    {/* Intent Signals & Technologies */}
-                    <div className="flex-1 space-y-3 bg-neutral-950/40 p-4 rounded-xl border border-neutral-800/60">
-                      <div>
-                        <span className="text-[10px] font-bold text-blue-400 uppercase tracking-widest block mb-1">
-                          Sinal de Intenção e Atividade Recente
-                        </span>
-                        <p className="text-xs text-neutral-300 leading-relaxed">
-                          {lead.intentSignal}
-                        </p>
-                      </div>
-
-                      {/* Tech Stack Pills */}
-                      <div>
-                        <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest block mb-1.5">
-                          Tech Stack da Empresa
-                        </span>
-                        <div className="flex flex-wrap gap-1">
-                          {lead.techStack.map((tech, tIdx) => (
-                            <span 
-                              key={tIdx} 
-                              className="px-2 py-0.5 rounded text-[10px] bg-neutral-900 text-neutral-400 border border-neutral-800 font-mono"
-                            >
-                              {tech}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Call to Actions (Copy details) */}
-                    <div className="flex flex-row lg:flex-col gap-2 justify-end lg:w-48 flex-shrink-0">
-                      <button
-                        onClick={() => handleCopyEmail(lead.email, idx)}
-                        className="flex-1 py-2 px-3 bg-neutral-900 hover:bg-neutral-800 text-neutral-300 rounded-lg text-xs font-medium border border-neutral-800 hover:border-neutral-700 transition-all flex items-center justify-center gap-1.5"
-                      >
-                        <Mail className="w-3.5 h-3.5 text-blue-400" />
-                        {copiedIndex === idx ? "Copiado!" : "Copiar E-mail"}
-                      </button>
-                      <a
-                        href={`https://${lead.linkedin}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="flex-1 py-2 px-3 bg-neutral-950 hover:bg-neutral-900 text-neutral-300 rounded-lg text-xs font-medium border border-neutral-800 hover:border-neutral-700 transition-all flex items-center justify-center gap-1.5"
-                      >
-                        <Linkedin className="w-3.5 h-3.5 text-blue-400" />
-                        Perfil LinkedIn
-                      </a>
-                    </div>
+                    <button
+                      onClick={() => handleCopyQuickText(ev.company)}
+                      className="px-3 py-1.5 bg-neutral-950 hover:bg-neutral-800 text-[11px] font-bold text-neutral-300 rounded-lg border border-neutral-800 transition-colors flex items-center gap-1"
+                    >
+                      {approachCopy === ev.company ? (
+                        <>
+                          <Check className="w-3 h-3 text-emerald-400" />
+                          Pronto!
+                        </>
+                      ) : (
+                        <>
+                          <MessageSquare className="w-3 h-3 text-blue-400" />
+                          Copiar Abordagem
+                        </>
+                      )}
+                    </button>
                   </div>
                 </div>
               ))}
             </div>
           </div>
-        ) : (
-          <div className="py-12 text-center border border-dashed border-neutral-800 rounded-2xl bg-neutral-950/40">
-            <DatabaseZap className="w-8 h-8 text-neutral-700 mx-auto mb-2" />
-            <h4 className="font-bold text-white text-sm">Pronto para Escanear</h4>
-            <p className="text-xs text-neutral-400 mt-1 max-w-xs mx-auto">
-              Sua caixa de pesquisa está pré-preenchida com um cenário real. Clique no botão de Escanear acima para ver como funciona.
-            </p>
+
+          {/* Quick Metrics & Educational Insight Card (Right side, 5 cols) */}
+          <div className="lg:col-span-5 space-y-4">
+            
+            {/* Live Counter Widget */}
+            <div className="p-5 rounded-2xl bg-gradient-to-br from-neutral-900 to-neutral-950 border border-blue-500/20 space-y-3 relative overflow-hidden">
+              <div className="absolute top-0 right-0 w-32 h-32 bg-blue-500/5 rounded-full blur-2xl pointer-events-none" />
+              <div>
+                <span className="text-[10px] font-bold text-blue-400 uppercase tracking-widest block">
+                  Seu Saldo Diário de Clientes
+                </span>
+                <span className="text-3xl font-extrabold text-white mt-1 block">
+                  +42 Oportunidades
+                </span>
+                <p className="text-xs text-neutral-400 mt-1">
+                  detectadas na sua região nas últimas 24 horas prontas para receberem sua mensagem.
+                </p>
+              </div>
+
+              <div className="flex items-center justify-between border-t border-neutral-850 pt-3">
+                <span className="text-[10px] text-neutral-500">Inteligência Comercial</span>
+                <span className="text-[10px] text-emerald-400 bg-emerald-950/50 border border-emerald-900/30 px-2 py-0.5 rounded-full font-bold">
+                  92% Assertividade
+                </span>
+              </div>
+            </div>
+
+            {/* Micro FAQ / Explanation block with modern visual hints */}
+            <div className="p-5 rounded-2xl bg-neutral-900/40 border border-neutral-800 space-y-3">
+              <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest block">
+                Como nossa arma secreta funciona?
+              </span>
+              
+              <div className="space-y-3.5 text-xs">
+                <div className="flex items-start gap-3">
+                  <div className="p-1 rounded bg-blue-950 border border-blue-800 text-blue-400 mt-0.5">
+                    <Smartphone className="w-3.5 h-3.5" />
+                  </div>
+                  <div>
+                    <strong className="text-neutral-200 block">1. Varredura Inteligente</strong>
+                    <span className="text-neutral-400">Rastreamos sites lentos, redes sociais sem link, páginas sem WhatsApp e comércios invisíveis no mapa.</span>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3">
+                  <div className="p-1 rounded bg-blue-950 border border-blue-800 text-blue-400 mt-0.5">
+                    <Flame className="w-3.5 h-3.5" />
+                  </div>
+                  <div>
+                    <strong className="text-neutral-200 block">2. Filtro de Alta Intenção</strong>
+                    <span className="text-neutral-400">Selecionamos apenas as empresas com faturamento alto, mas com falhas digitais que assustam clientes.</span>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3">
+                  <div className="p-1 rounded bg-blue-950 border border-blue-800 text-blue-400 mt-0.5">
+                    <MessageSquare className="w-3.5 h-3.5" />
+                  </div>
+                  <div>
+                    <strong className="text-neutral-200 block">3. Abordagem Pronta</strong>
+                    <span className="text-neutral-400">Nossa IA cria o roteiro perfeito e personalizado com o problema da empresa. É só copiar e enviar!</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
           </div>
-        )}
+
+        </div>
+
       </div>
     </div>
   );

@@ -6,9 +6,10 @@ import InteractiveRadar from "@/components/InteractiveRadar";
 import RoiCalculator from "@/components/RoiCalculator";
 import BrandKit from "@/components/BrandKit";
 import DashboardDemo from "@/components/DashboardDemo";
+import TodayOpportunities from "@/components/TodayOpportunities";
 import { 
   Radar, ArrowRight, ShieldCheck, Sparkles, Zap, Target, Flame, 
-  BarChart4, ArrowUpRight, Check, Play, MessageSquare, Compass, Eye
+  BarChart4, ArrowUpRight, Check, Play, MessageSquare, Compass, Eye, AlertCircle
 } from "lucide-react";
 import { showSuccess } from "@/utils/toast";
 
@@ -19,7 +20,7 @@ const Index = () => {
   const handleSubscribe = (e: React.FormEvent) => {
     e.preventDefault();
     if (!demoEmail.trim()) return;
-    showSuccess("Acesso prioritário solicitado! Em breve nossa equipe entrará em contato.");
+    showSuccess("Acesso prioritário solicitado! Em breve você receberá seu convite exclusivo.");
     setDemoEmail("");
   };
 
@@ -36,74 +37,106 @@ const Index = () => {
           <div className="flex items-center gap-8">
             <LeadRadarLogo size={36} glow={true} />
             <nav className="hidden md:flex items-center gap-6">
-              <a href="#solucoes" className="text-sm text-neutral-400 hover:text-white transition-colors">Gatilhos de Intenção</a>
-              <a href="#dashboard" className="text-sm text-neutral-400 hover:text-white transition-colors">Painel de Controle</a>
-              <a href="#roi" className="text-sm text-neutral-400 hover:text-white transition-colors">Simular ROI</a>
-              <a href="#brandkit" className="text-sm text-neutral-400 hover:text-white transition-colors">Identidade Visual</a>
+              <a href="#oportunidades" className="text-sm text-neutral-400 hover:text-white transition-colors">Oportunidades Reais</a>
+              <a href="#como-funciona" className="text-sm text-neutral-400 hover:text-white transition-colors">Como Funciona</a>
+              <a href="#simulador" className="text-sm text-neutral-400 hover:text-white transition-colors">Simulador de Ganhos</a>
+              <a href="#dashboard" className="text-sm text-neutral-400 hover:text-white transition-colors">Testar Scanner</a>
             </nav>
           </div>
           <div className="flex items-center gap-4">
-            <span className="hidden lg:inline-flex items-center gap-1 text-xs text-neutral-400 font-mono">
-              <span className="w-2 h-2 rounded-full bg-blue-500 animate-pulse" />
-              v2.4 Ativa
+            <span className="hidden lg:inline-flex items-center gap-1.5 text-xs text-neutral-400 font-mono">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+              14.280 scans acontecendo
             </span>
             <a 
               href="#dashboard" 
-              className="py-2 px-4 bg-white hover:bg-neutral-200 text-black rounded-lg font-semibold text-xs transition-colors"
+              className="py-2.5 px-4 bg-white hover:bg-neutral-200 text-black rounded-xl font-bold text-xs transition-colors"
             >
-              Testar Demo Grátis
+              Ligar Scanner Grátis
             </a>
           </div>
         </div>
       </header>
 
       {/* Hero Section */}
-      <section className="relative pt-12 pb-20 lg:pt-20 lg:pb-28 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="relative pt-16 pb-20 lg:pt-24 lg:pb-32 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-4xl mx-auto">
-          {/* Badge */}
-          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-neutral-900 border border-neutral-800 text-blue-400 mb-6 shadow-lg shadow-blue-500/5">
-            <Sparkles className="w-3.5 h-3.5 text-blue-400" />
-            A Nova Fronteira de Inteligência de Vendas B2B
-          </span>
+          
+          {/* Viral Stats Counter Badge */}
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-neutral-900 border border-neutral-800 text-blue-400 mb-8 shadow-xl shadow-blue-500/5">
+            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+            <span>+2.341 oportunidades encontradas</span>
+            <span className="text-neutral-700">|</span>
+            <span className="text-white">42 detectadas hoje</span>
+          </div>
 
+          {/* Simple, Highly Emotional and Hook-based Headline */}
           <h1 className="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight leading-[1.1] mb-6">
-            Detecte oportunidades B2B <br />
-            antes que elas virem <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-blue-600">leads frios</span>
+            Pare de prospectar <br />
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-blue-600">no escuro.</span>
           </h1>
 
-          <p className="text-base sm:text-xl text-neutral-400 max-w-2xl mx-auto mb-8 leading-relaxed">
-            Não compre listas genéricas. O <strong className="text-white">LeadRadar</strong> monitora continuamente sinais de intenção de compra, vagas em aberto e mudanças tecnológicas para entregar contas ultra qualificadas no seu colo.
+          <p className="text-base sm:text-xl text-neutral-400 max-w-2xl mx-auto mb-10 leading-relaxed">
+            O <strong className="text-white">LeadRadar AI</strong> encontra negócios locais e empresas com falhas digitais graves e alta chance de fechamento automaticamente para você vender mais rápido.
           </p>
 
-          {/* Simple CTA form */}
-          <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto mb-12">
+          {/* Simple CTA Form */}
+          <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto mb-16">
             <input
               type="email"
               required
               value={demoEmail}
               onChange={(e) => setDemoEmail(e.target.value)}
-              placeholder="Seu e-mail corporativo"
-              className="flex-1 bg-neutral-900 border border-neutral-800 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 rounded-xl px-4 py-3 text-sm text-white placeholder-neutral-500 transition-all outline-none"
+              placeholder="Seu melhor e-mail"
+              className="flex-1 bg-neutral-900 border border-neutral-800 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 rounded-xl px-4 py-3.5 text-sm text-white placeholder-neutral-500 transition-all outline-none"
             />
             <button
               type="submit"
-              className="py-3 px-6 bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-white rounded-xl font-bold text-sm transition-all shadow-[0_4px_25px_rgba(59,130,246,0.25)] flex items-center justify-center gap-2 whitespace-nowrap"
+              className="py-3.5 px-6 bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-white rounded-xl font-bold text-sm transition-all shadow-[0_4px_25px_rgba(59,130,246,0.25)] flex items-center justify-center gap-2 whitespace-nowrap"
             >
-              Solicitar Convite
+              Experimentar Arma Secreta
               <ArrowRight className="w-4 h-4" />
             </button>
           </form>
+
+          {/* Core Trust / Feature Summary Pillars */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-3xl mx-auto pt-4 border-t border-neutral-900">
+            <div className="p-3">
+              <span className="block text-2xl font-extrabold text-white">94%</span>
+              <span className="text-xs text-neutral-500 mt-1 block">Opportunity Score™</span>
+            </div>
+            <div className="p-3">
+              <span className="block text-2xl font-extrabold text-white">3.4x</span>
+              <span className="text-xs text-neutral-500 mt-1 block">Mais Conversão</span>
+            </div>
+            <div className="p-3">
+              <span className="block text-2xl font-extrabold text-white">1 Click</span>
+              <span className="text-xs text-neutral-500 mt-1 block">Abordagem Gerada</span>
+            </div>
+            <div className="p-3">
+              <span className="block text-2xl font-extrabold text-white">100%</span>
+              <span className="text-xs text-neutral-500 mt-1 block">Automático</span>
+            </div>
+          </div>
+
         </div>
       </section>
 
-      {/* Interactive Tabs Center (The Core Demo Showroom) */}
-      <section id="dashboard" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
+      {/* Real-time Opportunity Cards Section (Highly Requested) */}
+      <section id="oportunidades" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 border-t border-neutral-900">
+        <div className="max-w-5xl mx-auto">
+          <TodayOpportunities />
+        </div>
+      </section>
+
+      {/* Interactive Tabs Center (The Live Dashboard/Radar Showroom) */}
+      <section id="dashboard" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         <div className="text-center mb-10">
           <h2 className="text-3xl font-extrabold tracking-tight text-white mb-2">
-            Experimente a Plataforma
+            Veja o Radar em ação
           </h2>
           <p className="text-sm text-neutral-400 max-w-lg mx-auto">
-            Selecione uma das guias interativas abaixo para ver o poder da nossa detecção geométrica em ação.
+            Toque nos módulos abaixo para simular a varredura e detecção de negócios prontos para fechar.
           </p>
         </div>
 
@@ -119,7 +152,7 @@ const Index = () => {
               }`}
             >
               <Compass className="w-4 h-4" />
-              Painel de Pesquisa IA
+              Painel de Sinais
             </button>
             <button
               onClick={() => setActiveTab("radar")}
@@ -130,7 +163,7 @@ const Index = () => {
               }`}
             >
               <Radar className="w-4 h-4" />
-              Varredura de Sinais (Radar)
+              Rastreamento Ativo (Mapa)
             </button>
             <button
               onClick={() => setActiveTab("brand")}
@@ -141,7 +174,7 @@ const Index = () => {
               }`}
             >
               <Eye className="w-4 h-4" />
-              Identidade do Logo
+              Identidade Visual
             </button>
           </div>
         </div>
@@ -154,83 +187,76 @@ const Index = () => {
         </div>
       </section>
 
-      {/* Value Proposition Grid */}
-      <section id="solucoes" className="bg-neutral-950 border-y border-neutral-900 py-20 relative">
+      {/* Simple, Non-technical How it Works section */}
+      <section id="como-funciona" className="bg-neutral-950 border-y border-neutral-900 py-20 relative">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-16">
             <span className="text-xs font-bold text-blue-400 uppercase tracking-widest block mb-2">
-              Por que somos diferentes?
+              Sem Complicação
             </span>
             <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white mb-4">
-              Gatilhos de alta intenção que multiplicam conversões
+              Como nossa arma secreta de vendas encontra clientes
             </h2>
             <p className="text-sm sm:text-base text-neutral-400">
-              Pare de gastar o tempo de seus SDRs e consultores com listas desatualizadas. Entregue inteligência no momento exato de necessidade técnica do cliente.
+              Não perca tempo aprendendo softwares difíceis. Nós fazemos o trabalho duro e entregamos o roteiro pronto.
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {/* Feature 1 */}
-            <div className="bg-neutral-900/50 border border-neutral-800 rounded-2xl p-6 hover:border-blue-500/30 transition-all duration-300">
-              <div className="p-3 bg-blue-950/60 text-blue-400 rounded-xl w-fit mb-4 border border-blue-900/30">
-                <Target className="w-5 h-5" />
+            {/* Pillar 1 */}
+            <div className="bg-neutral-900/40 border border-neutral-800 rounded-2xl p-6 hover:border-blue-500/20 transition-all duration-300">
+              <div className="p-3 bg-red-950/40 text-red-400 rounded-xl w-fit mb-4 border border-red-900/20">
+                <AlertCircle className="w-5 h-5" />
               </div>
-              <h3 className="text-lg font-bold text-white mb-2">Radar de Sinais Tecnológicos</h3>
+              <h3 className="text-lg font-bold text-white mb-2">Detectamos falhas reais</h3>
               <p className="text-xs text-neutral-400 leading-relaxed">
-                Descubra em primeira mão quando um e-commerce desinstala um concorrente, ou quando adicionam novos scripts como Segment ou Salesforce ao site.
+                Nossa IA vasculha a internet em busca de negócios com sites lentos, sem WhatsApp direto, invisíveis nas buscas locais ou com redes sociais abandonadas.
               </p>
             </div>
 
-            {/* Feature 2 */}
-            <div className="bg-neutral-900/50 border border-neutral-800 rounded-2xl p-6 hover:border-blue-500/30 transition-all duration-300">
-              <div className="p-3 bg-blue-950/60 text-blue-400 rounded-xl w-fit mb-4 border border-blue-900/30">
-                <Flame className="w-5 h-5" />
+            {/* Pillar 2 */}
+            <div className="bg-neutral-900/40 border border-neutral-800 rounded-2xl p-6 hover:border-blue-500/20 transition-all duration-300">
+              <div className="p-3 bg-blue-950/40 text-blue-400 rounded-xl w-fit mb-4 border border-blue-900/20">
+                <Flame className="w-5 h-5 animate-pulse" />
               </div>
-              <h3 className="text-lg font-bold text-white mb-2">Contratação Ativa</h3>
+              <h3 className="text-lg font-bold text-white mb-2">Filtramos por alta conversão</h3>
               <p className="text-xs text-neutral-400 leading-relaxed">
-                Empresas abrindo muitas vagas de liderança em vendas, produto ou engenharia sinalizam que têm orçamento pronto para investir e estruturar processos novos.
+                Priorizamos apenas comércios com alto potencial financeiro, mas que estão visivelmente perdendo dinheiro no digital. Eles têm pressa de fechar com você.
               </p>
             </div>
 
-            {/* Feature 3 */}
-            <div className="bg-neutral-900/50 border border-neutral-800 rounded-2xl p-6 hover:border-blue-500/30 transition-all duration-300">
-              <div className="p-3 bg-blue-950/60 text-blue-400 rounded-xl w-fit mb-4 border border-blue-900/30">
-                <Zap className="w-5 h-5" />
+            {/* Pillar 3 */}
+            <div className="bg-neutral-900/40 border border-neutral-800 rounded-2xl p-6 hover:border-blue-500/20 transition-all duration-300">
+              <div className="p-3 bg-emerald-950/40 text-emerald-400 rounded-xl w-fit mb-4 border border-emerald-900/20">
+                <MessageSquare className="w-5 h-5" />
               </div>
-              <h3 className="text-lg font-bold text-white mb-2">Sincronização Direta</h3>
+              <h3 className="text-lg font-bold text-white mb-2">Abordagem pronta em 1 clique</h3>
               <p className="text-xs text-neutral-400 leading-relaxed">
-                Envie dados ricos direto para suas ferramentas favoritas de cold outreach, CRM ou planilhas do Google sem precisar lidar com arquivos CSV bagunçados.
+                Nossa ferramenta cria uma cópia persuasiva mostrando a falha exata de forma amigável. É só copiar, enviar pelo WhatsApp ou Instagram e marcar a reunião.
               </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ROI Simulation Section */}
-      <section id="roi" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+      {/* Calculator Section */}
+      <section id="simulador" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
         <div className="max-w-4xl mx-auto">
           <RoiCalculator />
         </div>
       </section>
 
-      {/* BrandKit Section & Logo Philosophy */}
-      <section id="brandkit" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
-        <div className="max-w-4xl mx-auto">
-          <BrandKit />
-        </div>
-      </section>
-
-      {/* Footer / Trust Section */}
+      {/* Footer */}
       <footer className="bg-neutral-950 border-t border-neutral-900 py-12 text-neutral-500 text-xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="flex items-center gap-3">
             <LeadRadarLogo size={30} glow={false} />
-            <span>&copy; {new Date().getFullYear()} LeadRadar Inc. Todos os direitos reservados.</span>
+            <span>&copy; {new Date().getFullYear()} LeadRadar Inc. Inteligência de Vendas B2B Simples e Direta.</span>
           </div>
           <div className="flex gap-6">
-            <a href="#solucoes" className="hover:text-neutral-300 transition-colors">Termos de Uso</a>
+            <a href="#oportunidades" className="hover:text-neutral-300 transition-colors">Termos de Uso</a>
             <a href="#dashboard" className="hover:text-neutral-300 transition-colors">Privacidade</a>
-            <a href="#roi" className="hover:text-neutral-300 transition-colors">Contato</a>
+            <a href="#simulador" className="hover:text-neutral-300 transition-colors">Contato</a>
           </div>
         </div>
       </footer>
