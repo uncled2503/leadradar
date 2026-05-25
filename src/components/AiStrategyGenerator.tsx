@@ -4,7 +4,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { 
   Sparkles, Check, Copy, Terminal, Bot, Zap, AlertCircle, 
   Eye, Smartphone, X, MessageSquare, Star, Clock, Heart, 
-  Calendar, Shield, Trophy, Dumbbell, MapPin, Award
+  Calendar, Shield, Trophy, Dumbbell, MapPin, Award, ArrowRight, UserCheck, Play
 } from "lucide-react";
 import { showSuccess } from "@/utils/toast";
 
@@ -55,7 +55,7 @@ const mockStrategies: BusinessStrategy[] = [
       "Painel com grade horária interativa e intuitiva de turmas disponíveis",
       "Mural de fotos com depoimentos e resultados transformadores da comunidade"
     ],
-    prompt: "Atue como copywriter de resposta direta e especialista em desenvolvimento de Landing Pages de alta conversão para negócios locais de fitness. Crie uma página de captura agressiva, de altíssimo impacto visual, para o 'CrossFit Alpha Box', com foco na atração de novos alunos interessados em agendar uma Aula Experimental Gratuita.\n\n### Identidade Visual & Estilo:\n- Brutalismo Moderno e Alta Energia: Use fundos escuros de alta densidade (#121212), combinado com a cor verde-limão vibrante ou amarelo-neon (#D2FF26) para botões de CTA primários e badges com alto contraste, gerando atmosfera de adrenalina e foco esportivo.\n- Tipografia: Fontes grandes, robustas, itálicas e em itálico que transmitam a sensação de movimento e velocidade.\n\n### Arquitetura de Conversão Requerida:\n1. Hero Section de Alta Conversão: Título central com proposta irrecusável ('Saia da rotina de treinos chatos e conquiste o melhor condicionamento da sua vida no CrossFit Alpha Box. Reserve hoje sua Aula Experimental Gratuita e ganhe um cupom de avaliação corporal').\n2. Formulário de Captura Direto: Um formulário integrado em um card destacado com inputs minimalistas para Nome, E-mail e WhatsApp, finalizando com um botão de envio neon gigante: 'QUERO MINHA AULA EXPERIMENTAL GRATUITA'.\n3. Grade Horária Interativa: Seção contendo um seletor visual de turnos (Manhã, Tarde e Noite) exibindo os horários das aulas com indicação dinâmica de vagas remanescentes em tempo real para gerar gatilho de escassez.\n4. Seção Comunidade e Coaches: Destaque visual com fotos em carrossel dos instrutores certificados e depoimentos reais em estilo card com o antes e depois de alunos que mudaram de estilo de vida através do Box.\n\n### Otimização Técnica:\n- Use apenas Tailwind CSS com design totalmente otimizado para celulares para carregar em menos de 1 segundo."
+    prompt: "Atue como copywriter de resposta direta e especialista em desenvolvimento de Landing Pages de alta conversão para negócios locais de fitness. Crie uma página de captura agressiva, de altíssimo impacto visual, para o 'CrossFit Alpha Box', com foco na atração de novos alunos interessados em agendar uma Aula Experimental Gratuita.\n\n### Identidade Visual & Estilo:\n- Brutalismo Moderno e Alta Energia: Use fundos escuros de alta densidade (#121212), combinado com a cor verde-limão vibrante ou amarelo-neon (#D2FF26) para botões de CTA primários e badges com alto contraste, gerando atmosfera de adrenalina e foco esportivo.\n- Tipografia: Fontes grandes, robustas, itálicas e em itálico que transmitam a sensação de movimento e velocidade.\n\n### Arquitetura de Conversão Requerida:\n1. Hero Section de Alta Conversão: Título central com proposta irrecusável ('Saia da rotina de treinos chatos e conquiste o melhor condicionamento da sua vida no CrossFit Alpha Box. Reserve hoje sua Aula Experimental Gratuita e ganhe um cupom de avaliação corporal').\n2. Formulário de Captura Direto: Um formulário integrado em um card destacado com inputs minimalistas para Nome, E-mail e WhatsApp, finalizando com um botão de envio neon gigante: 'QUERO MINHA AULA EXPERIMENTAL GRATUITA'.\n3. Grade Horária Interativa: Seção contendo um seletor visual de turnos (Manhã, Tarde e Noite) exibindo os horários das aulas com indicação dinâmica de vagas remanescentes em tempo real para gerar gatilho de escassez.\n4. Seção Comunidade e Coaches: Destaque visual com fotos em carrossel dos instruutores certificados e depoimentos reais em estilo card com o antes e depois de alunos que mudaram de estilo de vida através do Box.\n\n### Otimização Técnica:\n- Use apenas Tailwind CSS com design totalmente otimizado para celulares para carregar em menos de 1 segundo."
   }
 ];
 
@@ -67,6 +67,18 @@ export const AiStrategyGenerator: React.FC = () => {
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   
   const terminalRef = useRef<HTMLDivElement>(null);
+
+  // Lock body scroll when preview modal is open to prevent double scroll background bug
+  useEffect(() => {
+    if (isPreviewOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [isPreviewOpen]);
 
   useEffect(() => {
     let index = 0;
@@ -224,9 +236,9 @@ export const AiStrategyGenerator: React.FC = () => {
                   {/* Botão de visualização de prévia limpo e minimalista */}
                   <button
                     onClick={() => setIsPreviewOpen(true)}
-                    className="px-3.5 py-1.5 rounded-xl text-[10px] font-bold uppercase transition-all flex items-center gap-1.5 bg-blue-600 hover:bg-blue-500 text-white shadow-md hover:scale-[1.02]"
+                    className="px-4 py-2 rounded-xl text-[10px] font-bold uppercase transition-all flex items-center gap-2 bg-blue-600 hover:bg-blue-500 text-white shadow-lg hover:scale-[1.02] active:scale-[0.98]"
                   >
-                    <Eye className="w-3.5 h-3.5 text-white" />
+                    <Eye className="w-4 h-4 text-white" />
                     Ver Prévia do Site
                   </button>
                 </div>
@@ -276,11 +288,12 @@ export const AiStrategyGenerator: React.FC = () => {
 
       {/* ==================== HIGH-FIDELITY MOBILE WEB PREVIEW OVERLAY MODAL ==================== */}
       {isPreviewOpen && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/90 backdrop-blur-lg animate-fade-in">
-          <div className="absolute inset-0" onClick={() => setIsPreviewOpen(false)} />
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/95 backdrop-blur-xl animate-fade-in overflow-hidden">
+          {/* Backdrop to close modal */}
+          <div className="absolute inset-0 cursor-zoom-out" onClick={() => setIsPreviewOpen(false)} />
           
-          {/* Simulated Premium Smartphone Frame */}
-          <div className="bg-[#0b0c10] border-4 border-neutral-800 rounded-[48px] w-full max-w-[370px] relative z-10 shadow-[0_0_80px_rgba(59,130,246,0.15)] overflow-hidden flex flex-col h-[740px] max-h-[90vh]">
+          {/* Simulated Premium Smartphone Frame (Increased size and improved contrast details) */}
+          <div className="bg-[#0b0c10] border-[6px] border-neutral-800 rounded-[54px] w-full max-w-[400px] relative z-10 shadow-[0_0_100px_rgba(59,130,246,0.3)] overflow-hidden flex flex-col h-[800px] max-h-[92vh]">
             
             {/* Top Phone Camera Notch Island */}
             <div className="absolute top-2.5 left-1/2 -translate-x-1/2 w-32 h-6 bg-black rounded-full z-50 flex items-center justify-center border border-neutral-900">
@@ -289,8 +302,8 @@ export const AiStrategyGenerator: React.FC = () => {
             </div>
 
             {/* Simulated browser header */}
-            <div className="bg-neutral-950 border-b border-neutral-900 pt-10 pb-3 px-6 flex items-center justify-between relative z-40">
-              <div className="bg-neutral-900/90 border border-neutral-800 rounded-full py-1 px-4 text-[10px] font-mono text-neutral-300 truncate w-44 text-center">
+            <div className="bg-neutral-950 border-b border-neutral-900 pt-10 pb-3.5 px-6 flex items-center justify-between relative z-40">
+              <div className="bg-neutral-900 border border-neutral-800 rounded-full py-1.5 px-4 text-[11px] font-mono text-neutral-300 truncate w-48 text-center shadow-inner">
                 {selected.id === "st-1" && "sushiprime.com.br"}
                 {selected.id === "st-2" && "sorrisoclean.odo.br"}
                 {selected.id === "st-3" && "alphaboxcf.com"}
@@ -300,7 +313,7 @@ export const AiStrategyGenerator: React.FC = () => {
                 onClick={() => setIsPreviewOpen(false)}
                 className="p-1.5 rounded-full bg-neutral-900 hover:bg-neutral-800 text-neutral-400 hover:text-white transition-colors"
               >
-                <X className="w-4 h-4" />
+                <X className="w-5 h-5" />
               </button>
             </div>
 
@@ -308,33 +321,33 @@ export const AiStrategyGenerator: React.FC = () => {
             <div className="flex-1 overflow-y-auto bg-neutral-950 scrollbar-none pb-8 relative z-30">
               {selected.id === "st-1" && (
                 /* SUSHI PRIME LUXURY DARK DESIGN PREVIEW */
-                <div className="bg-black text-white font-sans text-xs space-y-8 p-4">
+                <div className="bg-black text-white font-sans text-xs space-y-8 p-5 text-left">
                   {/* Header / Brand */}
-                  <div className="flex justify-between items-center py-2">
-                    <span className="font-extrabold tracking-tight text-white flex items-center gap-1.5 text-sm">
+                  <div className="flex justify-between items-center py-2 border-b border-neutral-900 pb-3">
+                    <span className="font-extrabold tracking-tight text-white flex items-center gap-1.5 text-base">
                       🍣 Sushi<span className="text-[#FF5330] font-black">Prime</span>
                     </span>
-                    <span className="text-[9px] px-2.5 py-1 rounded-full bg-orange-950/40 border border-orange-700/50 text-orange-400 font-extrabold flex items-center gap-1">
-                      <Clock className="w-3 h-3 text-orange-400" /> ABERTO
+                    <span className="text-[10px] px-3 py-1 rounded-full bg-orange-950/40 border border-orange-700/50 text-orange-400 font-extrabold flex items-center gap-1.5">
+                      <Clock className="w-3.5 h-3.5 text-orange-400 animate-pulse" /> ABERTO AGORA
                     </span>
                   </div>
 
                   {/* Cinematic Hero */}
-                  <div className="text-center py-6 space-y-4 px-2 bg-gradient-to-b from-[#110502]/40 to-black rounded-3xl border border-neutral-900 relative overflow-hidden">
+                  <div className="text-center py-8 space-y-5 px-3 bg-gradient-to-b from-[#1c0803] via-[#090302] to-black rounded-3xl border border-neutral-900 relative overflow-hidden">
                     <div className="absolute top-0 left-1/2 -translate-x-1/2 w-48 h-48 bg-[#FF5330]/10 rounded-full blur-3xl pointer-events-none" />
                     
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded bg-orange-950/30 border border-orange-900/60 text-[9px] font-bold text-orange-400">
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-950/50 border border-orange-900/60 text-[10px] font-bold text-orange-400 tracking-wider">
                       ★ DELIVERY PREMIUM DE SUSHIS
                     </span>
-                    <h5 className="text-lg font-black tracking-tight uppercase leading-snug">
+                    <h5 className="text-xl font-black tracking-tight uppercase leading-snug">
                       O Melhor do Japão na Sua Mesa em até <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-red-400 font-extrabold">40 Minutos</span>
                     </h5>
-                    <p className="text-[10px] text-neutral-400 leading-relaxed max-w-xs mx-auto">
-                      Ingredientes premium selecionados diariamente por sushimen especialistas. Sabor puro e peixe fresco.
+                    <p className="text-[11px] text-neutral-400 leading-relaxed max-w-xs mx-auto">
+                      Ingredientes premium selecionados diariamente por sushimen especialistas. Sabor incomparável e peixe sempre fresco.
                     </p>
                     
                     {/* Highly polished glow button */}
-                    <button className="w-full py-3.5 px-4 bg-[#FF5330] hover:bg-orange-600 text-white font-black text-xs rounded-xl tracking-wider uppercase transition-all flex items-center justify-center gap-2 shadow-[0_4px_15px_rgba(255,83,48,0.3)]">
+                    <button className="w-full py-3.5 px-4 bg-[#FF5330] hover:bg-orange-600 text-white font-black text-xs rounded-xl tracking-wider uppercase transition-all flex items-center justify-center gap-2 shadow-[0_4px_20px_rgba(255,83,48,0.4)]">
                       <MessageSquare className="w-4 h-4 text-white" />
                       Pedir via WhatsApp (10% OFF)
                     </button>
@@ -343,23 +356,23 @@ export const AiStrategyGenerator: React.FC = () => {
                   {/* High Quality Menu grid */}
                   <div className="space-y-4">
                     <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest block">Mais Pedidos de Hoje</span>
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="grid grid-cols-2 gap-3.5">
                       {/* Product Item 1 */}
-                      <div className="p-3 rounded-2xl bg-neutral-900/50 border border-neutral-800 text-center flex flex-col justify-between">
+                      <div className="p-3.5 rounded-2xl bg-neutral-900/50 border border-neutral-850 text-center flex flex-col justify-between hover:border-neutral-800 transition-colors">
                         <div className="space-y-1.5">
-                          <span className="text-[20px] block">🍣</span>
+                          <span className="text-[24px] block">🍣</span>
                           <span className="block font-bold text-neutral-200">Temaki Filadélfia</span>
-                          <p className="text-[9px] text-neutral-500 leading-normal">Salmão fresco, cream cheese e cebolinha</p>
+                          <p className="text-[10px] text-neutral-500 leading-normal">Salmão premium fresco, cream cheese autêntico e cebolinha fina.</p>
                         </div>
                         <span className="block text-[#FF5330] font-black text-sm mt-3">R$ 29,90</span>
                       </div>
                       
                       {/* Product Item 2 */}
-                      <div className="p-3 rounded-2xl bg-neutral-900/50 border border-neutral-800 text-center flex flex-col justify-between">
+                      <div className="p-3.5 rounded-2xl bg-neutral-900/50 border border-neutral-850 text-center flex flex-col justify-between hover:border-neutral-800 transition-colors">
                         <div className="space-y-1.5">
-                          <span className="text-[20px] block">🥢</span>
+                          <span className="text-[24px] block">🥢</span>
                           <span className="block font-bold text-neutral-200">Combo 20 Peças</span>
-                          <p className="text-[9px] text-neutral-500 leading-normal">Hossomaki, uramaki, niguiri e sashimis</p>
+                          <p className="text-[10px] text-neutral-500 leading-normal">Hossomaki, uramaki de salmão, niguiri e sashimis finos.</p>
                         </div>
                         <span className="block text-[#FF5330] font-black text-sm mt-3">R$ 54,90</span>
                       </div>
@@ -368,14 +381,14 @@ export const AiStrategyGenerator: React.FC = () => {
 
                   {/* Why Us Cards */}
                   <div className="p-4 rounded-2xl bg-neutral-900/30 border border-neutral-900 space-y-3">
-                    <span className="text-[9px] font-bold text-orange-400 block uppercase">Qualidade Garantida</span>
-                    <div className="flex items-start gap-2.5 text-[10px]">
-                      <span className="text-orange-500">✔</span>
-                      <p className="text-neutral-400"><strong className="text-white">Embalagens Térmicas:</strong> Seu pedido chega fresco e intacto.</p>
+                    <span className="text-[10px] font-bold text-orange-400 block uppercase">Qualidade Garantida</span>
+                    <div className="flex items-start gap-2.5 text-[11px]">
+                      <span className="text-orange-500 font-bold">✔</span>
+                      <p className="text-neutral-400"><strong className="text-white">Embalagens Térmicas:</strong> Seu pedido chega na temperatura perfeita e impecável.</p>
                     </div>
-                    <div className="flex items-start gap-2.5 text-[10px]">
-                      <span className="text-orange-500">✔</span>
-                      <p className="text-neutral-400"><strong className="text-white">Artesanal:</strong> Preparado na hora por chefs certificados.</p>
+                    <div className="flex items-start gap-2.5 text-[11px]">
+                      <span className="text-orange-500 font-bold">✔</span>
+                      <p className="text-neutral-400"><strong className="text-white">Preparo Artesanal:</strong> Elaborado na hora da compra por chefs especializados.</p>
                     </div>
                   </div>
                 </div>
@@ -383,32 +396,32 @@ export const AiStrategyGenerator: React.FC = () => {
 
               {selected.id === "st-2" && (
                 /* SORRISO & ARTE DE LUXO CLEAN BLUE/GOLD MOCKUP */
-                <div className="bg-[#FAF9F5] text-[#0F172A] font-sans text-xs space-y-8 p-4">
+                <div className="bg-[#FAF9F5] text-[#0F172A] font-sans text-xs space-y-8 p-5 text-left">
                   {/* Navbar header */}
-                  <div className="flex justify-between items-center py-2.5 border-b border-neutral-200/60">
-                    <span className="font-extrabold text-[#0F172A] text-sm flex items-center gap-1.5">
+                  <div className="flex justify-between items-center py-2.5 border-b border-neutral-200/60 pb-4">
+                    <span className="font-extrabold text-[#0F172A] text-base flex items-center gap-1.5">
                       🦷 Sorriso<span className="text-[#C5A059] font-black">&Arte</span>
                     </span>
-                    <span className="text-[9px] px-2.5 py-1 rounded-full bg-[#0F172A] text-white font-extrabold flex items-center gap-1">
-                      <Shield className="w-3 h-3 text-[#C5A059]" /> CLÍNICA PREMIUM
+                    <span className="text-[10px] px-3 py-1 rounded-full bg-[#0F172A] text-white font-extrabold flex items-center gap-1">
+                      <Shield className="w-3.5 h-3.5 text-[#C5A059]" /> CLÍNICA PREMIUM
                     </span>
                   </div>
 
                   {/* Hero presentation with gold accents */}
-                  <div className="text-center py-8 space-y-4 px-2 bg-white rounded-3xl border border-neutral-200/50 shadow-sm relative overflow-hidden">
+                  <div className="text-center py-8 space-y-5 px-3 bg-white rounded-3xl border border-neutral-200/50 shadow-sm relative overflow-hidden">
                     <div className="absolute top-0 left-1/2 -translate-x-1/2 w-40 h-40 bg-amber-500/5 rounded-full blur-2xl pointer-events-none" />
                     
                     <div className="flex justify-center gap-0.5">
                       {[...Array(5)].map((_, i) => (
-                        <Star key={i} className="w-3.5 h-3.5 fill-[#C5A059] text-[#C5A059]" />
+                        <Star key={i} className="w-4 h-4 fill-[#C5A059] text-[#C5A059]" />
                       ))}
                     </div>
                     
-                    <h5 className="text-lg font-black text-[#0F172A] tracking-tight leading-snug">
+                    <h5 className="text-xl font-black text-[#0F172A] tracking-tight leading-snug">
                       Recupere a Segurança para <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#0F172A] to-[#C5A059] font-black">Sorrir e Mastigar</span>
                     </h5>
-                    <p className="text-[10px] text-neutral-500 leading-relaxed max-w-xs mx-auto">
-                      Implantes rápidos, lentes de contato e procedimentos estéticos de alto padrão com tecnologia indolor.
+                    <p className="text-[11px] text-neutral-500 leading-relaxed max-w-xs mx-auto">
+                      Implantes rápidos, lentes de contato e tratamentos estéticos de altíssimo padrão com tecnologia indolor integrada.
                     </p>
                     
                     <button className="w-full py-3.5 px-4 bg-[#0F172A] hover:bg-black text-[#FAF9F5] font-extrabold text-xs rounded-xl shadow-md transition-all flex items-center justify-center gap-2">
@@ -420,19 +433,19 @@ export const AiStrategyGenerator: React.FC = () => {
                   {/* Specialties grid */}
                   <div className="space-y-3">
                     <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest block">Nossos Procedimentos</span>
-                    <div className="p-4 bg-white border border-neutral-200/60 rounded-2xl shadow-sm space-y-3">
-                      <div className="flex items-center justify-between border-b border-neutral-100 pb-2">
+                    <div className="p-4 bg-white border border-neutral-200/60 rounded-2xl shadow-sm space-y-3.5">
+                      <div className="flex items-center justify-between border-b border-neutral-100 pb-3">
                         <div>
-                          <span className="font-bold text-[#0F172A] text-[11px]">Lentes de Contato Dental</span>
-                          <span className="block text-[9px] text-neutral-400">Estética rápida e harmônica</span>
+                          <span className="font-bold text-[#0F172A] text-[12px]">Lentes de Contato Dental</span>
+                          <span className="block text-[10px] text-neutral-500">Estética rápida, harmônica e indolor.</span>
                         </div>
                         <span className="text-[#C5A059] font-bold text-xs">★ Premium</span>
                       </div>
                       
                       <div className="flex items-center justify-between">
                         <div>
-                          <span className="font-bold text-[#0F172A] text-[11px]">Implantes Dentários</span>
-                          <span className="block text-[9px] text-neutral-400">Reabilitação oral indolor</span>
+                          <span className="font-bold text-[#0F172A] text-[12px]">Implantes Dentários</span>
+                          <span className="block text-[10px] text-neutral-500">Reabilitação oral rápida e confortável.</span>
                         </div>
                         <span className="text-[#C5A059] font-bold text-xs">★ Tecnologia</span>
                       </div>
@@ -440,14 +453,14 @@ export const AiStrategyGenerator: React.FC = () => {
                   </div>
 
                   {/* Doctor Bio section */}
-                  <div className="p-4 bg-[#F2EFE9] rounded-2xl border border-neutral-200/50 flex items-center gap-3.5">
-                    <div className="w-12 h-12 rounded-full bg-neutral-300 border border-white flex items-center justify-center text-lg shadow-inner">
+                  <div className="p-4 bg-[#F2EFE9] rounded-2xl border border-neutral-200/50 flex items-center gap-3.5 shadow-sm">
+                    <div className="w-12 h-12 rounded-full bg-neutral-300 border border-white flex items-center justify-center text-xl shadow-inner">
                       👩‍⚕️
                     </div>
                     <div className="text-left space-y-0.5">
-                      <h6 className="font-bold text-[#0F172A] text-[11px]">Dra. Sandra Alencar</h6>
-                      <p className="text-[9px] text-[#C5A059] font-semibold">CRO-RJ 29.102 / Responsável Técnica</p>
-                      <p className="text-[9px] text-neutral-500">Mestra em Ortodontia e Estética Avançada.</p>
+                      <h6 className="font-bold text-[#0F172A] text-[12px]">Dra. Sandra Alencar</h6>
+                      <p className="text-[10px] text-[#C5A059] font-semibold">CRO-RJ 29.102 / Responsável Técnica</p>
+                      <p className="text-[10px] text-neutral-500">Mestra em Ortodontia e Estética Avançada.</p>
                     </div>
                   </div>
                 </div>
@@ -455,36 +468,36 @@ export const AiStrategyGenerator: React.FC = () => {
 
               {selected.id === "st-3" && (
                 /* CROSSFIT ALPHA BOX ACCELERATED BRUTALIST DESIGN */
-                <div className="bg-[#0e0e0e] text-white font-mono text-xs space-y-8 p-4">
+                <div className="bg-[#0e0e0e] text-white font-mono text-xs space-y-8 p-5 text-left">
                   {/* Navbar header */}
-                  <div className="flex justify-between items-center py-2.5 border-b border-neutral-900">
-                    <span className="font-black italic text-[#D2FF26] text-sm flex items-center gap-1">
+                  <div className="flex justify-between items-center py-2.5 border-b border-neutral-900 pb-4">
+                    <span className="font-black italic text-[#D2FF26] text-base flex items-center gap-1.5">
                       ⚡ ALPHA BOX
                     </span>
-                    <span className="text-[9px] px-2 py-0.5 rounded bg-[#D2FF26] text-black font-extrabold tracking-wider uppercase">
+                    <span className="text-[9px] px-3 py-1 rounded bg-[#D2FF26] text-black font-extrabold tracking-wider uppercase">
                       GO FOR IT
                     </span>
                   </div>
 
                   {/* Brutalist energy block */}
-                  <div className="text-center py-6 space-y-4 bg-gradient-to-b from-neutral-950 to-neutral-900 border border-neutral-850 rounded-3xl p-4 relative overflow-hidden">
+                  <div className="text-center py-8 space-y-5 bg-gradient-to-b from-neutral-950 via-neutral-900 to-black border border-neutral-850 rounded-3xl p-4 relative overflow-hidden">
                     <div className="absolute top-0 right-0 w-24 h-24 bg-[#D2FF26]/5 rounded-full blur-2xl pointer-events-none" />
                     
-                    <span className="inline-flex items-center gap-1 text-[9px] font-black uppercase text-[#D2FF26] border border-[#D2FF26]/40 px-2 py-0.5 rounded">
+                    <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase text-[#D2FF26] border border-[#D2FF26]/40 px-3 py-1 rounded">
                       [ TREINAMENTO DE ALTA INTENSIDADE ]
                     </span>
                     
-                    <h5 className="text-lg font-black italic tracking-tighter uppercase leading-none text-white">
+                    <h5 className="text-xl font-black italic tracking-tighter uppercase leading-none text-white">
                       SAIA DA ROTINA DE TREINOS CHATOS HOJE MESMO
                     </h5>
                     
-                    <p className="text-[10px] text-neutral-400 font-sans leading-relaxed">
+                    <p className="text-[11px] text-neutral-400 font-sans leading-relaxed">
                       Treine em comunidade, conquiste força bruta e o melhor condicionamento físico com acompanhamento individual de alta performance.
                     </p>
                     
                     {/* Simulated aggressive button */}
-                    <button className="w-full py-3.5 px-4 bg-[#D2FF26] text-black font-black text-xs tracking-wider uppercase rounded-xl transition-transform hover:scale-[1.01] shadow-[0_4px_15px_rgba(210,255,38,0.25)] flex items-center justify-center gap-1.5">
-                      <Dumbbell className="w-4 h-4 text-black" />
+                    <button className="w-full py-3.5 px-4 bg-[#D2FF26] text-black font-black text-xs tracking-wider uppercase rounded-xl transition-transform hover:scale-[1.01] shadow-[0_4px_20px_rgba(210,255,38,0.3)] flex items-center justify-center gap-1.5">
+                      <Dumbbell className="w-4.5 h-4.5 text-black animate-bounce" />
                       QUERO AULA EXPERIMENTAL GRÁTIS
                     </button>
                   </div>
@@ -493,23 +506,23 @@ export const AiStrategyGenerator: React.FC = () => {
                   <div className="space-y-3">
                     <span className="text-[10px] text-neutral-500 uppercase tracking-widest block font-bold">Grade Horária de Turmas</span>
                     <div className="grid grid-cols-3 gap-2">
-                      <div className="p-2.5 bg-neutral-900 border border-neutral-850 rounded-xl text-center">
-                        <span className="block text-[9px] text-neutral-400 font-sans">Manhã</span>
-                        <span className="block text-[#D2FF26] font-bold text-[11px] mt-1">06h / 08h</span>
+                      <div className="p-2.5 bg-neutral-900 border border-neutral-850 rounded-xl text-center shadow-inner">
+                        <span className="block text-[10px] text-neutral-400 font-sans">Manhã</span>
+                        <span className="block text-[#D2FF26] font-bold text-xs mt-1">06h / 08h</span>
                       </div>
                       <div className="p-2.5 bg-[#D2FF26] rounded-xl text-center text-black">
-                        <span className="block text-[9px] font-sans font-bold">Almoço</span>
-                        <span className="block font-black text-[11px] mt-1">12h / 13h</span>
+                        <span className="block text-[10px] font-sans font-bold">Almoço</span>
+                        <span className="block font-black text-xs mt-1">12h / 13h</span>
                       </div>
-                      <div className="p-2.5 bg-neutral-900 border border-neutral-850 rounded-xl text-center">
-                        <span className="block text-[9px] text-neutral-400 font-sans">Noite</span>
-                        <span className="block text-[#D2FF26] font-bold text-[11px] mt-1">18h / 20h</span>
+                      <div className="p-2.5 bg-neutral-900 border border-neutral-850 rounded-xl text-center shadow-inner">
+                        <span className="block text-[10px] text-neutral-400 font-sans">Noite</span>
+                        <span className="block text-[#D2FF26] font-bold text-xs mt-1">18h / 20h</span>
                       </div>
                     </div>
                   </div>
 
                   {/* Quick features list */}
-                  <div className="space-y-2 font-sans text-[10px] text-neutral-400 border-t border-neutral-900 pt-4">
+                  <div className="space-y-3 font-sans text-[11px] text-neutral-400 border-t border-neutral-900 pt-5">
                     <div className="flex items-center gap-2 text-white font-bold">
                       <Trophy className="w-4 h-4 text-[#D2FF26]" />
                       <span>Coaches Certificados nível L1 e L2</span>
