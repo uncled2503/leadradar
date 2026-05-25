@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import LeadRadarLogo from "@/components/LeadRadarLogo";
@@ -9,7 +9,7 @@ import {
   LayoutDashboard, Star, Trash2, Globe, Sparkles, ArrowRight,
   Settings, LogOut, FileText, Check, Copy, Rocket, Laptop,
   MessageSquare, Search, ShieldCheck, AlertTriangle, Play, Loader2,
-  Compass, X
+  Compass, X, MapPin, Target, Wifi, Activity, Terminal
 } from "lucide-react";
 
 interface LeadOpportunity {
@@ -126,7 +126,7 @@ export const Dashboard: React.FC = () => {
   const [activeTab, setActiveTab] = useState<"dashboard" | "leads" | "salvos" | "sites" | "settings">("dashboard");
   const [searchQuery, setSearchQuery] = useState("");
   
-  // States of lists - Começa com nulo para não abrir nada automaticamente
+  // States of lists
   const [leads, setLeads] = useState<LeadOpportunity[]>(initialLeads);
   const [selectedLead, setSelectedLead] = useState<LeadOpportunity | null>(null);
   const [savedLeadIds, setSavedLeadIds] = useState<string[]>([]);
@@ -140,6 +140,14 @@ export const Dashboard: React.FC = () => {
   const [generatedSites, setGeneratedSites] = useState<{ id: string; url: string; company: string }[]>([
     { id: "lead-1-site", url: "https://sushiprime.leadradar.site", company: "Sushi Prime Delivery" }
   ]);
+
+  // Radar Scan simulation (Dashboard Tab Only)
+  const [radarScanning, setRadarScanning] = useState(false);
+  const [radarAngle, setRadarAngle] = useState(0);
+  const [radarLogs, setRadarLogs] = useState<string[]>([]);
+  const [scanNiche, setScanNiche] = useState("Restaurantes e Clínicas Locais");
+  const [scanCity, setScanCity] = useState("São Paulo, SP");
+  const radarIntervalRef = useRef<any>(null);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
@@ -156,6 +164,60 @@ export const Dashboard: React.FC = () => {
       }
     });
   }, [navigate]);
+
+  // Radar Sweeper loop simulation
+  useEffect(() => {
+    if (radarScanning) {
+      radarIntervalRef.current = setInterval(() => {
+        setRadarAngle((prev) => (prev + 4) % 360);
+      }, 30);
+    } else {
+      if (radarIntervalRef.current) clearInterval(radarIntervalRef.current);
+    }
+    return () => {
+      if (radarIntervalRef.current) clearInterval(radarIntervalRef.current);
+    };
+  }, [radarScanning]);
+
+  const handleStartRadarScan = () => {
+    if (radarScanning) {
+      setRadarScanning(false);
+      return;
+    }
+    setRadarScanning(true);
+    setRadarLogs([
+      "📡 Inicializando conexões neurais com crawlers locais...",
+      `🔍 Mapeando redes geolocalizadas em: ${scanCity}...`,
+      `⚙️ Filtrando por nicho estratégico: ${scanNiche}...`
+    ]);
+
+    // Push progressive simulated logs
+    setTimeout(() => {
+      setRadarLogs(prev => [
+        ...prev,
+        "⚠️ ALERTA: Detectada inconsistência grave na velocidade do site de 'Clínica Alencar Odontologia' (7.4s)!",
+        "⚠️ ALERTA: Detectada ausência completa de site em 'Sushi Prime Delivery' (dependência extrema de iFood)!"
+      ]);
+    }, 1500);
+
+    setTimeout(() => {
+      setRadarLogs(prev => [
+        ...prev,
+        "⚠️ ALERTA: 'CrossFit Alpha Box' possui automações de Maps desativadas e funis quebrados.",
+        "📊 Calculando score de fechamento e calibrando estratégias cognitivas..."
+      ]);
+    }, 3000);
+
+    setTimeout(() => {
+      setRadarLogs(prev => [
+        ...prev,
+        "✅ Varredura concluída com sucesso!",
+        "🚀 Oportunidades catalogadas. Vá para a aba 'Oportunidades' para abordar estes leads."
+      ]);
+      setRadarScanning(false);
+      showSuccess("Varredura Concluída! Acesse a aba Oportunidades para ver os resultados.");
+    }, 5000);
+  };
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
@@ -182,7 +244,6 @@ export const Dashboard: React.FC = () => {
     setHiddenLeadIds(prev => [...prev, id]);
     showSuccess("Lead ignorado.");
     
-    // Auto-select another lead if selected is the ignored one
     if (selectedLead?.id === id) {
       const nextAvailable = leads.find(l => l.id !== id && !hiddenLeadIds.includes(l.id));
       setSelectedLead(nextAvailable || null);
@@ -204,25 +265,21 @@ export const Dashboard: React.FC = () => {
     setDeployProgress(15);
     showSuccess("Mecanismo IA de Automação de Código Inicializado!");
 
-    // Step 2: building files after 1.5s
     setTimeout(() => {
       setDeployStep("building");
       setDeployProgress(45);
     }, 1500);
 
-    // Step 3: deploying on vercel after 3.2s
     setTimeout(() => {
       setDeployStep("deploying");
       setDeployProgress(75);
     }, 3200);
 
-    // Step 4: Ready after 5s
     setTimeout(() => {
       setDeployStep("ready");
       setDeployProgress(100);
       const newUrl = `https://${selectedLead.subdomain}.leadradar.site`;
       
-      // Prevent duplicates
       if (!generatedSites.some(site => site.url === newUrl)) {
         setGeneratedSites(prev => [...prev, {
           id: `site-${Date.now()}`,
@@ -247,23 +304,22 @@ export const Dashboard: React.FC = () => {
   return (
     <div className="min-h-screen bg-[#030303] text-[#f4f4f5] flex font-sans antialiased overflow-hidden selection:bg-blue-600/30 selection:text-white">
       
-      {/* Background radial elements (extremely subtle for true high-end feel) */}
-      <div className="absolute top-0 left-0 w-[400px] h-[400px] bg-blue-500/5 rounded-full blur-[140px] pointer-events-none" />
+      {/* Background radial elements */}
+      <div className="absolute top-0 left-0 w-[400px] h-[400px] bg-blue-500/5 rounded-full blur-[140px] pointer-events-none animate-pulse" />
 
       {/* ================= SIDEBAR ESQUERDA (Ultra Minimalista) ================= */}
       <aside className="w-60 border-r border-neutral-900 bg-[#080809]/40 backdrop-blur-md flex flex-col justify-between p-4 shrink-0 relative z-30 hidden md:flex">
         <div className="space-y-6">
           
-          {/* Símbolo LeadRadar AI */}
           <div className="px-2 pt-2">
             <LeadRadarLogo size={28} glow={true} showText={true} />
           </div>
 
-          {/* Navigation links structured like Notion/Linear */}
+          {/* Navigation links */}
           <nav className="space-y-1">
             {[
               { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
-              { id: "leads", label: "Oportunidades", icon: Compass },
+              { id: "leads", label: "Oportunidades", icon: Compass, badge: leads.length - hiddenLeadIds.length },
               { id: "salvos", label: "Salvos", icon: Star, badge: savedLeadIds.length > 0 ? savedLeadIds.length : undefined },
               { id: "sites", label: "Sites Gerados", icon: Laptop, badge: generatedSites.length > 0 ? generatedSites.length : undefined },
               { id: "settings", label: "Configurações", icon: Settings },
@@ -279,7 +335,7 @@ export const Dashboard: React.FC = () => {
                   }}
                   className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition-all ${
                     isSelected
-                      ? "bg-neutral-900 text-white"
+                      ? "bg-neutral-900 text-white font-semibold"
                       : "text-neutral-400 hover:text-white hover:bg-neutral-950/40"
                   }`}
                 >
@@ -288,7 +344,7 @@ export const Dashboard: React.FC = () => {
                     <span>{item.label}</span>
                   </div>
                   {item.badge && (
-                    <span className="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-blue-505/10 text-blue-400 border border-blue-900/40 font-mono">
+                    <span className="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-blue-500/10 text-blue-400 border border-blue-900/40 font-mono">
                       {item.badge}
                     </span>
                   )}
@@ -330,10 +386,10 @@ export const Dashboard: React.FC = () => {
         </div>
       </aside>
 
-      {/* ================= MAIN CONTENT INBOX (3 Columns) ================= */}
-      <main className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
+      {/* ================= MAIN CONTENT INBOX ================= */}
+      <main className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden bg-black">
         
-        {/* Header - Simple clean line bar */}
+        {/* Header bar */}
         <header className="h-14 border-b border-neutral-900 px-6 flex items-center justify-between bg-[#040405]/50 backdrop-blur-md shrink-0">
           <div className="flex items-center gap-3">
             <span className="flex h-2 w-2 relative">
@@ -341,17 +397,17 @@ export const Dashboard: React.FC = () => {
               <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
             </span>
             <span className="text-[11px] font-mono font-bold text-neutral-400 uppercase tracking-widest">
-              Telemetria Ativa &bull; 42 Oportunidades Hoje
+              Telemetria Ativa &bull; 42 Oportunidades Localizadas
             </span>
           </div>
 
           <div className="flex items-center gap-3">
-            {activeTab !== "sites" && activeTab !== "settings" && (
+            {activeTab !== "dashboard" && activeTab !== "sites" && activeTab !== "settings" && (
               <div className="relative">
                 <Search className="w-3.5 h-3.5 text-neutral-500 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
-                  placeholder="Pesquisar oportunidades..."
+                  placeholder="Pesquisar..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="bg-neutral-950 border border-neutral-900 focus:border-neutral-800 text-xs text-white rounded-lg pl-8 pr-3 py-1 outline-none transition-all w-48 font-sans"
@@ -367,363 +423,497 @@ export const Dashboard: React.FC = () => {
           </div>
         </header>
 
-        {/* Grid Area */}
-        <div className="flex-1 flex overflow-hidden">
-          
-          {/* COLUNA 1: INBOX LIST (Leads / Sites depending on Tab) */}
-          <div className="w-full sm:w-[320px] md:w-[350px] border-r border-neutral-900 overflow-y-auto flex-shrink-0 bg-[#030304]/10">
-            <div className="p-4 border-b border-neutral-900 bg-neutral-950/20">
-              <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest">
-                {activeTab === "salvos" ? "Oportunidades Salvas" : activeTab === "sites" ? "Landing Pages Ativas" : "Caixa de Entrada / Sinais"}
+        {/* Dynamic Inner Layout based on active tab */}
+        {activeTab === "dashboard" ? (
+          /* ================= NOVO DASHBOARD: APENAS RADAR E PESQUISA ================= */
+          <div className="flex-1 p-6 md:p-8 overflow-y-auto flex flex-col items-center justify-center max-w-4xl mx-auto w-full space-y-8 text-center relative z-10 animate-fade-in">
+            <div className="space-y-3">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold bg-blue-950/40 text-blue-400 border border-blue-900/40 uppercase tracking-wider">
+                <Wifi className={`w-3.5 h-3.5 ${radarScanning ? "animate-pulse text-emerald-400" : ""}`} />
+                Rastreador Inteligente de Redes
               </span>
+              <h2 className="text-3xl sm:text-4xl font-black text-white tracking-tight">
+                Ligue o radar e localize empresas locais
+              </h2>
+              <p className="text-xs sm:text-sm text-neutral-400 max-w-lg mx-auto leading-relaxed">
+                Insira o nicho de mercado e a região urbana desejada para que nossa IA realize varreduras profundas em mídias de busca em busca de comércios com gargalos de conversão.
+              </p>
             </div>
 
-            {activeTab === "sites" ? (
-              /* Render Generated Sites List */
-              <div className="divide-y divide-neutral-900">
-                {generatedSites.map(site => (
-                  <div key={site.id} className="p-4 hover:bg-neutral-950/40 transition-colors space-y-2.5">
-                    <div className="space-y-1">
-                      <h4 className="text-xs font-bold text-white">{site.company}</h4>
-                      <p className="text-[11px] font-mono text-blue-400 hover:underline">
-                        <a href={site.url} target="_blank" rel="noreferrer" className="flex items-center gap-1">
-                          {site.url.replace("https://", "")}
-                          <Globe className="w-3.5 h-3.5" />
-                        </a>
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 text-[9px] font-bold border border-emerald-500/20 uppercase">
-                        Deploy completed
-                      </span>
-                      <span className="text-[10px] text-neutral-500">Live</span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            ) : activeTab === "settings" ? (
-              /* Render Simple Minimalist Settings Layout */
-              <div className="p-6 space-y-6">
-                <div className="space-y-2">
-                  <h3 className="text-sm font-bold text-white">Configurações Gerais</h3>
-                  <p className="text-xs text-neutral-400">Ajuste os parâmetros dos web crawlers geográficos.</p>
-                </div>
-                <div className="space-y-4">
-                  <div className="space-y-1.5">
-                    <label className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest block">API Deploy Token</label>
-                    <input
-                      type="password"
-                      value="••••••••••••••••••••••••"
-                      disabled
-                      className="w-full bg-neutral-950 border border-neutral-900 rounded-lg p-2 text-xs text-neutral-400 cursor-not-allowed outline-none"
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <label className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest block">Filtro de Localização Principal</label>
+            {/* Inputs & Controls */}
+            <div className="w-full max-w-2xl bg-neutral-950/60 border border-neutral-900 rounded-[24px] p-6 space-y-4 shadow-xl">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1.5 text-left">
+                  <label className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest block">Nicho de Busca</label>
+                  <div className="relative">
+                    <Compass className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-600 w-4 h-4" />
                     <input
                       type="text"
-                      placeholder="São Paulo, SP"
-                      className="w-full bg-neutral-950 border border-neutral-900 focus:border-neutral-800 rounded-lg p-2 text-xs text-white outline-none transition-all"
+                      value={scanNiche}
+                      onChange={(e) => setScanNiche(e.target.value)}
+                      placeholder="Ex: Clínicas, Pizzarias, Serviços"
+                      className="w-full bg-black border border-neutral-900 focus:border-blue-500 rounded-xl py-2.5 pl-10 pr-3 text-xs text-white outline-none transition-all"
                     />
                   </div>
-                  <button 
-                    onClick={() => showSuccess("Alterações salvas!")}
-                    className="w-full py-2 bg-white text-black font-bold text-xs rounded-lg hover:bg-neutral-200 transition-all"
-                  >
-                    Salvar Ajustes
-                  </button>
+                </div>
+
+                <div className="space-y-1.5 text-left">
+                  <label className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest block">Região / Cidade</label>
+                  <div className="relative">
+                    <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-600 w-4 h-4" />
+                    <input
+                      type="text"
+                      value={scanCity}
+                      onChange={(e) => setScanCity(e.target.value)}
+                      placeholder="Ex: São Paulo, SP"
+                      className="w-full bg-black border border-neutral-900 focus:border-blue-500 rounded-xl py-2.5 pl-10 pr-3 text-xs text-white outline-none transition-all"
+                    />
+                  </div>
                 </div>
               </div>
-            ) : (
-              /* Standard Lead Inbox List */
-              <div className="divide-y divide-neutral-900">
-                {filteredLeads.length === 0 ? (
-                  <div className="p-12 text-center text-xs text-neutral-500 space-y-1.5">
-                    <Compass className="w-8 h-8 mx-auto text-neutral-700 animate-pulse" />
-                    <p>Nenhuma oportunidade correspondente encontrada.</p>
-                  </div>
+
+              {/* Big Glowing Radar trigger button */}
+              <button
+                onClick={handleStartRadarScan}
+                className={`w-full py-3.5 rounded-xl font-bold text-xs uppercase tracking-wider transition-all duration-300 flex items-center justify-center gap-2 ${
+                  radarScanning
+                    ? "bg-red-950/20 text-red-400 border border-red-900/30 hover:bg-red-950/30"
+                    : "bg-white text-black hover:bg-neutral-200 shadow-[0_4px_30px_rgba(59,130,246,0.15)] active:scale-[0.98]"
+                }`}
+              >
+                {radarScanning ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin text-red-500" />
+                    Pausar Varredura Ativa
+                  </>
                 ) : (
-                  filteredLeads.map(lead => {
-                    const isSelected = selectedLead?.id === lead.id;
-                    const isSaved = savedLeadIds.includes(lead.id);
-                    return (
-                      <div
-                        key={lead.id}
-                        onClick={() => {
-                          setSelectedLead(lead);
-                          setDeployStep(null);
-                          setDeploying(false);
-                        }}
-                        className={`p-4 hover:bg-neutral-950/60 transition-all duration-200 cursor-pointer text-left relative ${
-                          isSelected ? "bg-neutral-950/80 border-l-2 border-blue-500" : ""
-                        }`}
-                      >
-                        <div className="space-y-2">
-                          <div className="flex justify-between items-start gap-2">
-                            <h4 className="text-xs font-bold text-white truncate">{lead.name}</h4>
-                            <span className="text-[10px] font-mono text-blue-400 font-bold shrink-0 bg-blue-500/5 px-1.5 py-0.5 rounded border border-blue-900/30">
-                              Score {lead.score}%
-                            </span>
-                          </div>
-
-                          <div className="flex items-center justify-between text-[10px] text-neutral-400">
-                            <div className="flex gap-2">
-                              <span>{lead.category}</span>
-                              <span>&bull;</span>
-                              <span>{lead.location}</span>
-                            </div>
-                            <span className="text-emerald-400 font-medium">{lead.potential}</span>
-                          </div>
-
-                          {/* Quick Micro Actions */}
-                          <div className="flex items-center gap-3 pt-1 border-t border-neutral-900/30">
-                            <button
-                              onClick={(e) => toggleSaveLead(lead.id, e)}
-                              className={`p-1 rounded hover:bg-neutral-900 transition-colors flex items-center gap-1 text-[10px] ${
-                                isSaved ? "text-amber-400" : "text-neutral-500"
-                              }`}
-                              title={isSaved ? "Remover dos salvos" : "Salvar lead"}
-                            >
-                              <Star className="w-3 h-3 fill-current" />
-                              <span>{isSaved ? "Salvo" : "Salvar"}</span>
-                            </button>
-                            <button
-                              onClick={(e) => ignoreLead(lead.id, e)}
-                              className="p-1 rounded hover:bg-neutral-900 text-neutral-500 hover:text-red-400 transition-colors flex items-center gap-1 text-[10px]"
-                              title="Ignorar lead"
-                            >
-                              <Trash2 className="w-3 h-3" />
-                              <span>Ignorar</span>
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })
+                  <>
+                    <Target className="w-4 h-4 animate-pulse" />
+                    Ligar Radar de Varredura
+                  </>
                 )}
-              </div>
-            )}
-          </div>
+              </button>
+            </div>
 
-          {/* ================= COLUNAS 2 E 3 COMBINADAS (DETALHES E IA ACTIONS) ================= */}
-          {activeTab !== "settings" && activeTab !== "sites" && (
-            selectedLead ? (
-              <div className="flex-1 flex flex-col md:flex-row overflow-hidden animate-fade-in">
-                
-                {/* COLUNA 2: ANÁLISE DA EMPRESA (Centro) */}
-                <div className="flex-1 p-6 overflow-y-auto border-r border-neutral-900 text-left space-y-6">
+            {/* Simulated interactive HUD Radar Display */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-2xl items-stretch">
+              
+              {/* Radar Sweeper Screen */}
+              <div className="p-5 rounded-2xl border border-neutral-900 bg-neutral-950/40 flex flex-col items-center justify-center relative overflow-hidden min-h-[220px]">
+                <div className="w-36 h-36 rounded-full border border-neutral-800/80 relative flex items-center justify-center">
+                  <div className="absolute w-28 h-28 rounded-full border border-neutral-900/80" />
+                  <div className="absolute w-16 h-16 rounded-full border border-neutral-900/40" />
                   
-                  {/* Header info */}
-                  <div className="border-b border-neutral-900 pb-4">
-                    <div className="space-y-2">
-                      <span className="inline-flex items-center gap-1 text-[10px] font-bold text-neutral-500 uppercase tracking-widest">
-                        <ShieldCheck className="w-3.5 h-3.5 text-blue-400" />
-                        Auditoria Cognitiva Comercial
-                      </span>
-                      <h2 className="text-lg font-black text-white">{selectedLead.name}</h2>
-                      <div className="flex items-center gap-4 text-xs text-neutral-400">
-                        <span>Nicho: <strong>{selectedLead.category}</strong></span>
-                        <span>&bull;</span>
-                        <span>Local: <strong>{selectedLead.location}</strong></span>
-                      </div>
-                    </div>
-                  </div>
+                  {/* Sweep line */}
+                  {radarScanning && (
+                    <div
+                      className="absolute top-1/2 left-1/2 w-[72px] h-[72px] origin-top-left border-l border-blue-500/50 pointer-events-none"
+                      style={{
+                        transform: `rotate(${radarAngle}deg)`,
+                        background: "conic-gradient(from 270deg, rgba(59,130,246,0.1) 0deg, transparent 90deg)"
+                      }}
+                    />
+                  )}
+                  <Target className={`w-6 h-6 ${radarScanning ? "text-blue-400 animate-pulse" : "text-neutral-700"}`} />
+                </div>
+                <span className="text-[10px] font-mono font-bold text-neutral-500 uppercase tracking-widest mt-4 block">
+                  {radarScanning ? "Rastreando sinal geo-local..." : "Mecanismo Standby"}
+                </span>
+              </div>
 
-                  {/* Problems section (List style clean) */}
-                  <div className="space-y-3">
-                    <h4 className="text-xs font-bold text-neutral-400 uppercase tracking-widest">Inconsistências Digitais Ativas</h4>
-                    <div className="space-y-2">
-                      {selectedLead.flaws.map((flaw, idx) => (
-                        <div key={idx} className="flex items-start gap-2.5 p-3 rounded-xl bg-red-950/10 border border-red-900/20 text-xs text-red-400">
-                          <AlertTriangle className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
-                          <span>{flaw}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* AI Summary / Raciocínio */}
-                  <div className="space-y-3">
-                    <h4 className="text-xs font-bold text-neutral-400 uppercase tracking-widest font-mono">Dossiê Estratégico</h4>
-                    <div className="p-4 rounded-xl bg-neutral-950 border border-neutral-900 text-xs leading-relaxed text-neutral-300">
-                      "Essa empresa possui forte presença local no mundo físico, mas baixa conversão digital. Um site institucional mobile-first otimizado com CTA para WhatsApp e métricas de tráfego corrigirá o vazamento crítico de faturamento de aproximadamente <strong className="text-emerald-400">{selectedLead.potential} /mês</strong> em perda de agendamentos."
-                    </div>
-                  </div>
-
-                  {/* Suggested Improvements */}
-                  <div className="space-y-3">
-                    <h4 className="text-xs font-bold text-neutral-400 uppercase tracking-widest">Plano de Aquisição Sugerido</h4>
-                    <div className="grid grid-cols-1 gap-2">
-                      {selectedLead.improvements.map((imp, idx) => (
-                        <div key={idx} className="flex items-center gap-2.5 text-xs text-neutral-400">
-                          <span className="w-1.5 h-1.5 rounded-full bg-blue-500 shrink-0" />
-                          <span>{imp}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
+              {/* Crawlers activity logs terminal */}
+              <div className="p-4 rounded-2xl border border-neutral-900 bg-black/90 flex flex-col justify-between text-left relative min-h-[220px]">
+                <div className="flex items-center justify-between border-b border-neutral-900 pb-2 mb-3">
+                  <span className="text-[9px] font-mono font-bold text-neutral-400 flex items-center gap-1.5 uppercase">
+                    <Terminal className="w-3.5 h-3.5 text-blue-400" />
+                    Telemetria Logs
+                  </span>
+                  <span className="text-[8px] font-bold text-neutral-500">ACCURACY: 99.8%</span>
                 </div>
 
-                {/* COLUNA 3: AÇÕES DA IA & DEPLOY (Direita) */}
-                <div className="w-full md:w-[350px] lg:w-[400px] p-6 bg-[#040406]/30 overflow-y-auto shrink-0 text-left flex flex-col justify-between">
+                <div className="flex-1 font-mono text-[10px] leading-relaxed text-neutral-400 space-y-2 max-h-[140px] overflow-y-auto scrollbar-none">
+                  {radarLogs.length === 0 ? (
+                    <p className="text-neutral-600 italic">Nenhum log de varredura ativo. Clique no botão de varredura acima para começar.</p>
+                  ) : (
+                    radarLogs.map((log, index) => (
+                      <p key={index} className={log.includes("ALERTA") ? "text-amber-400" : log.includes("✅") ? "text-emerald-400 font-bold" : "text-neutral-400"}>
+                        {log}
+                      </p>
+                    ))
+                  )}
+                </div>
+              </div>
+
+            </div>
+
+            {/* Quick redirect navigation */}
+            <button
+              onClick={() => setActiveTab("leads")}
+              className="px-5 py-2.5 rounded-xl text-xs bg-neutral-900/40 hover:bg-neutral-900 border border-neutral-800 hover:border-neutral-700 text-blue-400 flex items-center gap-1.5 transition-all active:scale-95 shadow-md"
+            >
+              <span>Ir para a Caixa de Entrada de Oportunidades</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        ) : (
+          /* ================= OUTRAS ABAS (Incluindo Oportunidades em 3 colunas) ================= */
+          <div className="flex-1 flex overflow-hidden">
+            
+            {/* COLUNA 1: INBOX LIST */}
+            <div className="w-full sm:w-[320px] md:w-[350px] border-r border-neutral-900 overflow-y-auto flex-shrink-0 bg-[#030304]/10">
+              <div className="p-4 border-b border-neutral-900 bg-neutral-950/20">
+                <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest">
+                  {activeTab === "salvos" ? "Oportunidades Salvas" : activeTab === "sites" ? "Landing Pages Ativas" : "Caixa de Entrada / Sinais"}
+                </span>
+              </div>
+
+              {activeTab === "sites" ? (
+                /* Generated Sites list */
+                <div className="divide-y divide-neutral-900">
+                  {generatedSites.map(site => (
+                    <div key={site.id} className="p-4 hover:bg-neutral-950/40 transition-colors space-y-2.5 text-left">
+                      <div className="space-y-1">
+                        <h4 className="text-xs font-bold text-white">{site.company}</h4>
+                        <p className="text-[11px] font-mono text-blue-400 hover:underline">
+                          <a href={site.url} target="_blank" rel="noreferrer" className="flex items-center gap-1">
+                            {site.url.replace("https://", "")}
+                            <Globe className="w-3 h-3" />
+                          </a>
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 text-[9px] font-bold border border-emerald-500/20 uppercase">
+                          Deploy completed
+                        </span>
+                        <span className="text-[10px] text-neutral-500">Live</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : activeTab === "settings" ? (
+                /* Settings view */
+                <div className="p-6 space-y-6 text-left">
+                  <div className="space-y-2">
+                    <h3 className="text-sm font-bold text-white">Configurações Gerais</h3>
+                    <p className="text-xs text-neutral-400">Ajuste os parâmetros dos web crawlers geográficos.</p>
+                  </div>
+                  <div className="space-y-4">
+                    <div className="space-y-1.5">
+                      <label className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest block">API Deploy Token</label>
+                      <input
+                        type="password"
+                        value="••••••••••••••••••••••••"
+                        disabled
+                        className="w-full bg-neutral-950 border border-neutral-900 rounded-lg p-2 text-xs text-neutral-400 cursor-not-allowed outline-none"
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <label className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest block">Filtro de Localização Principal</label>
+                      <input
+                        type="text"
+                        placeholder="São Paulo, SP"
+                        className="w-full bg-neutral-950 border border-neutral-900 focus:border-neutral-800 rounded-lg p-2 text-xs text-white outline-none transition-all"
+                      />
+                    </div>
+                    <button 
+                      onClick={() => showSuccess("Alterações salvas!")}
+                      className="w-full py-2 bg-white text-black font-bold text-xs rounded-lg hover:bg-neutral-200 transition-all"
+                    >
+                      Salvar Ajustes
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                /* Standard leads list (For Oportunidades & Salvos) */
+                <div className="divide-y divide-neutral-900">
+                  {filteredLeads.length === 0 ? (
+                    <div className="p-12 text-center text-xs text-neutral-500 space-y-1.5">
+                      <Compass className="w-8 h-8 mx-auto text-neutral-700 animate-pulse" />
+                      <p>Nenhuma oportunidade correspondente encontrada.</p>
+                    </div>
+                  ) : (
+                    filteredLeads.map(lead => {
+                      const isSelected = selectedLead?.id === lead.id;
+                      const isSaved = savedLeadIds.includes(lead.id);
+                      return (
+                        <div
+                          key={lead.id}
+                          onClick={() => {
+                            setSelectedLead(lead);
+                            setDeployStep(null);
+                            setDeploying(false);
+                          }}
+                          className={`p-4 hover:bg-neutral-950/60 transition-all duration-200 cursor-pointer text-left relative ${
+                            isSelected ? "bg-neutral-950/80 border-l-2 border-blue-500" : ""
+                          }`}
+                        >
+                          <div className="space-y-2">
+                            <div className="flex justify-between items-start gap-2">
+                              <h4 className="text-xs font-bold text-white truncate">{lead.name}</h4>
+                              <span className="text-[10px] font-mono text-blue-400 font-bold shrink-0 bg-blue-500/5 px-1.5 py-0.5 rounded border border-blue-900/30">
+                                Score {lead.score}%
+                              </span>
+                            </div>
+
+                            <div className="flex items-center justify-between text-[10px] text-neutral-400">
+                              <div className="flex gap-2">
+                                <span>{lead.category}</span>
+                                <span>&bull;</span>
+                                <span>{lead.location}</span>
+                              </div>
+                              <span className="text-emerald-400 font-medium">{lead.potential}</span>
+                            </div>
+
+                            {/* Quick Micro Actions */}
+                            <div className="flex items-center gap-3 pt-1 border-t border-neutral-900/30">
+                              <button
+                                onClick={(e) => toggleSaveLead(lead.id, e)}
+                                className={`p-1 rounded hover:bg-neutral-900 transition-colors flex items-center gap-1 text-[10px] ${
+                                  isSaved ? "text-amber-400" : "text-neutral-500"
+                                }`}
+                                title={isSaved ? "Remover dos salvos" : "Salvar lead"}
+                              >
+                                <Star className="w-3 h-3 fill-current" />
+                                <span>{isSaved ? "Salvo" : "Salvar"}</span>
+                              </button>
+                              <button
+                                onClick={(e) => ignoreLead(lead.id, e)}
+                                className="p-1 rounded hover:bg-neutral-900 text-neutral-500 hover:text-red-400 transition-colors flex items-center gap-1 text-[10px]"
+                                title="Ignorar lead"
+                              >
+                                <Trash2 className="w-3 h-3" />
+                                <span>Ignorar</span>
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* COLUNA 2 E 3 COMBINADAS (Detalhes da Oportunidade) */}
+            {activeTab !== "settings" && activeTab !== "sites" && (
+              selectedLead ? (
+                <div className="flex-1 flex flex-col md:flex-row overflow-hidden animate-fade-in">
                   
-                  <div className="space-y-6">
+                  {/* COLUNA 2: ANÁLISE DA EMPRESA (Centro) */}
+                  <div className="flex-1 p-6 overflow-y-auto border-r border-neutral-900 text-left space-y-6 bg-black">
                     
-                    {/* Painel Operacional Header with red close action */}
-                    <div className="flex justify-between items-center border-b border-neutral-900 pb-3">
-                      <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest">Painel Operacional</span>
-                      <button
-                        onClick={() => {
-                          setSelectedLead(null);
-                          setDeployStep(null);
-                          setDeploying(false);
-                        }}
-                        className="p-1.5 rounded-lg bg-red-950/10 hover:bg-red-950/20 text-red-500 hover:text-red-400 border border-red-900/30 transition-all active:scale-95 shrink-0"
-                        title="Fechar detalhes"
-                      >
-                        <X className="w-4 h-4" />
-                      </button>
+                    {/* Header info */}
+                    <div className="border-b border-neutral-900 pb-4">
+                      <div className="space-y-2">
+                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-neutral-500 uppercase tracking-widest">
+                          <ShieldCheck className="w-3.5 h-3.5 text-blue-400" />
+                          Auditoria Cognitiva Comercial
+                        </span>
+                        <h2 className="text-lg font-black text-white">{selectedLead.name}</h2>
+                        <div className="flex items-center gap-4 text-xs text-neutral-400">
+                          <span>Nicho: <strong>{selectedLead.category}</strong></span>
+                          <span>&bull;</span>
+                          <span>Local: <strong>{selectedLead.location}</strong></span>
+                        </div>
+                      </div>
                     </div>
 
-                    {/* Strategic Prompt display */}
+                    {/* Problems section */}
                     <div className="space-y-3">
-                      <div className="flex justify-between items-center">
-                        <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest">Engenharia de Prompt IA</span>
+                      <h4 className="text-xs font-bold text-neutral-400 uppercase tracking-widest">Inconsistências Digitais Ativas</h4>
+                      <div className="space-y-2">
+                        {selectedLead.flaws.map((flaw, idx) => (
+                          <div key={idx} className="flex items-start gap-2.5 p-3 rounded-xl bg-red-950/10 border border-red-900/20 text-xs text-red-400">
+                            <AlertTriangle className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
+                            <span>{flaw}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* AI Summary / Raciocínio */}
+                    <div className="space-y-3">
+                      <h4 className="text-xs font-bold text-neutral-400 uppercase tracking-widest font-mono">Dossiê Estratégico</h4>
+                      <div className="p-4 rounded-xl bg-neutral-950 border border-neutral-900 text-xs leading-relaxed text-neutral-300">
+                        "Essa empresa possui forte presença local no mundo físico, mas baixa conversão digital. Um site institucional mobile-first otimizado com CTA para WhatsApp e métricas de tráfego corrigirá o vazamento crítico de faturamento de aproximadamente <strong className="text-emerald-400">{selectedLead.potential} /mês</strong> em perda de agendamentos."
+                      </div>
+                    </div>
+
+                    {/* Suggested Improvements */}
+                    <div className="space-y-3">
+                      <h4 className="text-xs font-bold text-neutral-400 uppercase tracking-widest">Plano de Aquisição Sugerido</h4>
+                      <div className="grid grid-cols-1 gap-2">
+                        {selectedLead.improvements.map((imp, idx) => (
+                          <div key={idx} className="flex items-center gap-2.5 text-xs text-neutral-400">
+                            <span className="w-1.5 h-1.5 rounded-full bg-blue-500 shrink-0" />
+                            <span>{imp}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                  </div>
+
+                  {/* COLUNA 3: AÇÕES DA IA & DEPLOY (Direita) */}
+                  <div className="w-full md:w-[350px] lg:w-[400px] p-6 bg-[#040406]/30 overflow-y-auto shrink-0 text-left flex flex-col justify-between">
+                    
+                    <div className="space-y-6">
+                      
+                      {/* Painel Operacional Header with red close action */}
+                      <div className="flex justify-between items-center border-b border-neutral-900 pb-3">
+                        <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest">Painel Operacional</span>
                         <button
-                          onClick={() => handleCopyText(selectedLead.prompt, "prompt")}
-                          className="text-[10px] text-blue-400 hover:text-blue-300 font-bold flex items-center gap-1 transition-colors"
+                          onClick={() => {
+                            setSelectedLead(null);
+                            setDeployStep(null);
+                            setDeploying(false);
+                          }}
+                          className="p-1.5 rounded-lg bg-red-950/10 hover:bg-red-950/20 text-red-500 hover:text-red-400 border border-red-900/30 transition-all active:scale-95 shrink-0"
+                          title="Fechar detalhes"
                         >
-                          {copiedId === "prompt" ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
-                          <span>{copiedId === "prompt" ? "Copiado!" : "Copiar"}</span>
+                          <X className="w-4 h-4" />
                         </button>
                       </div>
 
-                      <div className="bg-black/90 p-4 rounded-xl border border-neutral-900 font-mono text-[10px] text-blue-300/90 leading-relaxed max-h-36 overflow-y-auto select-all">
-                        {selectedLead.prompt}
+                      {/* Strategic Prompt display */}
+                      <div className="space-y-3">
+                        <div className="flex justify-between items-center">
+                          <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest">Engenharia de Prompt IA</span>
+                          <button
+                            onClick={() => handleCopyText(selectedLead.prompt, "prompt")}
+                            className="text-[10px] text-blue-400 hover:text-blue-300 font-bold flex items-center gap-1 transition-colors"
+                          >
+                            {copiedId === "prompt" ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+                            <span>{copiedId === "prompt" ? "Copiado!" : "Copiar"}</span>
+                          </button>
+                        </div>
+
+                        <div className="bg-black/90 p-4 rounded-xl border border-neutral-900 font-mono text-[10px] text-blue-300/90 leading-relaxed max-h-36 overflow-y-auto select-all">
+                          {selectedLead.prompt}
+                        </div>
                       </div>
-                    </div>
 
-                    {/* Deploy & Creation Panel */}
-                    <div className="space-y-4">
-                      <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest block">Ações Operacionais de 1-Clique</span>
+                      {/* Deploy & Creation Panel */}
+                      <div className="space-y-4">
+                        <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest block">Ações Operacionais de 1-Clique</span>
 
-                      {deploying ? (
-                        /* Deployment active progress simulation card */
-                        <div className="p-4 rounded-xl bg-neutral-950 border border-neutral-900 space-y-4">
-                          <div className="flex justify-between items-center">
-                            <span className="text-[10px] font-bold text-blue-400 uppercase tracking-widest flex items-center gap-1.5">
-                              <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                              {deployStep === "thinking" && "IA Analisando..."}
-                              {deployStep === "building" && "Gerando Arquivos..."}
-                              {deployStep === "deploying" && "Fazer Deploy via Vercel..."}
-                              {deployStep === "ready" && "Deploy Completed"}
-                            </span>
-                            <span className="text-xs font-mono font-bold text-neutral-400">{deployProgress}%</span>
-                          </div>
-
-                          {/* Progress Bar */}
-                          <div className="w-full h-1 bg-neutral-900 rounded-full overflow-hidden">
-                            <div className="bg-blue-500 h-full rounded-full transition-all duration-300" style={{ width: `${deployProgress}%` }} />
-                          </div>
-
-                          {/* Micro-logs / Output message details */}
-                          <div className="text-[10px] text-neutral-500 leading-relaxed space-y-1 font-mono">
-                            {deployStep === "thinking" && <p>{"\u003E"} Analisando regras de CRO e mobile-first...</p>}
-                            {deployStep === "building" && (
-                              <>
-                                <p>{"\u003E"} Estruturando index.tsx e tailwind.config.ts...</p>
-                                <p>{"\u003E"} Injetando argumentos de copywriting persuasivos...</p>
-                              </>
-                            )}
-                            {deployStep === "deploying" && (
-                              <>
-                                <p>{"\u003E"} Alocando CDN global para {selectedLead.subdomain}.leadradar.site...</p>
-                                <p>{"\u003E"} Processando SSL de alta segurança...</p>
-                              </>
-                            )}
-                            {deployStep === "ready" && (
-                              <div className="space-y-2 pt-1">
-                                <p className="text-emerald-400 font-bold">{"\u003E"} Landing page publicada com sucesso!</p>
-                                <div className="p-2.5 rounded-lg bg-neutral-900 border border-neutral-800 text-xs text-white select-all font-sans font-medium hover:border-neutral-700 transition-all">
-                                  <a href={`https://${selectedLead.subdomain}.leadradar.site`} target="_blank" rel="noreferrer" className="flex items-center justify-between text-blue-400 hover:underline">
-                                    <span>{selectedLead.subdomain}.leadradar.site</span>
-                                    <Globe className="w-3.5 h-3.5 shrink-0" />
-                                  </a>
-                                </div>
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                      ) : (
-                        /* CTA Button elements */
-                        <div className="space-y-2">
-                          <button
-                            onClick={triggerInstantDeploy}
-                            className="w-full py-3 bg-white text-black hover:bg-neutral-200 transition-all font-bold text-xs rounded-xl flex items-center justify-center gap-2 shadow-md active:scale-95 duration-200"
-                          >
-                            <Sparkles className="w-4 h-4" />
-                            Criar Site Instantâneo & Deploy
-                          </button>
-
-                          <button
-                            onClick={() => handleCopyText(selectedLead.approachScript, "script")}
-                            className="w-full py-3 bg-neutral-900 hover:bg-neutral-850 text-white font-bold text-xs rounded-xl border border-neutral-800 hover:border-neutral-700 transition-all flex items-center justify-center gap-2"
-                          >
-                            {copiedId === "script" ? (
-                              <span className="text-emerald-400 flex items-center gap-1">
-                                <Check className="w-4 h-4" /> Roteiro de Abordagem Copiado
+                        {deploying ? (
+                          /* Deployment active progress simulation card */
+                          <div className="p-4 rounded-xl bg-neutral-950 border border-neutral-900 space-y-4">
+                            <div className="flex justify-between items-center">
+                              <span className="text-[10px] font-bold text-blue-400 uppercase tracking-widest flex items-center gap-1.5">
+                                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                {deployStep === "thinking" && "IA Analisando..."}
+                                {deployStep === "building" && "Gerando Arquivos..."}
+                                {deployStep === "deploying" && "Fazer Deploy via Vercel..."}
+                                {deployStep === "ready" && "Deploy Completed"}
                               </span>
-                            ) : (
-                              <>
-                                <FileText className="w-4 h-4 text-neutral-400" />
-                                Copiar Copyscrip de Vendas
-                              </>
-                            )}
-                          </button>
-                        </div>
-                      )}
+                              <span className="text-xs font-mono font-bold text-neutral-400">{deployProgress}%</span>
+                            </div>
 
+                            {/* Progress Bar */}
+                            <div className="w-full h-1 bg-neutral-900 rounded-full overflow-hidden">
+                              <div className="bg-blue-500 h-full rounded-full transition-all duration-300" style={{ width: `${deployProgress}%` }} />
+                            </div>
+
+                            {/* Micro-logs */}
+                            <div className="text-[10px] text-neutral-500 leading-relaxed space-y-1 font-mono">
+                              {deployStep === "thinking" && <p>{"\u003E"} Analisando regras de CRO e mobile-first...</p>}
+                              {deployStep === "building" && (
+                                <>
+                                  <p>{"\u003E"} Estruturando index.tsx e tailwind.config.ts...</p>
+                                  <p>{"\u003E"} Injetando argumentos de copywriting persuasivos...</p>
+                                </>
+                              )}
+                              {deployStep === "deploying" && (
+                                <>
+                                  <p>{"\u003E"} Alocando CDN global para {selectedLead.subdomain}.leadradar.site...</p>
+                                  <p>{"\u003E"} Processando SSL de alta segurança...</p>
+                                </>
+                              )}
+                              {deployStep === "ready" && (
+                                <div className="space-y-2 pt-1">
+                                  <p className="text-emerald-400 font-bold">{"\u003E"} Landing page publicada com sucesso!</p>
+                                  <div className="p-2.5 rounded-lg bg-neutral-900 border border-neutral-800 text-xs text-white select-all font-sans font-medium hover:border-neutral-700 transition-all">
+                                    <a href={`https://${selectedLead.subdomain}.leadradar.site`} target="_blank" rel="noreferrer" className="flex items-center justify-between text-blue-400 hover:underline">
+                                      <span>{selectedLead.subdomain}.leadradar.site</span>
+                                      <Globe className="w-3.5 h-3.5 shrink-0" />
+                                    </a>
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        ) : (
+                          /* CTA Button elements */
+                          <div className="space-y-2">
+                            <button
+                              onClick={triggerInstantDeploy}
+                              className="w-full py-3 bg-white text-black hover:bg-neutral-200 transition-all font-bold text-xs rounded-xl flex items-center justify-center gap-2 shadow-md active:scale-95 duration-200"
+                            >
+                              <Sparkles className="w-4 h-4" />
+                              Criar Site Instantâneo & Deploy
+                            </button>
+
+                            <button
+                              onClick={() => handleCopyText(selectedLead.approachScript, "script")}
+                              className="w-full py-3 bg-neutral-900 hover:bg-neutral-850 text-white font-bold text-xs rounded-xl border border-neutral-800 hover:border-neutral-700 transition-all flex items-center justify-center gap-2"
+                            >
+                              {copiedId === "script" ? (
+                                <span className="text-emerald-400 flex items-center gap-1">
+                                  <Check className="w-4 h-4" /> Roteiro de Abordagem Copiado
+                                </span>
+                              ) : (
+                                <>
+                                  <FileText className="w-4 h-4 text-neutral-400" />
+                                  Copiar Copyscrip de Vendas
+                                </>
+                              )}
+                            </button>
+                          </div>
+                        )}
+
+                      </div>
+
+                    </div>
+
+                    {/* WhatsApp Action button at bottom */}
+                    <div className="pt-6 border-t border-neutral-900 mt-6 space-y-2">
+                      <div className="flex justify-between items-center text-[10px] text-neutral-500">
+                        <span>Decisor: <strong className="text-neutral-400">{selectedLead.contactPerson}</strong></span>
+                        <span>Alta Conversão</span>
+                      </div>
+                      
+                      <a
+                        href={`https://wa.me/?text=${encodeURIComponent(selectedLead.approachScript)}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="w-full py-3 bg-emerald-600/10 hover:bg-emerald-600/20 text-emerald-400 font-bold text-xs rounded-xl border border-emerald-500/20 hover:border-emerald-500/40 transition-all flex items-center justify-center gap-2 text-center"
+                      >
+                        <MessageSquare className="w-4 h-4 shrink-0" />
+                        Abrir WhatsApp & Abordar Lead
+                      </a>
                     </div>
 
                   </div>
 
-                  {/* WhatsApp Action button at bottom */}
-                  <div className="pt-6 border-t border-neutral-900 mt-6 space-y-2">
-                    <div className="flex justify-between items-center text-[10px] text-neutral-500">
-                      <span>Decisor: <strong className="text-neutral-400">{selectedLead.contactPerson}</strong></span>
-                      <span>Alta Conversão</span>
-                    </div>
-                    
-                    <a
-                      href={`https://wa.me/?text=${encodeURIComponent(selectedLead.approachScript)}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="w-full py-3 bg-emerald-600/10 hover:bg-emerald-600/20 text-emerald-400 font-bold text-xs rounded-xl border border-emerald-500/20 hover:border-emerald-500/40 transition-all flex items-center justify-center gap-2 text-center"
-                    >
-                      <MessageSquare className="w-4 h-4 shrink-0" />
-                      Abrir WhatsApp & Abordar Lead
-                    </a>
+                </div>
+              ) : (
+                /* ESTADO NEUTRO PREMIUM: Quando nenhum lead está selecionado */
+                <div className="flex-1 flex flex-col items-center justify-center p-8 text-neutral-500 text-center space-y-4">
+                  <Compass className="w-12 h-12 text-neutral-850 animate-pulse" />
+                  <div className="space-y-1">
+                    <h3 className="text-sm font-bold text-neutral-400">Nenhum estabelecimento selecionado</h3>
+                    <p className="text-xs text-neutral-500 max-w-xs mx-auto leading-relaxed">
+                      Selecione uma oportunidade na caixa de entrada à esquerda para carregar a auditoria cognitiva, os relatórios de conversão e as ferramentas de inteligência comercial com 1-clique.
+                    </p>
                   </div>
-
                 </div>
+              )
+            )}
 
-              </div>
-            ) : (
-              /* ESTADO NEUTRO PREMIUM: Quando nenhum lead está selecionado */
-              <div className="flex-1 flex flex-col items-center justify-center p-8 text-neutral-500 text-center space-y-4">
-                <Compass className="w-12 h-12 text-neutral-850 animate-pulse" />
-                <div className="space-y-1">
-                  <h3 className="text-sm font-bold text-neutral-400">Nenhum estabelecimento selecionado</h3>
-                  <p className="text-xs text-neutral-500 max-w-xs mx-auto leading-relaxed">
-                    Selecione uma oportunidade na caixa de entrada à esquerda para carregar a auditoria cognitiva, os relatórios de conversão e as ferramentas de inteligência comercial com 1-clique.
-                  </p>
-                </div>
-              </div>
-            )
-          )}
-
-        </div>
+          </div>
+        )}
 
       </main>
 
