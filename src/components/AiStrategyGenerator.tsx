@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Sparkles, Check, Copy, Terminal, Bot, Zap, AlertCircle } from "lucide-react";
 import { showSuccess } from "@/utils/toast";
 
@@ -60,6 +60,8 @@ export const AiStrategyGenerator: React.FC = () => {
   const [analyzing, setAnalyzing] = useState(false);
   const [typedPrompt, setTypedPrompt] = useState("");
   const [copied, setCopied] = useState(false);
+  
+  const terminalRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let index = 0;
@@ -78,6 +80,13 @@ export const AiStrategyGenerator: React.FC = () => {
 
     return () => clearInterval(interval);
   }, [selected, analyzing]);
+
+  // Efeito de UX inteligente para manter o scroll focado no final do prompt que está sendo digitado
+  useEffect(() => {
+    if (terminalRef.current) {
+      terminalRef.current.scrollTop = terminalRef.current.scrollHeight;
+    }
+  }, [typedPrompt]);
 
   const handleSelect = (strategy: BusinessStrategy) => {
     setAnalyzing(true);
@@ -212,9 +221,12 @@ export const AiStrategyGenerator: React.FC = () => {
                   </span>
                 </div>
 
-                {/* Prompt Terminal Box (Translucent Glass layout) */}
-                <div className="bg-black/80 border border-neutral-900 rounded-2xl p-5 font-mono text-[11px] text-neutral-300 leading-relaxed min-h-[160px] relative overflow-hidden select-all selection:bg-blue-500/30">
-                  <span className="absolute top-3 right-3 flex h-2.5 w-2.5">
+                {/* Padronização do container de prompt: Altura fixa, rolagem vertical e auto-scroll no final */}
+                <div 
+                  ref={terminalRef}
+                  className="bg-black/80 border border-neutral-900 rounded-2xl p-5 font-mono text-[11px] text-neutral-300 leading-relaxed h-[280px] relative overflow-y-auto select-all selection:bg-blue-500/30 scroll-smooth"
+                >
+                  <span className="absolute top-3 right-3 flex h-2.5 w-2.5 z-20">
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75" />
                     <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-blue-500" />
                   </span>
