@@ -118,6 +118,24 @@ const initialLeads: LeadOpportunity[] = [
   }
 ];
 
+const BRAZIL_CITIES = [
+  "São Paulo, SP",
+  "Rio de Janeiro, RJ",
+  "Belo Horizonte, MG",
+  "Curitiba, PR",
+  "Porto Alegre, RS",
+  "Brasília, DF",
+  "Salvador, BA",
+  "Fortaleza, CE",
+  "Recife, PE",
+  "Florianópolis, SC",
+  "Goiânia, GO",
+  "Manaus, AM",
+  "Belém, PA",
+  "Vitória, ES",
+  "Natal, RN"
+];
+
 export const Dashboard: React.FC = () => {
   const navigate = useNavigate();
   const [currentUser, setCurrentUser] = useState<any>(null);
@@ -147,6 +165,8 @@ export const Dashboard: React.FC = () => {
   const [radarLogs, setRadarLogs] = useState<string[]>([]);
   const [scanNiche, setScanNiche] = useState("Restaurantes e Clínicas Locais");
   const [scanCity, setScanCity] = useState("São Paulo, SP");
+  const [citySuggestions, setCitySuggestions] = useState<string[]>([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
   const radarIntervalRef = useRef<any>(null);
 
   useEffect(() => {
@@ -257,7 +277,6 @@ export const Dashboard: React.FC = () => {
     setTimeout(() => setCopiedId(null), 2000);
   };
 
-  // Triggers visual Lovable/Vercel simulation deploy
   const triggerInstantDeploy = () => {
     if (!selectedLead || deploying) return;
     setDeploying(true);
@@ -289,6 +308,25 @@ export const Dashboard: React.FC = () => {
       }
       showSuccess("Deploy Completed! Landing page publicada.");
     }, 5000);
+  };
+
+  const handleCityInputChange = (val: string) => {
+    setScanCity(val);
+    if (val.trim()) {
+      const filtered = BRAZIL_CITIES.filter(city => 
+        city.toLowerCase().includes(val.toLowerCase())
+      );
+      setCitySuggestions(filtered);
+      setShowSuggestions(true);
+    } else {
+      setCitySuggestions([]);
+      setShowSuggestions(false);
+    }
+  };
+
+  const handleSelectCitySuggestion = (city: string) => {
+    setScanCity(city);
+    setShowSuggestions(false);
   };
 
   const filteredLeads = leads.filter(lead => {
@@ -457,18 +495,38 @@ export const Dashboard: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="space-y-1.5 text-left">
+                <div className="space-y-1.5 text-left relative">
                   <label className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest block">Região / Cidade</label>
                   <div className="relative">
                     <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-600 w-4 h-4" />
                     <input
                       type="text"
                       value={scanCity}
-                      onChange={(e) => setScanCity(e.target.value)}
+                      onChange={(e) => handleCityInputChange(e.target.value)}
+                      onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
+                      onFocus={() => {
+                        if (scanCity.trim()) setShowSuggestions(true);
+                      }}
                       placeholder="Ex: São Paulo, SP"
                       className="w-full bg-black border border-neutral-900 focus:border-blue-500 rounded-xl py-2.5 pl-10 pr-3 text-xs text-white outline-none transition-all"
                     />
                   </div>
+
+                  {/* Dynamic Suggestions List */}
+                  {showSuggestions && citySuggestions.length > 0 && (
+                    <div className="absolute z-50 left-0 right-0 mt-1 bg-neutral-950 border border-neutral-900 rounded-xl overflow-hidden max-h-40 overflow-y-auto shadow-2xl">
+                      {citySuggestions.map((city, idx) => (
+                        <button
+                          key={idx}
+                          type="button"
+                          onClick={() => handleSelectCitySuggestion(city)}
+                          className="w-full text-left px-4 py-2.5 text-xs text-neutral-300 hover:text-white hover:bg-neutral-900 transition-colors border-b border-neutral-900/40 last:border-0"
+                        >
+                          {city}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
 
