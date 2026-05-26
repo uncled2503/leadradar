@@ -9,7 +9,7 @@ import {
   LayoutDashboard, Star, Trash2, Globe, Sparkles, ArrowRight,
   Settings, LogOut, FileText, Check, Copy, Laptop,
   MessageSquare, Search, ShieldCheck, AlertTriangle, Loader2,
-  Compass, X, MapPin, Target, Wifi, Terminal, Flame
+  Compass, X, MapPin, Target, Wifi, Terminal
 } from "lucide-react";
 
 interface LeadOpportunity {
