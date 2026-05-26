@@ -37,7 +37,7 @@ serve(async (req) => {
       searchStringsArray: [niche],
       locationQuery: `${city}, Brazil`,
       maxCrawledPlacesPerSearch: 5,
-      language: "pt",
+      language: "pt-BR", // Ajustado de "pt" para "pt-BR" para satisfazer a validação do crawler
       searchMatching: "all",
       website: "allPlaces",
       skipClosedPlaces: true,
