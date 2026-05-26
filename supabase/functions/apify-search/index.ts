@@ -82,8 +82,9 @@ serve(async (req) => {
       maxImages: 0
     };
 
+    // Corrigido para compass~google-maps-scraper que é o nome correto e mantido no Apify Store
     const response = await fetch(
-      `https://api.apify.com/v2/acts/apify~google-maps-scraper/run-sync-get-dataset-items?token=${token}`,
+      `https://api.apify.com/v2/acts/compass~google-maps-scraper/run-sync-get-dataset-items?token=${token}`,
       {
         method: "POST",
         headers: {
