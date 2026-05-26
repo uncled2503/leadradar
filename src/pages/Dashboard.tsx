@@ -66,19 +66,30 @@ const POPULAR_NICHES = [
   "Fotografia, Cinema & Produtoras"
 ];
 
-// Conversor inteligente de dados estruturados do Google Maps
+// Conversor inteligente com fallback abrangente de propriedades do Apify Google Places Crawler
 const mapScrapedItemsToLeads = (items: any[], cityShort: string): LeadOpportunity[] => {
   const urlSafeCity = cityShort.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "");
 
   return items.map((item, idx) => {
-    const rawWebsite = item.website || "";
+    // Tratamento de Website com fallback múltiplo
+    const rawWebsite = item.website || item.websiteUrl || item.site || "";
     const hasWebsite = !!rawWebsite && rawWebsite.trim() !== "";
-    const cleanNiche = item.categoryName || "Comércio Local";
-    const companyName = item.title || "Empresa Sem Nome";
-    const totalScore = item.totalScore || 4.2;
-    const phone = item.phone || "Não Cadastrado";
-    const reviewsCount = item.reviewsCount || 0;
-    const googleUrl = item.url || "";
+    
+    // Tratamento de Categorias
+    const cleanNiche = item.categoryName || item.subTitle || "Comércio Local";
+    const companyName = item.title || item.name || "Empresa Sem Nome";
+    
+    // Tratamento de Avaliação/Estrelas (Google Places usa 'stars' na maioria dos crawlers)
+    const totalScore = item.stars || item.rating || item.totalScore || 4.2;
+    
+    // Tratamento de Telefone com fallback abrangente
+    const phone = item.phone || item.phoneNumber || item.phoneUnformatted || item.internationalPhoneNumber || "Não Cadastrado";
+    
+    // Tratamento de Reviews
+    const reviewsCount = item.reviewsCount || item.reviews || item.userReviewsCount || 0;
+    
+    // Tratamento de URL Google Maps oficial
+    const googleUrl = item.url || item.placeUrl || item.googleUrl || item.googleMapsUrl || "";
 
     const flaws = [];
     const improvements = [];
