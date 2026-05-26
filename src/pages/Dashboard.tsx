@@ -85,7 +85,7 @@ export const Dashboard: React.FC = () => {
   const [allBrazilianCities, setAllBrazilianCities] = useState<string[]>([]);
   const radarIntervalRef = useRef<any>(null);
 
-  // Load all Brazilian cities on mount
+  // Load all Brazilian cities from IBGE on mount
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (!session) {
@@ -263,6 +263,7 @@ export const Dashboard: React.FC = () => {
     ]);
 
     try {
+      // Fetch dynamic API results in background
       const fetchedLeads = await fetchRealBusinesses(scanNiche, scanCity);
 
       setTimeout(() => {
@@ -523,7 +524,7 @@ export const Dashboard: React.FC = () => {
               onClick={() => setIsPricingOpen(true)}
               className="w-full mt-1 py-1.5 bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-[10px] text-white font-extrabold rounded-lg flex items-center justify-center gap-1 shadow-md transition-all active:scale-95 duration-200"
             >
-              <Sparkles className="w-3.5 h-3.5 text-white" />
+              <Sparkles className="w-3 h-3 text-white" />
               Ver Planos & Upgrade
             </button>
           </div>
