@@ -1542,29 +1542,29 @@ export const Dashboard: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* COLUNA 3: AÇÕES DA IA & DEPLOY (Direita) */}
-                  <div className="w-full md:w-[350px] lg:w-[400px] p-6 bg-[#040406]/30 overflow-y-auto shrink-0 text-left flex flex-col justify-between">
-                    
-                    <div className="space-y-6">
+                  {/* COLUNA 3: AÇÕES DA IA & DEPLOY (Direita) - EXIBIDA APENAS NA GESTÃO CRM */}
+                  {activeTab === "salvos" && (
+                    <div className="w-full md:w-[350px] lg:w-[400px] p-6 bg-[#040406]/30 overflow-y-auto shrink-0 text-left flex flex-col justify-between border-l border-neutral-900 animate-fade-in">
                       
-                      {/* Painel Operacional Header with red close action */}
-                      <div className="flex justify-between items-center border-b border-neutral-900 pb-3">
-                        <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest font-bold">Painel Operacional</span>
-                        <button
-                          onClick={() => {
-                            setSelectedLead(null);
-                            setDeployStep(null);
-                            setDeploying(false);
-                          }}
-                          className="p-1.5 rounded-lg bg-red-950/10 hover:bg-red-950/20 text-red-500 hover:text-red-400 border border-red-900/30 transition-all active:scale-95 shrink-0"
-                          title="Fechar detalhes"
-                        >
-                          <X className="w-4 h-4" />
-                        </button>
-                      </div>
+                      <div className="space-y-6">
+                        
+                        {/* Painel Operacional Header with red close action */}
+                        <div className="flex justify-between items-center border-b border-neutral-900 pb-3">
+                          <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest font-bold">Painel Operacional</span>
+                          <button
+                            onClick={() => {
+                              setSelectedLead(null);
+                              setDeployStep(null);
+                              setDeploying(false);
+                            }}
+                            className="p-1.5 rounded-lg bg-red-950/10 hover:bg-red-950/20 text-red-500 hover:text-red-400 border border-red-900/30 transition-all active:scale-95 shrink-0"
+                            title="Fechar detalhes"
+                          >
+                            <X className="w-4 h-4" />
+                          </button>
+                        </div>
 
-                      {/* CRM LEAD STATUS MANAGER BADGES - Only visible in Gestão CRM View */}
-                      {activeTab === "salvos" && (
+                        {/* CRM LEAD STATUS MANAGER BADGES */}
                         <div className="space-y-2">
                           <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest block font-bold">Status do Lead</span>
                           <div className="grid grid-cols-2 gap-2">
@@ -1594,129 +1594,129 @@ export const Dashboard: React.FC = () => {
                             })}
                           </div>
                         </div>
-                      )}
 
-                      {/* Strategic Prompt display */}
-                      <div className="space-y-3">
-                        <div className="flex justify-between items-center">
-                          <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest font-bold">Engenharia de Prompt IA</span>
-                          <button
-                            onClick={() => handleCopyText(selectedLead.prompt, "prompt")}
-                            className="text-[10px] text-blue-400 hover:text-blue-300 font-bold flex items-center gap-1 transition-colors"
-                          >
-                            {copiedId === "prompt" ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
-                            <span>{copiedId === "prompt" ? "Copiado!" : "Copiar"}</span>
-                          </button>
-                        </div>
-
-                        <div className="bg-black/90 p-4 rounded-xl border border-neutral-900 font-mono text-[10px] text-blue-300/90 leading-relaxed max-h-36 overflow-y-auto select-all">
-                          {selectedLead.prompt}
-                        </div>
-                      </div>
-
-                      {/* Deploy & Creation Panel */}
-                      <div className="space-y-4">
-                        <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest block font-bold">Ações Operacionais de 1-Clique</span>
-
-                        {deploying ? (
-                          /* Deployment active progress simulation card */
-                          <div className="p-4 rounded-xl bg-neutral-950 border border-neutral-900 space-y-4">
-                            <div className="flex justify-between items-center">
-                              <span className="text-[10px] font-bold text-blue-400 uppercase tracking-widest flex items-center gap-1.5">
-                                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                                {deployStep === "thinking" && "IA Analisando..."}
-                                {deployStep === "building" && "Gerando Arquivos..."}
-                                {deployStep === "deploying" && "Fazer Deploy via Vercel..."}
-                                {deployStep === "ready" && "Deploy Completed"}
-                              </span>
-                              <span className="text-xs font-mono font-bold text-neutral-400">{deployProgress}%</span>
-                            </div>
-
-                            {/* Progress Bar */}
-                            <div className="w-full h-1 bg-neutral-900 rounded-full overflow-hidden">
-                              <div className="bg-blue-500 h-full rounded-full transition-all duration-300" style={{ width: `${deployProgress}%` }} />
-                            </div>
-
-                            {/* Micro-logs */}
-                            <div className="text-[10px] text-neutral-500 leading-relaxed space-y-1 font-mono">
-                              {deployStep === "thinking" && <p>{"\u003E"} Analisando regras de CRO e mobile-first...</p>}
-                              {deployStep === "building" && (
-                                <>
-                                  <p>{"\u003E"} Estruturando index.tsx e tailwind.config.ts...</p>
-                                  <p>{"\u003E"} Injetando argumentos de copywriting persuasivos...</p>
-                                </>
-                              )}
-                              {deployStep === "deploying" && (
-                                <>
-                                  <p>{"\u003E"} Alocando CDN global para {selectedLead.subdomain}.leadradar.site...</p>
-                                  <p>{"\u003E"} Processando SSL de alta segurança...</p>
-                                </>
-                              )}
-                              {deployStep === "ready" && (
-                                <div className="space-y-2 pt-1">
-                                  <p className="text-emerald-400 font-bold">{"\u003E"} Landing page publicada com sucesso!</p>
-                                  <div className="p-2.5 rounded-lg bg-neutral-900 border border-neutral-800 text-xs text-white select-all font-sans font-medium hover:border-neutral-700 transition-all">
-                                    <a href={`https://${selectedLead.subdomain}.leadradar.site`} target="_blank" rel="noreferrer" className="flex items-center justify-between text-blue-400 hover:underline">
-                                      <span>{selectedLead.subdomain}.leadradar.site</span>
-                                      <Globe className="w-3.5 h-3.5 shrink-0" />
-                                    </a>
-                                  </div>
-                                </div>
-                              )}
-                            </div>
-                          </div>
-                        ) : (
-                          /* CTA Button elements */
-                          <div className="space-y-2">
+                        {/* Strategic Prompt display */}
+                        <div className="space-y-3">
+                          <div className="flex justify-between items-center">
+                            <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest font-bold">Engenharia de Prompt IA</span>
                             <button
-                              onClick={triggerInstantDeploy}
-                              className="w-full py-3 bg-white text-black hover:bg-neutral-200 transition-all font-bold text-xs rounded-xl flex items-center justify-center gap-2 shadow-md active:scale-95 duration-200"
+                              onClick={() => handleCopyText(selectedLead.prompt, "prompt")}
+                              className="text-[10px] text-blue-400 hover:text-blue-300 font-bold flex items-center gap-1 transition-colors"
                             >
-                              <Sparkles className="w-4 h-4" />
-                              Criar Site Instantâneo & Deploy
+                              {copiedId === "prompt" ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+                              <span>{copiedId === "prompt" ? "Copiado!" : "Copiar"}</span>
                             </button>
+                          </div>
 
-                            <button
-                              onClick={() => handleCopyText(selectedLead.approachScript, "script")}
-                              className="w-full py-3 bg-neutral-900 hover:bg-neutral-850 text-white font-bold text-xs rounded-xl border border-neutral-800 hover:border-neutral-700 transition-all flex items-center justify-center gap-2"
-                            >
-                              {copiedId === "script" ? (
-                                <span className="text-emerald-400 flex items-center gap-1 font-bold">
-                                  <Check className="w-4 h-4" /> Roteiro de Abordagem Copiado
+                          <div className="bg-black/90 p-4 rounded-xl border border-neutral-900 font-mono text-[10px] text-blue-300/90 leading-relaxed max-h-36 overflow-y-auto select-all">
+                            {selectedLead.prompt}
+                          </div>
+                        </div>
+
+                        {/* Deploy & Creation Panel */}
+                        <div className="space-y-4">
+                          <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest block font-bold">Ações Operacionais de 1-Clique</span>
+
+                          {deploying ? (
+                            /* Deployment active progress simulation card */
+                            <div className="p-4 rounded-xl bg-neutral-950 border border-neutral-900 space-y-4">
+                              <div className="flex justify-between items-center">
+                                <span className="text-[10px] font-bold text-blue-400 uppercase tracking-widest flex items-center gap-1.5">
+                                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                  {deployStep === "thinking" && "IA Analisando..."}
+                                  {deployStep === "building" && "Gerando Arquivos..."}
+                                  {deployStep === "deploying" && "Fazer Deploy via Vercel..."}
+                                  {deployStep === "ready" && "Deploy Completed"}
                                 </span>
-                              ) : (
-                                <>
-                                  <FileText className="w-4 h-4 text-neutral-400" />
-                                  Copiar Copyscrip de Vendas
-                                </>
-                              )}
-                            </button>
-                          </div>
-                        )}
+                                <span className="text-xs font-mono font-bold text-neutral-400">{deployProgress}%</span>
+                              </div>
+
+                              {/* Progress Bar */}
+                              <div className="w-full h-1 bg-neutral-900 rounded-full overflow-hidden">
+                                <div className="bg-blue-500 h-full rounded-full transition-all duration-300" style={{ width: `${deployProgress}%` }} />
+                              </div>
+
+                              {/* Micro-logs */}
+                              <div className="text-[10px] text-neutral-500 leading-relaxed space-y-1 font-mono">
+                                {deployStep === "thinking" && <p>{"\u003E"} Analisando regras de CRO e mobile-first...</p>}
+                                {deployStep === "building" && (
+                                  <>
+                                    <p>{"\u003E"} Estruturando index.tsx e tailwind.config.ts...</p>
+                                    <p>{"\u003E"} Injetando argumentos de copywriting persuasivos...</p>
+                                  </>
+                                )}
+                                {deployStep === "deploying" && (
+                                  <>
+                                    <p>{"\u003E"} Alocando CDN global para {selectedLead.subdomain}.leadradar.site...</p>
+                                    <p>{"\u003E"} Processando SSL de alta segurança...</p>
+                                  </>
+                                )}
+                                {deployStep === "ready" && (
+                                  <div className="space-y-2 pt-1">
+                                    <p className="text-emerald-400 font-bold">{"\u003E"} Landing page publicada com sucesso!</p>
+                                    <div className="p-2.5 rounded-lg bg-neutral-900 border border-neutral-800 text-xs text-white select-all font-sans font-medium hover:border-neutral-700 transition-all">
+                                      <a href={`https://${selectedLead.subdomain}.leadradar.site`} target="_blank" rel="noreferrer" className="flex items-center justify-between text-blue-400 hover:underline">
+                                        <span>{selectedLead.subdomain}.leadradar.site</span>
+                                        <Globe className="w-3.5 h-3.5 shrink-0" />
+                                      </a>
+                                    </div>
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                          ) : (
+                            /* CTA Button elements */
+                            <div className="space-y-2">
+                              <button
+                                onClick={triggerInstantDeploy}
+                                className="w-full py-3 bg-white text-black hover:bg-neutral-200 transition-all font-bold text-xs rounded-xl flex items-center justify-center gap-2 shadow-md active:scale-95 duration-200"
+                              >
+                                <Sparkles className="w-4 h-4" />
+                                Criar Site Instantâneo & Deploy
+                              </button>
+
+                              <button
+                                onClick={() => handleCopyText(selectedLead.approachScript, "script")}
+                                className="w-full py-3 bg-neutral-900 hover:bg-neutral-850 text-white font-bold text-xs rounded-xl border border-neutral-800 hover:border-neutral-700 transition-all flex items-center justify-center gap-2"
+                              >
+                                {copiedId === "script" ? (
+                                  <span className="text-emerald-400 flex items-center gap-1 font-bold">
+                                    <Check className="w-4 h-4" /> Roteiro de Abordagem Copiado
+                                  </span>
+                                ) : (
+                                  <>
+                                    <FileText className="w-4 h-4 text-neutral-400" />
+                                    Copiar Copyscrip de Vendas
+                                  </>
+                                )}
+                              </button>
+                            </div>
+                          )}
+
+                        </div>
 
                       </div>
 
-                    </div>
-
-                    {/* WhatsApp Action button at bottom */}
-                    <div className="pt-6 border-t border-neutral-900 mt-6 space-y-2">
-                      <div className="flex justify-between items-center text-[10px] text-neutral-500">
-                        <span>Decisor: <strong className="text-neutral-400">{selectedLead.contactPerson}</strong></span>
-                        <span className="font-bold">Alta Conversão</span>
+                      {/* WhatsApp Action button at bottom */}
+                      <div className="pt-6 border-t border-neutral-900 mt-6 space-y-2">
+                        <div className="flex justify-between items-center text-[10px] text-neutral-500">
+                          <span>Decisor: <strong className="text-neutral-400">{selectedLead.contactPerson}</strong></span>
+                          <span className="font-bold">Alta Conversão</span>
+                        </div>
+                        
+                        <a
+                          href={`https://wa.me/?text=${encodeURIComponent(selectedLead.approachScript)}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="w-full py-3 bg-emerald-600/10 hover:bg-emerald-600/20 text-emerald-400 font-bold text-xs rounded-xl border border-emerald-500/20 hover:border-emerald-500/40 transition-all flex items-center justify-center gap-2 text-center"
+                        >
+                          <MessageSquare className="w-4 h-4 shrink-0" />
+                          Abrir WhatsApp & Abordar Lead
+                        </a>
                       </div>
-                      
-                      <a
-                        href={`https://wa.me/?text=${encodeURIComponent(selectedLead.approachScript)}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="w-full py-3 bg-emerald-600/10 hover:bg-emerald-600/20 text-emerald-400 font-bold text-xs rounded-xl border border-emerald-500/20 hover:border-emerald-500/40 transition-all flex items-center justify-center gap-2 text-center"
-                      >
-                        <MessageSquare className="w-4 h-4 shrink-0" />
-                        Abrir WhatsApp & Abordar Lead
-                      </a>
-                    </div>
 
-                  </div>
+                    </div>
+                  )}
 
                 </div>
               ) : (
