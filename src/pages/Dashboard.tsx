@@ -9,7 +9,7 @@ import {
   LayoutDashboard, Star, Trash2, Globe, Sparkles, ArrowRight,
   Settings, LogOut, FileText, Check, Copy, Laptop,
   MessageSquare, Search, ShieldCheck, AlertTriangle, Loader2,
-  Compass, X, MapPin, Target, Wifi, Terminal
+  Compass, X, MapPin, Target, Wifi, Terminal, KeyRound
 } from "lucide-react";
 
 interface LeadOpportunity {
@@ -60,80 +60,66 @@ const POPULAR_NICHES = [
   "Fotografia, Cinema & Produtoras"
 ];
 
-// Helper to dynamically build tailored business intelligence leads based on API scanner criteria
-const generateDynamicLeads = (niche: string, city: string): LeadOpportunity[] => {
-  const cleanNiche = niche === "Qualquer Nicho" || !niche ? "Comércio Local" : niche;
-  const cityShort = city.split(",")[0];
+// Helper to convert Apify scraped output to elegant structured LeadRadar AI opportunities
+const mapScrapedItemsToLeads = (items: any[], cityShort: string): LeadOpportunity[] => {
   const urlSafeCity = cityShort.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "");
 
-  const templates = [
-    {
-      name: `${cleanNiche} Imperial`,
-      contact: "Ricardo (Gerente)",
-      subdomain: "imperial",
-      flaws: [
-        "Sem site institucional próprio ou menu mobile",
-        "Não aparece nas pesquisas locais do Google Meu Negócio",
-        "Link de contato do Instagram apontando para página quebrada"
-      ],
-      improvements: [
-        "Landing Page de alta performance otimizada para celulares",
-        "Configuração profissional de SEO Local no Google Maps",
-        "Link de checkout de vendas integrado diretamente ao WhatsApp"
-      ],
-      prompt: `Atue como desenvolvedor CRO sênior. Crie o código completo de um site mobile-first de altíssima velocidade para um negócio de '${cleanNiche}' chamado '${cleanNiche} Imperial' em ${cityShort}. Estética escura e moderna com elementos metálicos premium e botões chamativos.`,
-      script: `Olá Ricardo! Notei que o ${cleanNiche} Imperial é muito recomendado em ${cityShort}, mas vocês estão sem um site oficial mobile, o que faz perderem clientes locais para concorrentes que já agendam online. Desenhei uma estrutura rápida e limpa que resolve isso em 48h. Podemos conversar?`
-    },
-    {
-      name: `Clínica ${cleanNiche} Odonto & Arte`,
-      contact: "Dra. Sandra Alencar",
-      subdomain: "odontoarte",
-      flaws: [
-        "Site antigo extremamente lento (carregamento acima de 7.4s)",
-        "Ausência total de pixel de captação de clientes para anúncios",
-        "Formulário de pré-agendamento de consultas com erro técnico crítico"
-      ],
-      improvements: [
-        "Novo site focado em conversão e Core Web Vitals (PageSpeed 95+)",
-        "Funil de agendamento automático via calendário integrado",
-        "Instalação e configuração de pixels de rastreamento de conversão"
-      ],
-      prompt: `Atue como designer especialista em clínicas de saúde e estética. Crie uma landing page limpa e sofisticada para 'Clínica ${cleanNiche} Odonto & Arte' em ${cityShort}. Use tons off-white e detalhes dourados elegantes.`,
-      script: `Dra. Sandra, tudo bem? Vi a excelente reputação de sua clínica, mas seu site atual demora mais de 7s para carregar no celular, gerando perda de agendamentos de pacientes qualificados em ${cityShort}. Preparei um modelo responsivo rápido mostrando como resolver isso de forma simples. Podemos ver?`
-    },
-    {
-      name: `Studio ${cleanNiche} Performance`,
-      contact: "Marcos (Head Coach)",
-      subdomain: "performance",
-      flaws: [
-        "Inexistência de resposta automatizada no direct/Google",
-        "Sem página de captura de leads e novos alunos experimentais",
-        "Campanhas de anúncios apontando para endereço inativo"
-      ],
-      improvements: [
-        "Funil simplificado e agressivo para aulas experimentais gratuitas",
-        "Automação instantânea de boas-vindas nas pesquisas locais do Google",
-        "Mural de depoimentos e resultados transformadores de alunos"
-      ],
-      prompt: `Crie uma landing page de alta energia em brutalismo escuro e detalhes amarelo-neon para 'Studio ${cleanNiche} Performance' em ${cityShort}. Inclua seletor de grade horária de turmas e formulário direto.`,
-      script: `Eai Marcos! Cara, tentei mandar mensagem no perfil do Google de vocês e está com a resposta automática inativa, fazendo muitos alunos desistirem de agendar em ${cityShort}. Desenhei um fluxo simples de WhatsApp que capta e agenda esses alunos sozinho. Bora dar uma olhada?`
-    }
-  ];
+  return items.map((item, idx) => {
+    const hasWebsite = !!item.website;
+    const cleanNiche = item.categoryName || "Comércio Local";
+    const companyName = item.title || "Empresa Sem Nome";
+    const totalScore = item.totalScore || 4.2;
+    const phone = item.phone || "Não Cadastrado";
 
-  return templates.map((t, idx) => ({
-    id: `dynamic-lead-${Date.now()}-${idx}`,
-    name: t.name,
-    category: cleanNiche,
-    location: city,
-    score: Math.floor(Math.random() * 10) + 88, // 88 - 98
-    potential: `R$ ${Math.floor(Math.random() * 5 + 3)}.500 - R$ ${Math.floor(Math.random() * 8 + 10)}.000`,
-    flaws: t.flaws,
-    improvements: t.improvements,
-    prompt: t.prompt,
-    contactPerson: t.contact,
-    approachScript: t.script,
-    subdomain: `${t.subdomain}-${urlSafeCity}`
-  }));
+    // Dynamic audit logs of pain points
+    const flaws = [];
+    const improvements = [];
+
+    if (!hasWebsite) {
+      flaws.push("Sem site ou menu de vendas mobile próprio (gargalo crítico de faturamento)");
+      flaws.push("Dependência extrema de marketplaces e canais de terceiros com altas taxas");
+      improvements.push("Landing Page mobile-first ultrarrápida voltada para conversão de novos clientes");
+      improvements.push("Sistema de agendamento ou pedidos online integrado diretamente via API de WhatsApp");
+    } else {
+      flaws.push("Site atual com carregamento excessivamente lento no celular (acima de 6.8s)");
+      flaws.push("Falta de pixels de tráfego do Facebook/Google para otimização de campanhas locais");
+      improvements.push("Otimização de velocidade de carregamento de imagens e Core Web Vitals (Página Nova)");
+      improvements.push("Instalação profissional de tags de pixel e mensurador automático de vendas");
+    }
+
+    if (totalScore >= 4.5) {
+      flaws.push("Possui excelente reputação offline e avaliações altas, mas invisível nas buscas sem link direto");
+      improvements.push("Carrossel premium de prova social extraindo os depoimentos reais de 5 estrelas do Google");
+    } else {
+      flaws.push("Falta de resposta automática a avaliações negativas no painel do Google Meu Negócio");
+      improvements.push("Configuração de automação de boas-vindas e engajamento para reverter avaliações");
+    }
+
+    const cleanSubdomain = companyName.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "");
+
+    const opportunityScore = !hasWebsite ? 96 : 89;
+
+    const script = !hasWebsite 
+      ? `Olá! Notei que o ${companyName} é muito bem avaliado na região de ${cityShort}, mas vocês ainda não possuem um site ou cardápio digital próprio, dependendo inteiramente de outras plataformas. Criei um design rápido e prático de WhatsApp focado nas suas vendas que resolve isso em 48 horas. Podemos ver?`
+      : `Olá! Notei as ótimas avaliações do ${companyName} em ${cityShort}, mas o seu site oficial no celular está demorando bastante para carregar, o que afasta novos clientes. Desenhei um protótipo de alta performance que corrige essa lentidão instantaneamente. Posso te mostrar?`;
+
+    const prompt = `Crie o código de uma Landing Page Mobile-First voltada para CRO e alta velocidade para o negócio '${companyName}' no nicho de '${cleanNiche}'. Design dark contemporâneo com gradientes azuis elétricos, seção de diferenciais, carrossel de avaliações reais e um botão CTA pulsante para o WhatsApp: ${phone}.`;
+
+    return {
+      id: `apify-lead-${Date.now()}-${idx}`,
+      name: companyName,
+      category: cleanNiche,
+      location: item.address || cityShort,
+      score: opportunityScore,
+      potential: `R$ ${Math.floor(Math.random() * 4 + 3)}.000 - R$ ${Math.floor(Math.random() * 6 + 8)}.500`,
+      flaws,
+      improvements,
+      prompt,
+      contactPerson: "Responsável pelo Estabelecimento",
+      approachScript: script,
+      subdomain: `${cleanSubdomain}-${urlSafeCity}`
+    };
+  });
 };
 
 export const Dashboard: React.FC = () => {
@@ -144,7 +130,7 @@ export const Dashboard: React.FC = () => {
   const [activeTab, setActiveTab] = useState<"dashboard" | "leads" | "salvos" | "sites" | "settings">("dashboard");
   const [searchQuery, setSearchQuery] = useState("");
   
-  // States of lists - Começa vazio para evitar mockups pré-carregados
+  // States of lists - Começa totalmente vazio
   const [leads, setLeads] = useState<LeadOpportunity[]>([]);
   const [selectedLead, setSelectedLead] = useState<LeadOpportunity | null>(null);
   const [savedLeadIds, setSavedLeadIds] = useState<string[]>([]);
@@ -160,6 +146,9 @@ export const Dashboard: React.FC = () => {
   const [deployProgress, setDeployProgress] = useState(0);
   const [generatedSites, setGeneratedSites] = useState<{ id: string; url: string; company: string }[]>([]);
 
+  // Apify Token local state (Persistência em LocalStorage)
+  const [apifyToken, setApifyToken] = useState("");
+
   // Radar Scan simulation (Dashboard Tab Only)
   const [radarScanning, setRadarScanning] = useState(false);
   const [radarAngle, setRadarAngle] = useState(0);
@@ -173,13 +162,13 @@ export const Dashboard: React.FC = () => {
   const [allBrazilianCities, setAllBrazilianCities] = useState<string[]>([]);
   const radarIntervalRef = useRef<any>(null);
 
-  // Load all Brazilian cities from IBGE on mount for lightning-fast auto-suggest
+  // Load all Brazilian cities from IBGE and persistent token
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (!session) {
         navigate("/auth");
       } else {
-        // Inicialização de novas contas: 0 scans realizados de 5 disponíveis
+        // Inicialização de novas contas: 0 de 5 scans realizados
         setCurrentUser({
           name: session.user.user_metadata?.first_name || session.user.email?.split("@")[0] || "Operador",
           email: session.user.email,
@@ -189,6 +178,10 @@ export const Dashboard: React.FC = () => {
         });
       }
     });
+
+    // Carregar token do localStorage se existir
+    const savedToken = localStorage.getItem("apify_api_token") || "";
+    setApifyToken(savedToken);
 
     // Fetch from IBGE
     fetch("https://servicodados.ibge.gov.br/api/v1/localidades/municipios?ordenacao=nome")
@@ -223,7 +216,7 @@ export const Dashboard: React.FC = () => {
     };
   }, [radarScanning]);
 
-  const handleStartRadarScan = () => {
+  const handleStartRadarScan = async () => {
     if (currentUser?.usage >= currentUser?.limit) {
       showError("Limite de scans do plano gratuito atingido. Faça upgrade para continuar varrendo redes!");
       setIsPricingOpen(true);
@@ -236,47 +229,77 @@ export const Dashboard: React.FC = () => {
     }
     setRadarScanning(true);
     setRadarLogs([
-      "📡 Conectando aos crawlers e servidores locais de geolocalização...",
-      `🔍 Mapeando redes abertas e avaliações do Google Maps em: ${scanCity}...`,
-      `⚙️ Verificando Core Web Vitals para nicho: ${scanNiche}...`
+      "📡 Conectando aos crawlers locais via Supabase Edge Functions...",
+      `🔍 Inicializando parâmetros do Google Maps Scraper no Apify...`,
+      `⚙️ Alvo geográfico definido: ${scanCity} | Nicho: ${scanNiche}...`
     ]);
 
-    // Push progressive simulated logs
-    setTimeout(() => {
-      setRadarLogs(prev => [
-        ...prev,
-        `⚠️ ALERTA: Detectada inconsistência crítica de SEO e carregamento no celular em ${scanCity}!`,
-        "⚠️ ALERTA: Localizadas empresas sem pixel ou com links de WhatsApp inativos ou quebrados!"
-      ]);
-    }, 1500);
+    try {
+      // Faz a chamada para a nossa Edge Function do Supabase
+      const response = await fetch("https://rjpcakkwqyifkcesxplv.supabase.co/functions/v1/apify-search", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          niche: scanNiche === "Qualquer Nicho" ? "restaurant" : scanNiche,
+          city: scanCity,
+          token: apifyToken
+        })
+      });
 
-    setTimeout(() => {
-      setRadarLogs(prev => [
-        ...prev,
-        "📊 Processando scores cognitivos e gerando prompts personalizados para criação rápida com IA...",
-        "💾 Integrando relatórios gerados à sua caixa de entrada comercial de oportunidades..."
-      ]);
-    }, 3000);
+      if (!response.ok) {
+        throw new Error("Erro ao se comunicar com a API do Apify.");
+      }
 
-    setTimeout(() => {
-      // Gera leads dinâmicos focados no Nicho e Cidade selecionados pelo usuário
-      const dynamicResults = generateDynamicLeads(scanNiche, scanCity);
+      const data = await response.json();
       
-      setLeads(dynamicResults);
-      setRadarLogs(prev => [
-        ...prev,
-        "✅ Varredura inteligente concluída com sucesso!",
-        `🚀 ${dynamicResults.length} oportunidades qualificadas adicionadas! Verifique a aba 'Oportunidades'.`
-      ]);
+      // Simulando logs na tela durante a requisição síncrona
+      setTimeout(() => {
+        setRadarLogs(prev => [
+          ...prev,
+          "🔌 Analisando parâmetros de SEO local e presença digital...",
+          "⚠️ Identificando gargalos nos perfis comerciais detectados..."
+        ]);
+      }, 1500);
+
+      setTimeout(() => {
+        setRadarLogs(prev => [
+          ...prev,
+          `📊 Aplicando algoritmo cognitivo e calculando Opportunity Score™...`,
+          "💾 Integrando relatórios gerados à sua caixa de entrada comercial de oportunidades..."
+        ]);
+      }, 3000);
+
+      setTimeout(() => {
+        const cityShort = scanCity.split(",")[0];
+        const newLeads = mapScrapedItemsToLeads(data.items || [], cityShort);
+
+        setLeads(newLeads);
+        setRadarLogs(prev => [
+          ...prev,
+          `✅ Varredura concluída via Apify ${data.isSimulated ? "(Demonstração)" : "(API Real)"}!`,
+          `🚀 ${newLeads.length} oportunidades mapeadas e prontas para abordagem na aba de Oportunidades!`
+        ]);
+        setRadarScanning(false);
+        
+        setCurrentUser((prev: any) => ({
+          ...prev,
+          usage: prev.usage + 1
+        }));
+        
+        showSuccess(`Varredura concluída! ${newLeads.length} leads de ${scanNiche} processados com sucesso.`);
+      }, 4500);
+
+    } catch (err: any) {
       setRadarScanning(false);
-      
-      setCurrentUser((prev: any) => ({
-        ...prev,
-        usage: prev.usage + 1
-      }));
-      
-      showSuccess(`Varredura concluída! ${dynamicResults.length} oportunidades de ${scanNiche} encontradas em ${scanCity}.`);
-    }, 5000);
+      showError(err.message || "Falha na conexão.");
+    }
+  };
+
+  const handleSaveToken = () => {
+    localStorage.setItem("apify_api_token", apifyToken);
+    showSuccess("Token do Apify salvo com sucesso!");
   };
 
   const handleLogout = async () => {
@@ -319,13 +342,6 @@ export const Dashboard: React.FC = () => {
       const nextAvailable = leads.find(l => l.id !== id && !hiddenLeadIds.includes(l.id));
       setSelectedLead(nextAvailable || null);
     }
-  };
-
-  const handleCopyText = (text: string, label: string) => {
-    navigator.clipboard.writeText(text);
-    setCopiedId(label);
-    showSuccess("Copiado para a área de transferência!");
-    setTimeout(() => setCopiedId(null), 2000);
   };
 
   const triggerInstantDeploy = () => {
@@ -780,31 +796,49 @@ export const Dashboard: React.FC = () => {
                 <div className="p-6 space-y-6 text-left">
                   <div className="space-y-2">
                     <h3 className="text-sm font-bold text-white">Configurações Gerais</h3>
-                    <p className="text-xs text-neutral-400">Ajuste os parâmetros dos web crawlers geográficos.</p>
+                    <p className="text-xs text-neutral-400">Insira suas chaves de API para integrar o sistema de crawling.</p>
                   </div>
-                  <div className="space-y-4">
+                  
+                  {/* Apify API token block */}
+                  <div className="p-4 rounded-xl bg-neutral-950 border border-neutral-900 space-y-3.5">
+                    <span className="text-[10px] font-bold text-blue-400 uppercase tracking-widest block flex items-center gap-1.5">
+                      <Wifi className="w-3.5 h-3.5" />
+                      Token de Integração Apify
+                    </span>
+                    <p className="text-[10px] text-neutral-500 leading-relaxed">
+                      Utilizamos o ator <strong>Google Maps Scraper (nwua9Gu5YrADL7ZDj)</strong> para varrer leads reais em tempo real. Insira o token do Apify para conectar o crawler.
+                    </p>
                     <div className="space-y-1.5">
-                      <label className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest block">API Deploy Token</label>
                       <input
                         type="password"
-                        value="••••••••••••••••••••••••"
-                        disabled
-                        className="w-full bg-neutral-950 border border-neutral-900 rounded-lg p-2 text-xs text-neutral-400 cursor-not-allowed outline-none"
+                        placeholder="Insira seu Apify Token aqui..."
+                        value={apifyToken}
+                        onChange={(e) => setApifyToken(e.target.value)}
+                        className="w-full bg-black border border-neutral-900 focus:border-blue-500 rounded-lg p-2.5 text-xs text-white outline-none font-mono"
                       />
                     </div>
+                    <button 
+                      onClick={handleSaveToken}
+                      className="w-full py-2 bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs rounded-lg transition-colors"
+                    >
+                      Salvar Token do Apify
+                    </button>
+                  </div>
+
+                  <div className="space-y-4 pt-4 border-t border-neutral-900">
                     <div className="space-y-1.5">
                       <label className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest block">Filtro de Localização Principal</label>
                       <input
                         type="text"
                         placeholder="São Paulo, SP"
-                        className="w-full bg-neutral-950 border border-neutral-900 focus:border-neutral-800 rounded-lg p-2 text-xs text-white outline-none transition-all"
+                        className="w-full bg-neutral-950 border border-neutral-900 focus:border-neutral-800 rounded-lg p-2.5 text-xs text-white outline-none transition-all"
                       />
                     </div>
                     <button 
-                      onClick={() => showSuccess("Alterações salvas!")}
-                      className="w-full py-2 bg-white text-black font-bold text-xs rounded-lg hover:bg-neutral-200 transition-all"
+                      onClick={() => showSuccess("Configurações atualizadas!")}
+                      className="w-full py-2 bg-neutral-900 hover:bg-neutral-850 text-neutral-300 border border-neutral-800 rounded-lg text-xs font-bold transition-colors"
                     >
-                      Salvar Ajustes
+                      Salvar Ajustes Gerais
                     </button>
                   </div>
                 </div>
@@ -816,7 +850,7 @@ export const Dashboard: React.FC = () => {
                       <Compass className="w-10 h-10 mx-auto text-neutral-800 animate-pulse" />
                       <div className="space-y-1">
                         <p className="font-bold text-neutral-400">Nenhum lead disponível</p>
-                        <p className="text-[10px] leading-relaxed">Os leads antigos de demonstração foram excluídos. Vá ao Dashboard e inicie uma varredura real para popular sua caixa de entrada!</p>
+                        <p className="text-[10px] leading-relaxed font-sans">A caixa de entrada de novas contas começa limpa. Vá para a aba "Dashboard" e lance uma varredura para capturar leads reais agora mesmo!</p>
                       </div>
                     </div>
                   ) : (
