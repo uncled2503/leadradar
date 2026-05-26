@@ -47,9 +47,9 @@ serve(async (req) => {
       maxImages: 0
     };
 
-    // Usando o ID do ator oficial correto: apify~google-maps-scraper
+    // Usando o ID do ator solicitado: compass~crawler-google-places
     const response = await fetch(
-      `https://api.apify.com/v2/acts/apify~google-maps-scraper/run-sync-get-dataset-items?token=${token}`,
+      `https://api.apify.com/v2/acts/compass~crawler-google-places/run-sync-get-dataset-items?token=${token}`,
       {
         method: "POST",
         headers: {
