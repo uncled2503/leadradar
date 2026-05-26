@@ -249,7 +249,8 @@ export const Dashboard: React.FC = () => {
       });
 
       if (!response.ok) {
-        throw new Error("Erro ao se comunicar com a API do Apify.");
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.error || "Erro interno ao se comunicar com a API do Apify.");
       }
 
       const data = await response.json();
@@ -298,6 +299,10 @@ export const Dashboard: React.FC = () => {
 
     } catch (err: any) {
       setRadarScanning(false);
+      setRadarLogs(prev => [
+        ...prev,
+        `❌ ERRO: ${err.message}`
+      ]);
       showError(err.message || "Falha na conexão.");
     }
   };
@@ -852,7 +857,7 @@ export const Dashboard: React.FC = () => {
                       />
                     </div>
                     <button 
-                      onClick={() => showSuccess("Configurações atualizadas!")}
+                      onClick={() => showSuccess("Configurações updated!")}
                       className="w-full py-2 bg-neutral-900 hover:bg-neutral-850 text-neutral-300 border border-neutral-800 rounded-lg text-xs font-bold transition-colors"
                     >
                       Salvar Ajustes Gerais
@@ -1096,7 +1101,7 @@ export const Dashboard: React.FC = () => {
 
                             <button
                               onClick={() => handleCopyText(selectedLead.approachScript, "script")}
-                              className="w-full py-3 bg-neutral-900 hover:bg-neutral-850 text-white font-bold text-xs rounded-xl border border-neutral-800 hover:border-neutral-700 transition-all flex items-center justify-center gap-2 font-bold"
+                              className="w-full py-3 bg-neutral-900 hover:bg-neutral-850 text-white font-bold text-xs rounded-xl border border-neutral-800 hover:border-neutral-700 transition-all flex items-center justify-center gap-2"
                             >
                               {copiedId === "script" ? (
                                 <span className="text-emerald-400 flex items-center gap-1 font-bold">

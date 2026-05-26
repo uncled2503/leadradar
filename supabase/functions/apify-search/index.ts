@@ -96,7 +96,20 @@ serve(async (req) => {
     if (!response.ok) {
       const errorText = await response.text();
       console.error(`[apify-search] Erro na requisição do Apify: ${errorText}`);
-      throw new Error(`Erro do Apify: ${response.statusText} - ${errorText}`);
+      
+      // Tenta extrair mensagem amigável de erro da Apify
+      let parsedError = "Erro desconhecido na API do Apify.";
+      try {
+        const parsed = JSON.parse(errorText);
+        parsedError = parsed.message || parsed.error?.message || errorText;
+      } catch {
+        parsedError = errorText;
+      }
+
+      return new Response(JSON.stringify({ error: `Apify Error: ${parsedError}` }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" }
+      });
     }
 
     const items = await response.json();
