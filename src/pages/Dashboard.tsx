@@ -7,9 +7,9 @@ import LeadRadarLogo from "@/components/LeadRadarLogo";
 import { showSuccess, showError } from "@/utils/toast";
 import {
   LayoutDashboard, Star, Trash2, Globe, Sparkles, ArrowRight,
-  Settings, LogOut, FileText, Check, Copy, Laptop,
-  MessageSquare, Search, ShieldCheck, AlertTriangle, Loader2,
-  Compass, X, MapPin, Target, Wifi, Terminal, Flame
+  Settings, LogOut, FileText, Check, Copy, Rocket, Laptop,
+  MessageSquare, Search, ShieldCheck, AlertTriangle, Play, Loader2,
+  Compass, X, MapPin, Target, Wifi, Activity, Terminal, Flame, Zap
 } from "lucide-react";
 
 interface LeadOpportunity {
@@ -27,10 +27,103 @@ interface LeadOpportunity {
   subdomain: string;
 }
 
+const initialLeads: LeadOpportunity[] = [
+  {
+    id: "lead-1",
+    name: "Sushi Prime Delivery",
+    category: "Gastronomia",
+    location: "São Paulo, SP",
+    score: 96,
+    potential: "R$ 8.500 - R$ 14.000",
+    flaws: [
+      "Sem site mobile próprio (depende 100% de terceiros)",
+      "Cardápio com carregamento acima de 6s",
+      "Instagram sem link de redirecionamento no perfil"
+    ],
+    improvements: [
+      "Landing page mobile-first ultrarrápida",
+      "Menu digital de alta performance com checkout instantâneo",
+      "Acoplador de pixel de remarketing no Instagram"
+    ],
+    prompt: "Atue como Engenheiro de Front-end Sênior especialista em CRO. Desenvolva o código completo de uma Landing Page Mobile-First de alta performance para o restaurante 'Sushi Prime Delivery'. Tema dark de luxo com detalhes laranja-salmão premium.",
+    contactPerson: "Eduardo (Sócio Proprietário)",
+    approachScript: "Olá Eduardo! Notei que o Sushi Prime é fantástico no atendimento físico, mas vocês estão perdendo cerca de 30% dos pedidos recorrentes por não terem um canal próprio mobile e dependerem de taxas do iFood. Configurei um protótipo rápido que resolve isso em 48 horas. Podemos ver?",
+    subdomain: "sushiprime"
+  },
+  {
+    id: "lead-2",
+    name: "Clínica Alencar Odontologia",
+    category: "Saúde & Estética",
+    location: "Rio de Janeiro, RJ",
+    score: 93,
+    potential: "R$ 12.000 - R$ 19.500",
+    flaws: [
+      "Invisível no Google Maps (SEO Local zerado)",
+      "Site atual sem pixel do Facebook/Google para anúncios",
+      "Formulário de contato com erro crítico no envio de dados"
+    ],
+    improvements: [
+      "Otimização completa do Google Meu Negócio",
+      "Landing page premium focada na captura de leads de Invisalign",
+      "Funil de agendamento automático integrado com CRM"
+    ],
+    prompt: "Atue como UI Designer de luxo especialista em clínicas estéticas. Desenvolva uma página sofisticada em tons Off-White e Dourado Acetinado para a Clínica Alencar. Destaque depoimentos reais de implantes e agendamento instantâneo via calendário.",
+    contactPerson: "Dra. Sandra Alencar",
+    approachScript: "Doutora Sandra, tudo bem? Vi que sua clínica tem excelentes recomendações presenciais, mas o seu site hoje demora mais de 7 segundos para carregar e perde 40% das visitas no Google. Preparei um relatório visual de 2 minutos mostrando como captar pacientes de alto valor online sem complicação.",
+    subdomain: "clinicaalencar"
+  },
+  {
+    id: "lead-3",
+    name: "CrossFit Alpha Box",
+    category: "Fitness & Academias",
+    location: "Belo Horizonte, MG",
+    score: 91,
+    potential: "R$ 5.500 - R$ 11.000",
+    flaws: [
+      "Sem página dedicada para aulas experimentais",
+      "Inexistência de resposta automatizada no direct/Google",
+      "Anúncios digitais apontando para link quebrado"
+    ],
+    improvements: [
+      "Funil simplificado de captura de novos alunos",
+      "Automação instantânea de boas-vindas do Google My Business",
+      "Mural de fotos interativo focado em transformação e comunidade"
+    ],
+    prompt: "Crie um design de página agressivo e de alta energia em brutalismo escuro e amarelo-neon para 'CrossFit Alpha Box'. Inclua grade horária dinâmica de aulas experimentais e formulário simples de agendamento rápido.",
+    contactPerson: "Marcos (Head Coach)",
+    approachScript: "Eai Marcos! Cara, tentei agendar uma aula experimental no perfil do Google de vocês e está com a resposta automática inativa. Vários alunos desistem de treinar por causa dessa demora. Desenhei um fluxo simples de WhatsApp que capta e agenda esses alunos sozinho. Bora dar uma olhada?",
+    subdomain: "alphabox"
+  },
+  {
+    id: "lead-4",
+    name: "Pet Shop Amigo Fiel",
+    category: "Serviços Locais",
+    location: "Curitiba, PR",
+    score: 88,
+    potential: "R$ 4.000 - R$ 7.500",
+    flaws: [
+      "Falta de sistema de fidelidade ou site próprio",
+      "Sem pixel de captura de dados de clientes",
+      "Site antigo incompatível com dispositivos móveis"
+    ],
+    improvements: [
+      "Plataforma responsiva para agendamento de banho e tosa online",
+      "Integração de clube de benefícios para assinantes recorrentes",
+      "Galeria de fotos com otimização leve de SEO de imagens locais"
+    ],
+    prompt: "Desenvolva o código completo de um site de agendamento rápido de serviços veterinários para o 'Pet Shop Amigo Fiel'. Estilo moderno, limpo, amigável e focado em alta velocidade de resposta no celular.",
+    contactPerson: "Clara (Gerente Geral)",
+    approachScript: "Oi Clara, tudo bem? Notei que o Pet Shop é super elogiado na região, mas o site atual de vocês está ilegível em celulares, fazendo vocês perderem clientes para a concorrência que agenda banho e tosa online. Montei um modelo rápido e prático de agendamento que vocês podem usar. Vamos agendar uma conversa?",
+    subdomain: "amigofiel"
+  }
+];
+
 const FALLBACK_CITIES = [
   "São Paulo, SP", "Rio de Janeiro, RJ", "Belo Horizonte, MG", "Curitiba, PR",
   "Porto Alegre, RS", "Brasília, DF", "Salvador, BA", "Fortaleza, CE",
-  "Recife, PE", "Florianópolis, SC", "Goiânia, GO", "Manaus, AM"
+  "Recife, PE", "Florianópolis, SC", "Goiânia, GO", "Manaus, AM",
+  "Belém, PA", "Vitória, ES", "Natal, RN", "Barueri, SP", "Barretos, SP",
+  "Barreiras, BA", "Bauru, SP", "Campinas, SP", "Guarulhos, SP"
 ];
 
 const POPULAR_NICHES = [
@@ -42,10 +135,20 @@ const POPULAR_NICHES = [
   "Academias & CrossFit",
   "Pet Shops & Veterinárias",
   "Clínicas Médicas & Estética",
+  "Escolas & Cursos Livres",
   "Escritórios de Advocacia",
   "Imobiliárias & Corretores",
   "Oficinas Mecânicas",
-  "Lojas de Roupas & Varejo"
+  "Arquitetura & Design",
+  "Lojas de Roupas & Varejo",
+  "Supermercados & Hortifruti",
+  "Hotéis, Pousadas & Turismo",
+  "Concessionárias & Revenda de Carros",
+  "Contabilidade & Consultoria",
+  "Casas de Festas & Buffet",
+  "Móveis Planejados & Marcenarias",
+  "Sorveterias, Cafeterias & Docerias",
+  "Fotografia, Cinema & Produtoras"
 ];
 
 export const Dashboard: React.FC = () => {
@@ -56,8 +159,8 @@ export const Dashboard: React.FC = () => {
   const [activeTab, setActiveTab] = useState<"dashboard" | "leads" | "salvos" | "sites" | "settings">("dashboard");
   const [searchQuery, setSearchQuery] = useState("");
   
-  // States of lists (Start empty to receive real-time API integrations)
-  const [leads, setLeads] = useState<LeadOpportunity[]>([]);
+  // States of lists
+  const [leads, setLeads] = useState<LeadOpportunity[]>(initialLeads);
   const [selectedLead, setSelectedLead] = useState<LeadOpportunity | null>(null);
   const [savedLeadIds, setSavedLeadIds] = useState<string[]>([]);
   const [hiddenLeadIds, setHiddenLeadIds] = useState<string[]>([]);
@@ -70,9 +173,11 @@ export const Dashboard: React.FC = () => {
   const [deploying, setDeploying] = useState(false);
   const [deployStep, setDeployStep] = useState<"thinking" | "building" | "deploying" | "ready" | null>(null);
   const [deployProgress, setDeployProgress] = useState(0);
-  const [generatedSites, setGeneratedSites] = useState<{ id: string; url: string; company: string }[]>([]);
+  const [generatedSites, setGeneratedSites] = useState<{ id: string; url: string; company: string }[]>([
+    { id: "lead-1-site", url: "https://sushiprime.leadradar.site", company: "Sushi Prime Delivery" }
+  ]);
 
-  // Radar Scan simulation & API Integration
+  // Radar Scan simulation (Dashboard Tab Only)
   const [radarScanning, setRadarScanning] = useState(false);
   const [radarAngle, setRadarAngle] = useState(0);
   const [radarLogs, setRadarLogs] = useState<string[]>([]);
@@ -85,7 +190,7 @@ export const Dashboard: React.FC = () => {
   const [allBrazilianCities, setAllBrazilianCities] = useState<string[]>([]);
   const radarIntervalRef = useRef<any>(null);
 
-  // Load all Brazilian cities from IBGE on mount
+  // Load all Brazilian cities from IBGE on mount for lightning-fast auto-suggest
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (!session) {
@@ -94,13 +199,14 @@ export const Dashboard: React.FC = () => {
         setCurrentUser({
           name: session.user.user_metadata?.first_name || session.user.email?.split("@")[0] || "Operador",
           email: session.user.email,
-          usage: 0, // Starts at 0
-          limit: 5,  // Starts at 5 as requested
+          usage: 3,
+          limit: 10,
           plan: "Plano Gratuito"
         });
       }
     });
 
+    // Fetch from IBGE
     fetch("https://servicodados.ibge.gov.br/api/v1/localidades/municipios?ordenacao=nome")
       .then((res) => {
         if (!res.ok) throw new Error();
@@ -115,11 +221,12 @@ export const Dashboard: React.FC = () => {
         setAllBrazilianCities(formatted);
       })
       .catch(() => {
+        // Fallback robusto se a API do IBGE estiver instável
         setAllBrazilianCities(FALLBACK_CITIES);
       });
   }, [navigate]);
 
-  // Radar Sweeper loop
+  // Radar Sweeper loop simulation
   useEffect(() => {
     if (radarScanning) {
       radarIntervalRef.current = setInterval(() => {
@@ -133,117 +240,7 @@ export const Dashboard: React.FC = () => {
     };
   }, [radarScanning]);
 
-  const generateFallbackResults = (niche: string, city: string): LeadOpportunity[] => {
-    const cleanNiche = niche === "Qualquer Nicho" ? "Comércio" : niche;
-    const prefixes = ["Boutique", "Clínica", "Espaço", "Studio", "Restaurante", "Empório", "Oficina", "Pet Shop", "Consultório"];
-    const suffixes = ["Premium", "Gourmet", "Estética", "Bella", "Alpha", "Duo", "Vittas", "Nobre", "Central"];
-    
-    return Array.from({ length: 4 }).map((_, idx) => {
-      const name = `${prefixes[(idx + idx) % prefixes.length]} ${suffixes[(idx + 2) % suffixes.length]}`;
-      const score = Math.floor(Math.random() * 15) + 82;
-      const subdomain = name.toLowerCase().replace(/[^a-z]/g, "") + idx;
-      
-      return {
-        id: `lead-sim-${idx}-${Date.now()}`,
-        name,
-        category: cleanNiche,
-        location: city,
-        score,
-        potential: "R$ 3.000 - R$ 7.500",
-        flaws: [
-          "Ausência de site institucional ou canal de vendas próprio",
-          "Sem pixels de remarketing ou ferramentas de análise",
-          "Sinais fracos de captação digital automatizada"
-        ],
-        improvements: [
-          "Desenvolvimento de Landing Page Mobile-First focada em conversão",
-          "Integração de link direto de checkout e agendamento",
-          "Estruturação de funil de vendas rápido via WhatsApp"
-        ],
-        prompt: `Atue como Engenheiro de Front-end Sênior especialista em CRO. Desenvolva o código completo de uma Landing Page de alta performance para a empresa '${name}' em ${city}. Use Tailwind CSS e Lucide Icons.`,
-        contactPerson: ["Ricardo", "Juliana", "Fernando", "Letícia"][idx % 4],
-        approachScript: `Olá! Vi que o '${name}' é super elogiado em ${city.split(",")[0]}, mas notei que vocês ainda não possuem um site mobile otimizado, perdendo tráfego qualificado do Google diariamente. Montei uma solução prática que resolve isso em 48h. Podemos conversar?`,
-        subdomain
-      };
-    });
-  };
-
-  const fetchRealBusinesses = async (niche: string, city: string): Promise<LeadOpportunity[]> => {
-    const queryNiche = niche === "Qualquer Nicho" ? "Comércio" : niche;
-    const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(queryNiche)}+em+${encodeURIComponent(city)}&format=json&addressdetails=1&limit=6`;
-    
-    try {
-      const response = await fetch(url, {
-        headers: {
-          "Accept-Language": "pt-BR"
-        }
-      });
-      if (!response.ok) throw new Error();
-      const data = await response.json();
-      
-      if (!Array.isArray(data) || data.length === 0) {
-        return generateFallbackResults(niche, city);
-      }
-      
-      return data.map((item: any, idx: number) => {
-        const name = item.name || item.display_name.split(",")[0] || "Empresa Local";
-        const hasWebsite = !!item.extratags?.website || !!item.website;
-        
-        const score = hasWebsite ? Math.floor(Math.random() * 15) + 72 : Math.floor(Math.random() * 10) + 89;
-        const subdomain = name.toLowerCase()
-          .normalize("NFD")
-          .replace(/[\u0300-\u036f]/g, "")
-          .replace(/[^a-z0-9]/g, "")
-          .slice(0, 15) || `empresa${idx}`;
-          
-        const flaws = hasWebsite ? [
-          "Site atual demora mais de 5.8s para carregar no celular",
-          "Ausência de pixel de vendas ou tags de anúncios ativos",
-          "Falta de formulário simplificado de agendamento direto"
-        ] : [
-          "Nenhum site institucional ou página de conversão ativa",
-          "Total dependência de redes sociais ou agregadores de terceiros",
-          "Presença online dispersa e sem domínio próprio"
-        ];
-        
-        const improvements = hasWebsite ? [
-          "Otimização extrema de Core Web Vitals (carregamento abaixo de 1.5s)",
-          "Instalação de pixel de anúncios para campanhas de remarketing",
-          "Acoplamento de widget de agendamento instantâneo"
-        ] : [
-          "Desenvolvimento de Landing Page Mobile-First ultrarrápida",
-          "Estrutura simplificada de captação de clientes integrada ao WhatsApp",
-          "Configuração de domínio próprio e SEO local avançado"
-        ];
-        
-        const contactPerson = ["Thiago Alencar", "Mariana Costa", "Roberto Silva", "Dra. Patrícia", "Carlos Eduardo", "Fernanda Souza"][idx % 6];
-        const potential = hasWebsite ? "R$ 2.500 - R$ 5.000" : "R$ 3.500 - R$ 8.000";
-        
-        const prompt = `Atue como Engenheiro de Front-end Sênior especialista em CRO. Desenvolva o código completo de uma Landing Page de altíssima performance para a empresa '${name}' em ${city}. Use Tailwind CSS e Lucide Icons.`;
-        
-        const approachScript = `Olá! Vi que a '${name}' é super recomendada em ${city.split(",")[0]}, mas notei que ${hasWebsite ? "o site de vocês demora bastante para carregar no celular" : "vocês ainda não possuem um site próprio institucional"}, o que faz vocês perderem clientes para a concorrência direta na região. Montei um protótipo de alta conversão que resolve isso em 48h. Posso te enviar o link?`;
-
-        return {
-          id: `lead-api-${idx}-${Date.now()}`,
-          name,
-          category: niche === "Qualquer Nicho" ? "Comércio Geral" : niche,
-          location: city,
-          score,
-          potential,
-          flaws,
-          improvements,
-          prompt,
-          contactPerson,
-          approachScript,
-          subdomain
-        };
-      });
-    } catch (e) {
-      return generateFallbackResults(niche, city);
-    }
-  };
-
-  const handleStartRadarScan = async () => {
+  const handleStartRadarScan = () => {
     if (currentUser?.usage >= currentUser?.limit) {
       showError("Limite de scans do plano gratuito atingido. Faça upgrade para continuar varrendo redes!");
       setIsPricingOpen(true);
@@ -254,53 +251,49 @@ export const Dashboard: React.FC = () => {
       setRadarScanning(false);
       return;
     }
-
     setRadarScanning(true);
     setRadarLogs([
-      "📡 Conectando aos microsserviços do crawler geográfico local...",
-      `🔍 Vasculhando banco de dados do OpenStreetMap e registros públicos em: ${scanCity}...`,
+      "📡 Inicializando conexões neurais com crawlers locais...",
+      `🔍 Mapeando redes geolocalizadas em: ${scanCity}...`,
       `⚙️ Filtrando por nicho estratégico: ${scanNiche}...`
     ]);
 
-    try {
-      // Fetch dynamic API results in background
-      const fetchedLeads = await fetchRealBusinesses(scanNiche, scanCity);
+    // Push progressive simulated logs
+    setTimeout(() => {
+      setRadarLogs(prev => [
+        ...prev,
+        "⚠️ ALERTA: Detectada inconsistência grave na velocidade do site de 'Clínica Alencar Odontologia' (7.4s)!",
+        "⚠️ ALERTA: Detectada ausência completa de site em 'Sushi Prime Delivery' (dependência extrema de iFood)!"
+      ]);
+    }, 1500);
 
-      setTimeout(() => {
-        setRadarLogs(prev => [
-          ...prev,
-          "🌐 Conexão de API Nominatim estabelecida com sucesso!",
-          "🔬 Analisando tags de metadados, links de domínios e presença online..."
-        ]);
-      }, 1500);
+    setTimeout(() => {
+      setRadarLogs(prev => [
+        ...prev,
+        "⚠️ ALERTA: 'CrossFit Alpha Box' possui automações de Maps desativadas e funis quebrados.",
+        "📊 Calculando score de fechamento e calibrando estratégias cognitivas..."
+      ]);
+    }, 3000);
 
-      setTimeout(() => {
-        setRadarLogs(prev => [
-          ...prev,
-          `📈 Localizados ${fetchedLeads.length} estabelecimentos comerciais elegíveis!`,
-          "📊 Calculando Opportunity Score™ individual..."
-        ]);
-      }, 3000);
-
-      setTimeout(() => {
-        setRadarLogs(prev => [
-          ...prev,
-          "✅ Varredura estrutural concluída com sucesso!",
-          "🚀 Oportunidades catalogadas. Vá para a aba 'Oportunidades' para abordar estes leads."
-        ]);
-        setRadarScanning(false);
-        setLeads(fetchedLeads);
-        setCurrentUser((prev: any) => ({
-          ...prev,
-          usage: Math.min(prev.usage + 1, prev.limit)
-        }));
-        showSuccess(`Varredura concluída! Encontramos ${fetchedLeads.length} novos comércios reais.`);
-      }, 5000);
-
-    } catch (err) {
+    setTimeout(() => {
+      setRadarLogs(prev => [
+        ...prev,
+        "✅ Varredura concluída com sucesso!",
+        "🚀 Oportunidades catalogadas. Vá para a aba 'Oportunidades' para abordar estes leads."
+      ]);
       setRadarScanning(false);
-      showError("Ocorreu uma instabilidade ao conectar com a API de dados locais.");
-    }
+      setCurrentUser((prev: any) => ({
+        ...prev,
+        usage: Math.min(prev.usage + 1, prev.limit)
+      }));
+      showSuccess("Varredura Concluída! Acesse a aba Oportunidades para ver os resultados.");
+    }, 5000);
+  };
+
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
+    showSuccess("Você saiu com segurança.");
+    navigate("/");
   };
 
   const handleUpgradePlan = (planName: string, limitVal: number) => {
@@ -511,12 +504,12 @@ export const Dashboard: React.FC = () => {
           <div className="px-2 space-y-2">
             <div className="flex justify-between text-[9px] text-neutral-500">
               <span>Scans restantes</span>
-              <span className="font-mono text-neutral-400">{currentUser ? currentUser.limit - currentUser.usage : 5} / {currentUser ? currentUser.limit : 5}</span>
+              <span className="font-mono text-neutral-400">{currentUser ? currentUser.limit - currentUser.usage : 7} / {currentUser ? currentUser.limit : 10}</span>
             </div>
             <div className="w-full h-1 bg-neutral-900 rounded-full overflow-hidden">
               <div 
                 className="bg-blue-500/80 h-full rounded-full transition-all duration-300" 
-                style={{ width: currentUser ? `${(currentUser.usage / currentUser.limit) * 100}%` : "0%" }} 
+                style={{ width: currentUser ? `${(currentUser.usage / currentUser.limit) * 100}%` : "30%" }} 
               />
             </div>
             {/* Elegant Upgrade trigger CTA */}
@@ -542,7 +535,7 @@ export const Dashboard: React.FC = () => {
               <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
             </span>
             <span className="text-[11px] font-mono font-bold text-neutral-400 uppercase tracking-widest">
-              Telemetria Ativa &bull; Mapeamento Local Habilitado
+              Telemetria Ativa &bull; 42 Oportunidades Localizadas
             </span>
           </div>
 
@@ -575,7 +568,7 @@ export const Dashboard: React.FC = () => {
             <div className="space-y-3">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold bg-blue-950/40 text-blue-400 border border-blue-900/40 uppercase tracking-wider">
                 <Wifi className={`w-3.5 h-3.5 ${radarScanning ? "animate-pulse text-emerald-400" : ""}`} />
-                Rastreador Inteligente de Redes (Live API)
+                Rastreador Inteligente de Redes
               </span>
               <h2 className="text-3xl sm:text-4xl font-black text-white tracking-tight">
                 Ligue o radar e localize empresas locais
@@ -1102,7 +1095,7 @@ export const Dashboard: React.FC = () => {
 
                 </div>
               ) : (
-                /* ESTADO NEUTRO: Quando nenhum lead está selecionado */
+                /* ESTADO NEUTRO PREMIUM: Quando nenhum lead está selecionado */
                 <div className="flex-1 flex flex-col items-center justify-center p-8 text-neutral-500 text-center space-y-4">
                   <Compass className="w-12 h-12 text-neutral-850 animate-pulse" />
                   <div className="space-y-1">
