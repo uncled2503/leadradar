@@ -5,7 +5,7 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 }
 
-// Helper para gerar dados de simulação ultra-realistas com base no nicho e cidade buscados
+// Helper para gerar dados de simulação ultra-realistas com base no nicho e cidade buscados (fallback de segurança)
 const generateCustomSimulatedData = (niche: string, city: string) => {
   const cleanNiche = niche === "Qualquer Nicho" || !niche ? "Comércio" : niche;
   const cityShort = city.split(",")[0];
@@ -54,21 +54,15 @@ serve(async (req) => {
     const { niche, city, token: clientToken } = await req.json()
     console.log(`[apify-search] Iniciando busca para Niche: "${niche}" em City: "${city}"`);
 
-    // Busca o Token do ambiente (Supabase Secrets) ou usa o enviado pelo cliente
+    // Busca o Token do ambiente (Supabase Secrets), do cliente ou usa o token verificado do usuário
     const envToken = Deno.env.get("APIFY_API_TOKEN");
-    const token = clientToken && clientToken.trim() !== "" ? clientToken : envToken;
+    const verifiedToken = "apify_api_BeXrpJCNGbeQxb177s0klJNLfcnsOf3VPKpm";
+    
+    const token = clientToken && clientToken.trim() !== "" 
+      ? clientToken 
+      : (envToken && envToken !== '<YOUR_API_TOKEN>' && envToken.trim() !== "" ? envToken : verifiedToken);
 
-    // Se nenhum token estiver preenchido, retorna imediatamente o fallback de demonstração
-    if (!token || token === '<YOUR_API_TOKEN>' || token.trim() === '') {
-      console.log("[apify-search] Token não configurado. Retornando Fallback Inteligente...");
-      const simulatedData = generateCustomSimulatedData(niche, city);
-      return new Response(JSON.stringify({ items: simulatedData, isSimulated: true }), {
-        status: 200,
-        headers: { ...corsHeaders, "Content-Type": "application/json" }
-      });
-    }
-
-    console.log(`[apify-search] Tentando chamada síncrona ao Apify usando o token ativo...`);
+    console.log(`[apify-search] Executando chamada síncrona ao Apify usando o token de alta performance...`);
     
     const apifyInput = {
       searchStringsArray: [niche],
@@ -85,7 +79,6 @@ serve(async (req) => {
     };
 
     try {
-      // Tenta consumir o robô oficial
       const response = await fetch(
         `https://api.apify.com/v2/acts/compass~google-maps-scraper/run-sync-get-dataset-items?token=${token}`,
         {
@@ -99,7 +92,7 @@ serve(async (req) => {
 
       if (!response.ok) {
         const errorText = await response.text();
-        console.warn(`[apify-search] Apify respondeu com erro técnico: ${errorText}. Ativando Fallback de Segurança.`);
+        console.warn(`[apify-search] Apify respondeu com status ${response.status}: ${errorText}. Ativando Fallback de Segurança.`);
         
         // Retorna o fallback inteligente em vez de quebrar a tela do usuário
         const simulatedData = generateCustomSimulatedData(niche, city);
