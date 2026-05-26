@@ -9,7 +9,7 @@ import {
   LayoutDashboard, Star, Trash2, Globe, Sparkles, ArrowRight,
   Settings, LogOut, FileText, Check, Copy, Laptop, Phone,
   MessageSquare, Search, ShieldCheck, AlertTriangle, Loader2,
-  Compass, X, MapPin, Target, Wifi, Terminal, StarHalf
+  Compass, X, MapPin, Target, Wifi, Terminal
 } from "lucide-react";
 
 interface LeadOpportunity {
@@ -66,29 +66,18 @@ const POPULAR_NICHES = [
   "Fotografia, Cinema & Produtoras"
 ];
 
-// Conversor inteligente com fallback abrangente de propriedades do Apify Google Places Crawler
+// Conversor inteligente de dados estruturados do Google Maps
 const mapScrapedItemsToLeads = (items: any[], cityShort: string): LeadOpportunity[] => {
   const urlSafeCity = cityShort.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "");
 
   return items.map((item, idx) => {
-    // Tratamento de Website com fallback múltiplo
     const rawWebsite = item.website || item.websiteUrl || item.site || "";
     const hasWebsite = !!rawWebsite && rawWebsite.trim() !== "";
-    
-    // Tratamento de Categorias
     const cleanNiche = item.categoryName || item.subTitle || "Comércio Local";
     const companyName = item.title || item.name || "Empresa Sem Nome";
-    
-    // Tratamento de Avaliação/Estrelas (Google Places usa 'stars' na maioria dos crawlers)
     const totalScore = item.stars || item.rating || item.totalScore || 4.2;
-    
-    // Tratamento de Telefone com fallback abrangente
     const phone = item.phone || item.phoneNumber || item.phoneUnformatted || item.internationalPhoneNumber || "Não Cadastrado";
-    
-    // Tratamento de Reviews
     const reviewsCount = item.reviewsCount || item.reviews || item.userReviewsCount || 0;
-    
-    // Tratamento de URL Google Maps oficial
     const googleUrl = item.url || item.placeUrl || item.googleUrl || item.googleMapsUrl || "";
 
     const flaws = [];
@@ -172,9 +161,6 @@ export const Dashboard: React.FC = () => {
   const [deployProgress, setDeployProgress] = useState(0);
   const [generatedSites, setGeneratedSites] = useState<{ id: string; url: string; company: string }[]>([]);
 
-  // Apify Token local state
-  const [apifyToken, setApifyToken] = useState("");
-
   // Radar Scan simulation (Dashboard Tab Only)
   const [radarScanning, setRadarScanning] = useState(false);
   const [radarAngle, setRadarAngle] = useState(0);
@@ -188,7 +174,7 @@ export const Dashboard: React.FC = () => {
   const [allBrazilianCities, setAllBrazilianCities] = useState<string[]>([]);
   const radarIntervalRef = useRef<any>(null);
 
-  // Load all Brazilian cities from IBGE and persistent token
+  // Load all Brazilian cities from IBGE and session data
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (!session) {
@@ -203,9 +189,6 @@ export const Dashboard: React.FC = () => {
         });
       }
     });
-
-    const savedToken = localStorage.getItem("apify_api_token") || "";
-    setApifyToken(savedToken);
 
     fetch("https://servicodados.ibge.gov.br/api/v1/localidades/municipios?ordenacao=nome")
       .then((res) => {
@@ -264,8 +247,7 @@ export const Dashboard: React.FC = () => {
         },
         body: JSON.stringify({
           niche: scanNiche === "Qualquer Nicho" ? "restaurant" : scanNiche,
-          city: scanCity,
-          token: apifyToken
+          city: scanCity
         })
       });
 
@@ -324,11 +306,6 @@ export const Dashboard: React.FC = () => {
       ]);
       showError(err.message || "Falha na conexão.");
     }
-  };
-
-  const handleSaveToken = () => {
-    localStorage.setItem("apify_api_token", apifyToken);
-    showSuccess("Token do Apify salvo com sucesso!");
   };
 
   const handleLogout = async () => {
@@ -840,28 +817,8 @@ export const Dashboard: React.FC = () => {
                       Token Global de Integração (Ativo)
                     </span>
                     <p className="text-[10px] text-neutral-400 leading-relaxed font-sans font-medium">
-                      O seu SaaS já está conectado ao token do Apify <strong className="text-white font-mono">APIFY_API_TOKEN</strong> configurado nos Secrets do Supabase. O mecanismo de varredura real do Google Maps Scraper está ativo para todos os usuários!
+                      O seu SaaS já está conectado ao token do Apify <strong className="text-white font-mono">APIFY_API_TOKEN</strong> configurado nos Secrets de ambiente do Supabase. O mecanismo de varredura real do Google Maps Scraper está ativo para todos os usuários!
                     </p>
-
-                    <div className="pt-2 border-t border-neutral-900 space-y-2">
-                      <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest block font-bold">Substituir Token Local (Opcional)</span>
-                      <p className="text-[9px] text-neutral-500">
-                        Insira um token próprio abaixo caso deseje ignorar a chave global do administrador durante suas buscas.
-                      </p>
-                      <input
-                        type="password"
-                        placeholder="Insira seu Apify Token privado..."
-                        value={apifyToken}
-                        onChange={(e) => setApifyToken(e.target.value)}
-                        className="w-full bg-black border border-neutral-900 focus:border-blue-500 rounded-lg p-2.5 text-xs text-white outline-none font-mono"
-                      />
-                    </div>
-                    <button 
-                      onClick={handleSaveToken}
-                      className="w-full py-2 bg-neutral-900 hover:bg-neutral-850 text-white font-bold text-xs rounded-lg border border-neutral-800 hover:border-neutral-700 transition-colors"
-                    >
-                      Salvar Token Local
-                    </button>
                   </div>
 
                   <div className="space-y-4 pt-4 border-t border-neutral-900">

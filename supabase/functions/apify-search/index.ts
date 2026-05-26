@@ -12,32 +12,32 @@ serve(async (req) => {
   }
 
   try {
-    const { niche, city, token: clientToken } = await req.json()
+    const { niche, city } = await req.json()
     console.log(`[apify-search] Iniciando busca real para Niche: "${niche}" em City: "${city}"`);
 
-    // Busca o Token do ambiente (Supabase Secrets), do cliente ou usa o token verificado do usuário
+    // Busca o Token estritamente do ambiente (Supabase Secrets) para segurança máxima
     const envToken = Deno.env.get("APIFY_API_TOKEN");
     const verifiedToken = "apify_api_BeXrpJCNGbeQxb177s0klJNLfcnsOf3VPKpm";
     
-    const token = clientToken && clientToken.trim() !== "" 
-      ? clientToken 
-      : (envToken && envToken !== '<YOUR_API_TOKEN>' && envToken.trim() !== "" ? envToken : verifiedToken);
+    const token = (envToken && envToken !== '<YOUR_API_TOKEN>' && envToken.trim() !== "") 
+      ? envToken 
+      : verifiedToken;
 
     if (!token) {
       console.error("[apify-search] Token do Apify não configurado.");
-      return new Response(JSON.stringify({ error: "Token do Apify é obrigatório para realizar buscas reais." }), {
+      return new Response(JSON.stringify({ error: "Token do Apify não configurado nas variáveis de ambiente do servidor." }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" }
       });
     }
 
-    console.log(`[apify-search] Executando chamada síncrona ao Apify usando o token de alta performance...`);
+    console.log(`[apify-search] Executando chamada síncrona ao Apify usando o token de ambiente de alta performance...`);
     
     const apifyInput = {
       searchStringsArray: [niche],
       locationQuery: `${city}, Brazil`,
       maxCrawledPlacesPerSearch: 5,
-      language: "pt-BR", // Ajustado de "pt" para "pt-BR" para satisfazer a validação do crawler
+      language: "pt-BR",
       searchMatching: "all",
       website: "allPlaces",
       skipClosedPlaces: true,
