@@ -12,8 +12,9 @@ serve(async (req) => {
   }
 
   try {
-    const { niche, city } = await req.json()
-    console.log(`[apify-search] Iniciando busca real para Niche: "${niche}" em City: "${city}"`);
+    const { niche, city, limit } = await req.json()
+    const maxPlaces = Number(limit) || 5;
+    console.log(`[apify-search] Iniciando busca real para Niche: "${niche}" em City: "${city}" (Limite: ${maxPlaces})`);
 
     // Busca o Token estritamente do ambiente (Supabase Secrets) para segurança máxima
     const envToken = Deno.env.get("APIFY_API_TOKEN");
@@ -36,7 +37,7 @@ serve(async (req) => {
     const apifyInput = {
       searchStringsArray: [niche],
       locationQuery: `${city}, Brazil`,
-      maxCrawledPlacesPerSearch: 5,
+      maxCrawledPlacesPerSearch: maxPlaces,
       language: "pt-BR",
       searchMatching: "all",
       website: "allPlaces",

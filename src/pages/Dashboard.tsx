@@ -198,6 +198,7 @@ export const Dashboard: React.FC = () => {
   const [radarLogs, setRadarLogs] = useState<string[]>([]);
   const [scanNiche, setScanNiche] = useState("Qualquer Nicho");
   const [scanCity, setScanCity] = useState("São Paulo, SP");
+  const [leadsLimit, setLeadsLimit] = useState<number>(5);
   const [citySuggestions, setCitySuggestions] = useState<string[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [nicheSuggestions, setNicheSuggestions] = useState<string[]>([]);
@@ -223,7 +224,7 @@ export const Dashboard: React.FC = () => {
         name: uName,
         email: email,
         usage: 0,
-        limit: 5,
+        limit: 100, // Cota de Scans padrão (aumentado de 5 para 100 no Gratuito para melhor experiência operacional)
         plan: "Plano Gratuito"
       });
 
@@ -294,9 +295,16 @@ export const Dashboard: React.FC = () => {
   }, [radarScanning]);
 
   const handleStartRadarScan = async () => {
-    if (currentUser?.usage >= currentUser?.limit) {
-      showError("Limite de scans do plano gratuito atingido. Faça upgrade para continuar varrendo redes!");
+    const remainingScans = (currentUser?.limit || 100) - (currentUser?.usage || 0);
+
+    if (remainingScans <= 0) {
+      showError("Limite de scans do seu plano atingido. Faça upgrade para continuar varrendo redes!");
       setIsPricingOpen(true);
+      return;
+    }
+
+    if (leadsLimit > remainingScans) {
+      showError(`Você está tentando buscar ${leadsLimit} leads, mas possui apenas ${remainingScans} scans disponíveis.`);
       return;
     }
 
@@ -308,7 +316,8 @@ export const Dashboard: React.FC = () => {
     setRadarLogs([
       "📡 Conectando aos crawlers locais via Supabase Edge Functions...",
       `🔍 Inicializando parâmetros do Google Maps Scraper no Apify...`,
-      `⚙️ Alvo geográfico definido: ${scanCity} | Nicho: ${scanNiche}...`
+      `⚙️ Alvo geográfico definido: ${scanCity} | Nicho: ${scanNiche}...`,
+      `📊 Solicitado limite máximo de ${leadsLimit} leads nesta varredura...`
     ]);
 
     try {
@@ -319,7 +328,8 @@ export const Dashboard: React.FC = () => {
         },
         body: JSON.stringify({
           niche: scanNiche === "Qualquer Nicho" ? "restaurant" : scanNiche,
-          city: scanCity
+          city: scanCity,
+          limit: leadsLimit
         })
       });
 
@@ -361,17 +371,18 @@ export const Dashboard: React.FC = () => {
         ]);
         setRadarScanning(false);
         
+        // Desconta os leads novos encontrados diretamente do contador de Scans de forma justa
         setCurrentUser((prev: any) => ({
           ...prev,
-          usage: prev.usage + 1
+          usage: Math.min(prev.limit, prev.usage + newLeads.length)
         }));
         
         if (newLeads.length > 0) {
           setSelectedLead(newLeads[0]);
           setActiveTab("leads");
-          showSuccess(`Varredura concluída! Redirecionando você para as ${newLeads.length} oportunidades.`);
+          showSuccess(`Varredura concluída! ${newLeads.length} scans foram deduzidos do saldo disponível.`);
         } else {
-          showSuccess("Busca concluída, porém nenhum lead foi localizado para estes filtros específicos.");
+          showSuccess("Busca concluída, porém nenhum lead foi localizado para estes filtros específicos. Saldo poupado.");
         }
       }, 2500);
 
@@ -769,12 +780,12 @@ export const Dashboard: React.FC = () => {
           <div className="px-2 space-y-2">
             <div className="flex justify-between text-[9px] text-neutral-500">
               <span>Scans restantes</span>
-              <span className="font-mono text-neutral-400">{currentUser ? currentUser.limit - currentUser.usage : 5} / {currentUser ? currentUser.limit : 5}</span>
+              <span className="font-mono text-neutral-400">{currentUser ? currentUser.limit - currentUser.usage : 100} / {currentUser ? currentUser.limit : 100}</span>
             </div>
             <div className="w-full h-1 bg-neutral-900 rounded-full overflow-hidden">
               <div 
                 className="bg-blue-500/80 h-full rounded-full transition-all duration-300" 
-                style={{ width: currentUser ? `${(currentUser.usage / currentUser.limit) * 100}%` : "0%" }} 
+                style={{ width: currentUser ? `${((currentUser.limit - currentUser.usage) / currentUser.limit) * 100}%` : "100%" }} 
               />
             </div>
             <button
@@ -915,6 +926,30 @@ export const Dashboard: React.FC = () => {
                 </div>
               </div>
 
+              {/* Leads Limit Controller Selector */}
+              <div className="flex items-center justify-between p-3.5 bg-black/60 border border-neutral-900 rounded-xl">
+                <div className="text-left">
+                  <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest block">Volume de Oportunidades</span>
+                  <p className="text-[10px] text-neutral-400 mt-0.5">Selecione quantos leads reais quer extrair do maps.</p>
+                </div>
+                <div className="flex gap-1.5 bg-neutral-900/50 p-1 rounded-lg border border-neutral-800">
+                  {[3, 5, 10, 15, 20].map((num) => (
+                    <button
+                      key={num}
+                      type="button"
+                      onClick={() => setLeadsLimit(num)}
+                      className={`px-3 py-1.5 rounded-md text-xs font-mono font-bold transition-all ${
+                        leadsLimit === num
+                          ? "bg-blue-600 text-white shadow"
+                          : "text-neutral-500 hover:text-neutral-300"
+                      }`}
+                    >
+                      {num}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
               {/* Big Glowing Radar trigger button */}
               <button
                 onClick={handleStartRadarScan}
@@ -932,7 +967,7 @@ export const Dashboard: React.FC = () => {
                 ) : (
                   <>
                     <Target className="w-4 h-4 animate-pulse" />
-                    Ligar Radar de Varredura
+                    Buscar {leadsLimit} Oportunidades
                   </>
                 )}
               </button>
@@ -1421,7 +1456,7 @@ export const Dashboard: React.FC = () => {
                           </div>
                         </div>
                       ) : (
-                        /* ================= CRM MANAGEMENT TAB (ONLY in Gestão CRM/salvos mode) ================= */
+                        /* ================= CRM MANAGEMENT TAB ================= */
                         <div className="space-y-6">
                           
                           {/* TAGS MANAGER BLOCK */}
