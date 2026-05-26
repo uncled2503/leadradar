@@ -254,14 +254,12 @@ export const Dashboard: React.FC = () => {
 
       const data = await response.json();
       
-      // Simulando logs na tela durante a requisição síncrona
-      setTimeout(() => {
-        setRadarLogs(prev => [
-          ...prev,
-          "🔌 Analisando parâmetros de SEO local e presença digital...",
-          "⚠️ Identificando gargalos nos perfis comerciais detectados..."
-        ]);
-      }, 1500);
+      // Logs na tela de forma dinâmica enquanto preparamos os dados
+      setRadarLogs(prev => [
+        ...prev,
+        "🔌 Analisando parâmetros de SEO local e presença digital...",
+        "⚠️ Identificando gargalos nos perfis comerciais detectados..."
+      ]);
 
       setTimeout(() => {
         setRadarLogs(prev => [
@@ -269,7 +267,7 @@ export const Dashboard: React.FC = () => {
           `📊 Aplicando algoritmo cognitivo e calculando Opportunity Score™...`,
           "💾 Integrando relatórios gerados à sua caixa de entrada comercial de oportunidades..."
         ]);
-      }, 3000);
+      }, 1200);
 
       setTimeout(() => {
         const cityShort = scanCity.split(",")[0];
@@ -279,7 +277,7 @@ export const Dashboard: React.FC = () => {
         setRadarLogs(prev => [
           ...prev,
           `✅ Varredura concluída via Apify ${data.isSimulated ? "(Demonstração)" : "(API Real)"}!`,
-          `🚀 ${newLeads.length} oportunidades mapeadas e prontas para abordagem na aba de Oportunidades!`
+          `🚀 ${newLeads.length} oportunidades mapeadas e prontas!`
         ]);
         setRadarScanning(false);
         
@@ -288,8 +286,15 @@ export const Dashboard: React.FC = () => {
           usage: prev.usage + 1
         }));
         
-        showSuccess(`Varredura concluída! ${newLeads.length} leads de ${scanNiche} processados com sucesso.`);
-      }, 4500);
+        // Redirecionamento automático amigável
+        if (newLeads.length > 0) {
+          setSelectedLead(newLeads[0]);
+          setActiveTab("leads");
+          showSuccess(`Varredura concluída! Redirecionando você para os ${newLeads.length} leads mapeados.`);
+        } else {
+          showSuccess("Busca concluída, porém nenhum lead foi localizado para estes filtros específicos.");
+        }
+      }, 2500);
 
     } catch (err: any) {
       setRadarScanning(false);
@@ -441,7 +446,7 @@ export const Dashboard: React.FC = () => {
   });
 
   return (
-    <div className="min-h-screen bg-[#030303] text-[#f4f4f5] flex font-sans antialiased overflow-hidden selection:bg-blue-600/30 selection:text-white relative">
+    <div className="min-h-screen bg-[#030303] text-[#f4f4f5] flex font-sans antialiased overflow-hidden selection:bg-blue-600/30 selection:text-white relative font-sans">
       
       {/* Background radial elements */}
       <div className="absolute top-0 left-0 w-[400px] h-[400px] bg-blue-500/5 rounded-full blur-[140px] pointer-events-none animate-pulse" />
@@ -594,7 +599,7 @@ export const Dashboard: React.FC = () => {
             <div className="w-full max-w-2xl bg-neutral-950/60 border border-neutral-900 rounded-[24px] p-6 space-y-4 shadow-xl">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5 text-left relative">
-                  <label className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest block">Nicho de Busca</label>
+                  <label className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest block font-bold">Nicho de Busca</label>
                   <div className="relative">
                     <Compass className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-600 w-4 h-4" />
                     <input
@@ -607,7 +612,7 @@ export const Dashboard: React.FC = () => {
                         setShowNicheSuggestions(true);
                       }}
                       placeholder="Ex: Clínicas, Pizzarias, Serviços"
-                      className="w-full bg-black border border-neutral-900 focus:border-blue-500 rounded-xl py-2.5 pl-10 pr-3 text-xs text-white outline-none transition-all"
+                      className="w-full bg-black border border-neutral-900 focus:border-blue-500 rounded-xl py-2.5 pl-10 pr-3 text-xs text-white outline-none transition-all font-sans font-medium"
                     />
                   </div>
 
@@ -619,7 +624,7 @@ export const Dashboard: React.FC = () => {
                           key={idx}
                           type="button"
                           onClick={() => handleSelectNicheSuggestion(niche)}
-                          className="w-full text-left px-4 py-2.5 text-xs text-neutral-300 hover:text-white hover:bg-neutral-900 transition-colors border-b border-neutral-900/40 last:border-0"
+                          className="w-full text-left px-4 py-2.5 text-xs text-neutral-300 hover:text-white hover:bg-neutral-900 transition-colors border-b border-neutral-900/40 last:border-0 font-sans"
                         >
                           {niche}
                         </button>
@@ -629,7 +634,7 @@ export const Dashboard: React.FC = () => {
                 </div>
 
                 <div className="space-y-1.5 text-left relative">
-                  <label className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest block">Região / Cidade</label>
+                  <label className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest block font-bold">Região / Cidade</label>
                   <div className="relative">
                     <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-600 w-4 h-4" />
                     <input
@@ -641,7 +646,7 @@ export const Dashboard: React.FC = () => {
                         if (scanCity.trim().length >= 2) setShowSuggestions(true);
                       }}
                       placeholder="Ex: São Paulo, SP"
-                      className="w-full bg-black border border-neutral-900 focus:border-blue-500 rounded-xl py-2.5 pl-10 pr-3 text-xs text-white outline-none transition-all"
+                      className="w-full bg-black border border-neutral-900 focus:border-blue-500 rounded-xl py-2.5 pl-10 pr-3 text-xs text-white outline-none transition-all font-sans font-medium"
                     />
                   </div>
 
@@ -653,7 +658,7 @@ export const Dashboard: React.FC = () => {
                           key={idx}
                           type="button"
                           onClick={() => handleSelectCitySuggestion(city)}
-                          className="w-full text-left px-4 py-2.5 text-xs text-neutral-300 hover:text-white hover:bg-neutral-900 transition-colors border-b border-neutral-900/40 last:border-0"
+                          className="w-full text-left px-4 py-2.5 text-xs text-neutral-300 hover:text-white hover:bg-neutral-900 transition-colors border-b border-neutral-900/40 last:border-0 font-sans"
                         >
                           {city}
                         </button>
@@ -719,7 +724,7 @@ export const Dashboard: React.FC = () => {
                     <Terminal className="w-3.5 h-3.5 text-blue-400" />
                     Telemetria Logs
                   </span>
-                  <span className="text-[8px] font-bold text-neutral-500">ACCURACY: 99.8%</span>
+                  <span className="text-[8px] font-bold text-neutral-500 font-bold">ACCURACY: 99.8%</span>
                 </div>
 
                 <div className="flex-1 font-mono text-[10px] leading-relaxed text-neutral-400 space-y-2 max-h-[140px] overflow-y-auto scrollbar-none">
@@ -753,7 +758,7 @@ export const Dashboard: React.FC = () => {
             {/* COLUNA 1: INBOX LIST */}
             <div className="w-full sm:w-[320px] md:w-[350px] border-r border-neutral-900 overflow-y-auto flex-shrink-0 bg-[#030304]/10 font-sans">
               <div className="p-4 border-b border-neutral-900 bg-neutral-950/20">
-                <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest">
+                <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest font-bold">
                   {activeTab === "salvos" ? "Oportunidades Salvas" : activeTab === "sites" ? "Landing Pages Ativas" : "Caixa de Entrada / Sinais"}
                 </span>
               </div>
@@ -802,22 +807,22 @@ export const Dashboard: React.FC = () => {
                 /* Settings view */
                 <div className="p-6 space-y-6 text-left">
                   <div className="space-y-2">
-                    <h3 className="text-sm font-bold text-white">Configurações Gerais</h3>
+                    <h3 className="text-sm font-bold text-white font-bold">Configurações Gerais</h3>
                     <p className="text-xs text-neutral-400">Gerencie a conexão de scraping e parâmetros do sistema.</p>
                   </div>
                   
                   {/* Apify API token block */}
                   <div className="p-4 rounded-xl bg-neutral-950 border border-neutral-900 space-y-3.5">
-                    <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-widest block flex items-center gap-1.5">
+                    <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-widest block flex items-center gap-1.5 font-bold">
                       <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
                       Token Global de Integração (Ativo)
                     </span>
-                    <p className="text-[10px] text-neutral-400 leading-relaxed">
+                    <p className="text-[10px] text-neutral-400 leading-relaxed font-sans font-medium">
                       O seu SaaS já está conectado ao token do Apify <strong className="text-white font-mono">APIFY_API_TOKEN</strong> configurado nos Secrets do Supabase. O mecanismo de varredura real do Google Maps Scraper está ativo para todos os usuários!
                     </p>
 
                     <div className="pt-2 border-t border-neutral-900 space-y-2">
-                      <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest block">Substituir Token Local (Opcional)</span>
+                      <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest block font-bold">Substituir Token Local (Opcional)</span>
                       <p className="text-[9px] text-neutral-500">
                         Insira um token próprio abaixo caso deseje ignorar a chave global do administrador durante suas buscas.
                       </p>
@@ -839,11 +844,11 @@ export const Dashboard: React.FC = () => {
 
                   <div className="space-y-4 pt-4 border-t border-neutral-900">
                     <div className="space-y-1.5">
-                      <label className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest block">Filtro de Localização Principal</label>
+                      <label className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest block font-bold">Filtro de Localização Principal</label>
                       <input
                         type="text"
                         placeholder="São Paulo, SP"
-                        className="w-full bg-neutral-950 border border-neutral-900 focus:border-neutral-800 rounded-lg p-2.5 text-xs text-white outline-none transition-all"
+                        className="w-full bg-neutral-950 border border-neutral-900 focus:border-neutral-800 rounded-lg p-2.5 text-xs text-white outline-none transition-all font-sans font-medium"
                       />
                     </div>
                     <button 
@@ -883,8 +888,8 @@ export const Dashboard: React.FC = () => {
                         >
                           <div className="space-y-2">
                             <div className="flex justify-between items-start gap-2">
-                              <h4 className="text-xs font-bold text-white truncate">{lead.name}</h4>
-                              <span className="text-[10px] font-mono text-blue-400 font-bold shrink-0 bg-blue-500/5 px-1.5 py-0.5 rounded border border-blue-900/30">
+                              <h4 className="text-xs font-bold text-white truncate font-bold">{lead.name}</h4>
+                              <span className="text-[10px] font-mono text-blue-400 font-bold shrink-0 bg-blue-500/5 px-1.5 py-0.5 rounded border border-blue-900/30 font-bold">
                                 Score {lead.score}%
                               </span>
                             </div>
@@ -895,7 +900,7 @@ export const Dashboard: React.FC = () => {
                                 <span>&bull;</span>
                                 <span className="truncate max-w-[100px]">{lead.location}</span>
                               </div>
-                              <span className="text-emerald-400 font-medium shrink-0">{lead.potential}</span>
+                              <span className="text-emerald-400 font-medium shrink-0 font-bold">{lead.potential}</span>
                             </div>
 
                             {/* Quick Micro Actions */}
@@ -939,11 +944,11 @@ export const Dashboard: React.FC = () => {
                     {/* Header info */}
                     <div className="border-b border-neutral-900 pb-4">
                       <div className="space-y-2">
-                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-neutral-500 uppercase tracking-widest">
+                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-neutral-500 uppercase tracking-widest font-bold">
                           <ShieldCheck className="w-3.5 h-3.5 text-blue-400" />
                           Auditoria Cognitiva Comercial
                         </span>
-                        <h2 className="text-lg font-black text-white">{selectedLead.name}</h2>
+                        <h2 className="text-lg font-black text-white font-bold">{selectedLead.name}</h2>
                         <div className="flex items-center gap-4 text-xs text-neutral-400">
                           <span>Nicho: <strong>{selectedLead.category}</strong></span>
                           <span>&bull;</span>
@@ -954,7 +959,7 @@ export const Dashboard: React.FC = () => {
 
                     {/* Problems section */}
                     <div className="space-y-3">
-                      <h4 className="text-xs font-bold text-neutral-400 uppercase tracking-widest">Inconsistências Digitais Ativas</h4>
+                      <h4 className="text-xs font-bold text-neutral-400 uppercase tracking-widest font-bold">Inconsistências Digitais Ativas</h4>
                       <div className="space-y-2">
                         {selectedLead.flaws.map((flaw, idx) => (
                           <div key={idx} className="flex items-start gap-2.5 p-3 rounded-xl bg-red-950/10 border border-red-900/20 text-xs text-red-400">
@@ -967,7 +972,7 @@ export const Dashboard: React.FC = () => {
 
                     {/* AI Summary / Raciocínio */}
                     <div className="space-y-3">
-                      <h4 className="text-xs font-bold text-neutral-400 uppercase tracking-widest font-mono">Dossiê Estratégico</h4>
+                      <h4 className="text-xs font-bold text-neutral-400 uppercase tracking-widest font-mono font-bold">Dossiê Estratégico</h4>
                       <div className="p-4 rounded-xl bg-neutral-950 border border-neutral-900 text-xs leading-relaxed text-neutral-300">
                         "Essa empresa possui forte presença local no mundo físico, mas baixa conversão digital. Um site institucional mobile-first otimizado com CTA para WhatsApp e métricas de tráfego corrigirá o vazamento crítico de faturamento de aproximadamente <strong className="text-emerald-400">{selectedLead.potential} /mês</strong> em perda de agendamentos."
                       </div>
@@ -975,7 +980,7 @@ export const Dashboard: React.FC = () => {
 
                     {/* Suggested Improvements */}
                     <div className="space-y-3">
-                      <h4 className="text-xs font-bold text-neutral-400 uppercase tracking-widest">Plano de Aquisição Sugerido</h4>
+                      <h4 className="text-xs font-bold text-neutral-400 uppercase tracking-widest font-bold">Plano de Aquisição Sugerido</h4>
                       <div className="grid grid-cols-1 gap-2">
                         {selectedLead.improvements.map((imp, idx) => (
                           <div key={idx} className="flex items-center gap-2.5 text-xs text-neutral-400">
@@ -995,7 +1000,7 @@ export const Dashboard: React.FC = () => {
                       
                       {/* Painel Operacional Header with red close action */}
                       <div className="flex justify-between items-center border-b border-neutral-900 pb-3">
-                        <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest">Painel Operacional</span>
+                        <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest font-bold">Painel Operacional</span>
                         <button
                           onClick={() => {
                             setSelectedLead(null);
@@ -1012,7 +1017,7 @@ export const Dashboard: React.FC = () => {
                       {/* Strategic Prompt display */}
                       <div className="space-y-3">
                         <div className="flex justify-between items-center">
-                          <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest">Engenharia de Prompt IA</span>
+                          <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest font-bold">Engenharia de Prompt IA</span>
                           <button
                             onClick={() => handleCopyText(selectedLead.prompt, "prompt")}
                             className="text-[10px] text-blue-400 hover:text-blue-300 font-bold flex items-center gap-1 transition-colors"
@@ -1029,7 +1034,7 @@ export const Dashboard: React.FC = () => {
 
                       {/* Deploy & Creation Panel */}
                       <div className="space-y-4">
-                        <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest block">Ações Operacionais de 1-Clique</span>
+                        <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest block font-bold">Ações Operacionais de 1-Clique</span>
 
                         {deploying ? (
                           /* Deployment active progress simulation card */
@@ -1091,10 +1096,10 @@ export const Dashboard: React.FC = () => {
 
                             <button
                               onClick={() => handleCopyText(selectedLead.approachScript, "script")}
-                              className="w-full py-3 bg-neutral-900 hover:bg-neutral-850 text-white font-bold text-xs rounded-xl border border-neutral-800 hover:border-neutral-700 transition-all flex items-center justify-center gap-2"
+                              className="w-full py-3 bg-neutral-900 hover:bg-neutral-850 text-white font-bold text-xs rounded-xl border border-neutral-800 hover:border-neutral-700 transition-all flex items-center justify-center gap-2 font-bold"
                             >
                               {copiedId === "script" ? (
-                                <span className="text-emerald-400 flex items-center gap-1">
+                                <span className="text-emerald-400 flex items-center gap-1 font-bold">
                                   <Check className="w-4 h-4" /> Roteiro de Abordagem Copiado
                                 </span>
                               ) : (
@@ -1115,7 +1120,7 @@ export const Dashboard: React.FC = () => {
                     <div className="pt-6 border-t border-neutral-900 mt-6 space-y-2">
                       <div className="flex justify-between items-center text-[10px] text-neutral-500">
                         <span>Decisor: <strong className="text-neutral-400">{selectedLead.contactPerson}</strong></span>
-                        <span>Alta Conversão</span>
+                        <span className="font-bold">Alta Conversão</span>
                       </div>
                       
                       <a
