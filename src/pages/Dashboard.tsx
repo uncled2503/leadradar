@@ -690,6 +690,9 @@ export const Dashboard: React.FC = () => {
     return matchesSearch;
   });
 
+  // Helper check: True if selectedLead actually belongs to the current filtered list
+  const isLeadActiveAndInList = selectedLead && filteredLeads.some(l => l.id === selectedLead.id);
+
   return (
     <div className="min-h-screen bg-[#030303] text-[#f4f4f5] flex font-sans antialiased overflow-hidden selection:bg-blue-600/30 selection:text-white relative font-sans">
       
@@ -1239,7 +1242,7 @@ export const Dashboard: React.FC = () => {
 
             {/* COLUNA 2 E 3 COMBINADAS (Detalhes da Oportunidade) */}
             {activeTab !== "settings" && activeTab !== "sites" && (
-              selectedLead ? (
+              isLeadActiveAndInList ? (
                 <div className="flex-1 flex flex-col md:flex-row overflow-hidden animate-fade-in">
                   
                   {/* COLUNA 2: ANÁLISE DA EMPRESA & GESTÃO CRM (Centro) */}
