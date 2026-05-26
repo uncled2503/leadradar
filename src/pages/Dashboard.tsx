@@ -86,84 +86,6 @@ const POPULAR_NICHES = [
   "Fotografia, Cinema & Produtoras"
 ];
 
-const initialMockLeads: LeadOpportunity[] = [
-  {
-    id: "lead-mock-1",
-    name: "Sushi Prime Delivery",
-    category: "Restaurantes & Gastronomia",
-    location: "São Paulo, SP",
-    score: 96,
-    potential: "R$ 4.500 - R$ 9.000",
-    flaws: [
-      "Sem site ou cardápio próprio (Gargalo crítico de faturamento diário)",
-      "Dependência total de taxas abusivas de marketplaces locais"
-    ],
-    improvements: [
-      "Landing Page mobile-first ultrarrápida voltada para conversão de novos clientes",
-      "Sistema de agendamento ou pedidos online integrado diretamente via API de WhatsApp"
-    ],
-    prompt: "Crie o código de uma Landing Page Mobile-First voltada para CRO e alta velocidade para o negócio 'Sushi Prime Delivery' no nicho de 'Restaurantes & Gastronomia'. Design dark contemporâneo com gradientes azuis elétricos, seção de diferenciais, carrossel de avaliações reais e um botão CTA pulsante para o WhatsApp.",
-    contactPerson: "Eduardo (Sócio Proprietário)",
-    approachScript: "Olá Eduardo! Notei que o Sushi Prime é muito bem avaliado na região de São Paulo, mas vocês ainda não possuem um site ou cardápio digital próprio, dependendo de intermediários. Desenhei uma estrutura rápida e prática de WhatsApp focada nas suas vendas que resolve isso em 48 horas. Podemos ver?",
-    subdomain: "sushiprime-saopaulo",
-    website: "",
-    phone: "(11) 99888-7766",
-    rating: 4.8,
-    reviewsCount: 142,
-    googleUrl: "https://google.com/maps",
-    status: "novo",
-    isFavorite: true,
-    isSaved: true,
-    notes: [
-      { id: "note-1", text: "Eduardo se mostrou muito interessado, mas pediu para mandar mensagem na próxima terça-feira.", date: "26/05/2026, 09:12" }
-    ],
-    tags: ["Alta Prioridade", "Sem Site", "iFood Dependent"],
-    history: [
-      { id: "hist-1", text: "Lead importado automaticamente para o CRM.", date: "26/05/2026, 09:00" },
-      { id: "hist-2", text: "Lead marcado como Favorito pelo operador.", date: "26/05/2026, 09:01" },
-      { id: "hist-3", text: "Nota interna adicionada: 'Eduardo se mostrou muito interessado...'", date: "26/05/2026, 09:12" }
-    ]
-  },
-  {
-    id: "lead-mock-2",
-    name: "Clínica Sorriso & Arte",
-    category: "Clínicas Odontológicas",
-    location: "Rio de Janeiro, RJ",
-    score: 89,
-    potential: "R$ 6.000 - R$ 12.000",
-    flaws: [
-      "Possui site ativo, mas carece de otimização de velocidade de carregamento (Demora 6.2s no celular)",
-      "Falta de pixels de tráfego ativos do Facebook/Google para captação estratégica"
-    ],
-    improvements: [
-      "Otimização profissional de SEO local, velocidade e Core Web Vitals (Página Nova)",
-      "Instalação profissional de tags de pixel e funil mensurador de vendas"
-    ],
-    prompt: "Crie o código de uma Landing Page Mobile-First voltada para CRO e alta velocidade para o negócio 'Clínica Sorriso & Arte' no nicho de 'Clínicas Odontológicas'. Design moderno com cores claras e acentos azul-marinho, seção de depoimentos e agenda digital.",
-    contactPerson: "Dra. Sandra Alencar",
-    approachScript: "Olá! Notei as excelentes avaliações do Clínica Sorriso & Arte em Rio de Janeiro, mas o seu site oficial no celular está demorando bastante para carregar, o que afasta novos clientes. Desenhei um protótipo de alta performance que corrige essa lentidão instantaneamente. Posso te mostrar?",
-    subdomain: "sorrisovita-riodejaneiro",
-    website: "https://sorrisovita.com.br",
-    phone: "(21) 98765-4321",
-    rating: 4.6,
-    reviewsCount: 89,
-    googleUrl: "https://google.com/maps",
-    status: "em_contato",
-    isFavorite: false,
-    isSaved: true,
-    notes: [
-      { id: "note-2", text: "Apresentado o diagnóstico de velocidade de 6.2 segundos. Dra. Sandra agendou call de demonstração para quinta às 14h.", date: "26/05/2026, 09:45" }
-    ],
-    tags: ["Site Lento", "Agendado", "Médio Ticket"],
-    history: [
-      { id: "hist-4", text: "Lead importado automaticamente para o CRM.", date: "26/05/2026, 09:00" },
-      { id: "hist-5", text: "Status alterado de 'Novo' para 'Em contato'.", date: "26/05/2026, 09:30" },
-      { id: "hist-6", text: "Roteiro de vendas copiado para o WhatsApp.", date: "26/05/2026, 09:32" },
-      { id: "hist-7", text: "Nota interna adicionada sobre call agendada.", date: "26/05/2026, 09:45" }
-    ]
-  }
-];
-
 const mapScrapedItemsToLeads = (items: any[], cityShort: string): LeadOpportunity[] => {
   const urlSafeCity = cityShort.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "");
 
@@ -290,42 +212,42 @@ export const Dashboard: React.FC = () => {
   // Sidebar List Filters (e.g. status or favorite filter)
   const [crmFilter, setCrmFilter] = useState<"all" | "favs" | "novo" | "em_contato" | "fechado" | "perdido">("all");
 
-  // Load CRM leads from LocalStorage or initialize with mock data on mount
+  // Load CRM leads from LocalStorage segregated by active user session email
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (!session) {
         navigate("/auth");
+        return;
+      }
+
+      const email = session.user.email || "default_user";
+      const uName = session.user.user_metadata?.first_name || email.split("@")[0] || "Operador";
+      
+      setCurrentUser({
+        name: uName,
+        email: email,
+        usage: 0,
+        limit: 5,
+        plan: "Plano Gratuito"
+      });
+
+      // Load specific user's leads from database index
+      const userLeadsKey = `lr_crm_leads_${email}`;
+      const storedLeads = localStorage.getItem(userLeadsKey);
+      if (storedLeads) {
+        try {
+          const parsed = JSON.parse(storedLeads);
+          setLeads(parsed || []);
+          if (parsed && parsed.length > 0) {
+            setSelectedLead(parsed[0]);
+          }
+        } catch {
+          setLeads([]);
+        }
       } else {
-        setCurrentUser({
-          name: session.user.user_metadata?.first_name || session.user.email?.split("@")[0] || "Operador",
-          email: session.user.email,
-          usage: 0,
-          limit: 5,
-          plan: "Plano Gratuito"
-        });
+        setLeads([]);
       }
     });
-
-    // CRM Persist Load
-    const storedLeads = localStorage.getItem("lr_crm_leads");
-    if (storedLeads) {
-      try {
-        const parsed = JSON.parse(storedLeads);
-        if (parsed && parsed.length > 0) {
-          setLeads(parsed);
-          setSelectedLead(parsed[0]);
-        } else {
-          setLeads(initialMockLeads);
-          setSelectedLead(initialMockLeads[0]);
-        }
-      } catch {
-        setLeads(initialMockLeads);
-        setSelectedLead(initialMockLeads[0]);
-      }
-    } else {
-      setLeads(initialMockLeads);
-      setSelectedLead(initialMockLeads[0]);
-    }
 
     fetch("https://servicodados.ibge.gov.br/api/v1/localidades/municipios?ordenacao=nome")
       .then((res) => {
@@ -345,12 +267,13 @@ export const Dashboard: React.FC = () => {
       });
   }, [navigate]);
 
-  // Sync state changes with localStorage for persistent CRM state
+  // Sync state changes with localStorage for persistent CRM state per account
   useEffect(() => {
-    if (leads.length > 0) {
-      localStorage.setItem("lr_crm_leads", JSON.stringify(leads));
+    if (currentUser?.email) {
+      const userLeadsKey = `lr_crm_leads_${currentUser.email}`;
+      localStorage.setItem(userLeadsKey, JSON.stringify(leads));
     }
-  }, [leads]);
+  }, [leads, currentUser]);
 
   // Adjust defaults when changing tabs
   useEffect(() => {
@@ -1196,7 +1119,7 @@ export const Dashboard: React.FC = () => {
                         <p className="text-[10px] leading-relaxed font-sans">
                           {activeTab === "salvos" 
                             ? "Sua gestão de funil está vazia. Salve leads de auditoria para negociar aqui."
-                            : "A caixa de entrada de oportunidades está vazia. Rode scans para povoar o radar!"
+                            : "Nenhuma oportunidade disponível. Acesse o Dashboard Scan e ligue o radar!"
                           }
                         </p>
                       </div>
