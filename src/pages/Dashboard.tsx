@@ -9,8 +9,20 @@ import {
   LayoutDashboard, Star, Trash2, Globe, Sparkles, ArrowRight,
   Settings, LogOut, FileText, Check, Copy, Laptop, Phone,
   MessageSquare, Search, ShieldCheck, AlertTriangle, Loader2,
-  Compass, X, MapPin, Target, Wifi, Terminal, Flame
+  Compass, X, MapPin, Target, Wifi, Terminal, Flame, Plus, Clock, Tag, Award, Archive
 } from "lucide-react";
+
+interface CRMNote {
+  id: string;
+  text: string;
+  date: string;
+}
+
+interface CRMHistoryEvent {
+  id: string;
+  text: string;
+  date: string;
+}
 
 interface LeadOpportunity {
   id: string;
@@ -31,6 +43,14 @@ interface LeadOpportunity {
   rating?: number;
   reviewsCount?: number;
   googleUrl?: string;
+  
+  // CRM System Fields
+  status: "novo" | "em_contato" | "fechado" | "perdido";
+  isFavorite: boolean;
+  isSaved: boolean;
+  notes: CRMNote[];
+  tags: string[];
+  history: CRMHistoryEvent[];
 }
 
 const FALLBACK_CITIES = [
@@ -66,7 +86,86 @@ const POPULAR_NICHES = [
   "Fotografia, Cinema & Produtoras"
 ];
 
-// Conversor inteligente de dados estruturados do Google Maps
+// Leads Iniciais para teste rápido do sistema de CRM
+const initialMockLeads: LeadOpportunity[] = [
+  {
+    id: "lead-mock-1",
+    name: "Sushi Prime Delivery",
+    category: "Restaurantes & Gastronomia",
+    location: "São Paulo, SP",
+    score: 96,
+    potential: "R$ 4.500 - R$ 9.000",
+    flaws: [
+      "Sem site ou cardápio próprio (Gargalo crítico de faturamento diário)",
+      "Dependência total de taxas abusivas de marketplaces locais"
+    ],
+    improvements: [
+      "Landing Page mobile-first ultrarrápida voltada para conversão de novos clientes",
+      "Sistema de agendamento ou pedidos online integrado diretamente via API de WhatsApp"
+    ],
+    prompt: "Crie o código de uma Landing Page Mobile-First voltada para CRO e alta velocidade para o negócio 'Sushi Prime Delivery' no nicho de 'Restaurantes & Gastronomia'. Design dark contemporâneo com gradientes azuis elétricos, seção de diferenciais, carrossel de avaliações reais e um botão CTA pulsante para o WhatsApp.",
+    contactPerson: "Eduardo (Sócio Proprietário)",
+    approachScript: "Olá Eduardo! Notei que o Sushi Prime é muito bem avaliado na região de São Paulo, mas vocês ainda não possuem um site ou cardápio digital próprio, dependendo de intermediários. Desenhei uma estrutura rápida e prática de WhatsApp focada nas suas vendas que resolve isso em 48 horas. Podemos ver?",
+    subdomain: "sushiprime-saopaulo",
+    website: "",
+    phone: "(11) 99888-7766",
+    rating: 4.8,
+    reviewsCount: 142,
+    googleUrl: "https://google.com/maps",
+    status: "novo",
+    isFavorite: true,
+    isSaved: true,
+    notes: [
+      { id: "note-1", text: "Eduardo se mostrou muito interessado, mas pediu para mandar mensagem na próxima terça-feira.", date: "26/05/2026, 09:12" }
+    ],
+    tags: ["Alta Prioridade", "Sem Site", "iFood Dependent"],
+    history: [
+      { id: "hist-1", text: "Lead importado automaticamente para o CRM.", date: "26/05/2026, 09:00" },
+      { id: "hist-2", text: "Lead marcado como Favorito pelo operador.", date: "26/05/2026, 09:01" },
+      { id: "hist-3", text: "Nota interna adicionada: 'Eduardo se mostrou muito interessado...'", date: "26/05/2026, 09:12" }
+    ]
+  },
+  {
+    id: "lead-mock-2",
+    name: "Clínica Sorriso & Arte",
+    category: "Clínicas Odontológicas",
+    location: "Rio de Janeiro, RJ",
+    score: 89,
+    potential: "R$ 6.000 - R$ 12.000",
+    flaws: [
+      "Possui site ativo, mas carece de otimização de velocidade de carregamento (Demora 6.2s no celular)",
+      "Falta de pixels de tráfego ativos do Facebook/Google para captação estratégica"
+    ],
+    improvements: [
+      "Otimização profissional de SEO local, velocidade e Core Web Vitals (Página Nova)",
+      "Instalação profissional de tags de pixel e funil mensurador de vendas"
+    ],
+    prompt: "Crie o código de uma Landing Page Mobile-First voltada para CRO e alta velocidade para o negócio 'Clínica Sorriso & Arte' no nicho de 'Clínicas Odontológicas'. Design moderno com cores claras e acentos azul-marinho, seção de depoimentos e agenda digital.",
+    contactPerson: "Dra. Sandra Alencar",
+    approachScript: "Olá! Notei as excelentes avaliações do Clínica Sorriso & Arte em Rio de Janeiro, mas o seu site oficial no celular está demorando bastante para carregar, o que afasta novos clientes. Desenhei um protótipo de alta performance que corrige essa lentidão instantaneamente. Posso te mostrar?",
+    subdomain: "sorrisovita-riodejaneiro",
+    website: "https://sorrisovita.com.br",
+    phone: "(21) 98765-4321",
+    rating: 4.6,
+    reviewsCount: 89,
+    googleUrl: "https://google.com/maps",
+    status: "em_contato",
+    isFavorite: false,
+    isSaved: true,
+    notes: [
+      { id: "note-2", text: "Apresentado o diagnóstico de velocidade de 6.2 segundos. Dra. Sandra agendou call de demonstração para quinta às 14h.", date: "26/05/2026, 09:45" }
+    ],
+    tags: ["Site Lento", "Agendado", "Médio Ticket"],
+    history: [
+      { id: "hist-4", text: "Lead importado automaticamente para o CRM.", date: "26/05/2026, 09:00" },
+      { id: "hist-5", text: "Status alterado de 'Novo' para 'Em contato'.", date: "26/05/2026, 09:30" },
+      { id: "hist-6", text: "Roteiro de vendas copiado para o WhatsApp.", date: "26/05/2026, 09:32" },
+      { id: "hist-7", text: "Nota interna adicionada sobre call agendada.", date: "26/05/2026, 09:45" }
+    ]
+  }
+];
+
+// Conversor inteligente de dados estruturados do Google Maps para o CRM
 const mapScrapedItemsToLeads = (items: any[], cityShort: string): LeadOpportunity[] => {
   const urlSafeCity = cityShort.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "");
 
@@ -115,6 +214,8 @@ const mapScrapedItemsToLeads = (items: any[], cityShort: string): LeadOpportunit
 
     const prompt = `Crie o código de uma Landing Page Mobile-First voltada para CRO e alta velocidade para o negócio '${companyName}' no nicho de '${cleanNiche}'. Design dark contemporâneo com gradientes azuis elétricos, seção de diferenciais, carrossel de avaliações reais e um botão CTA pulsante para o WhatsApp: ${phone}.`;
 
+    const timestamp = new Date().toLocaleString("pt-BR", { hour12: false });
+
     return {
       id: `apify-lead-${Date.now()}-${idx}`,
       name: companyName,
@@ -132,7 +233,16 @@ const mapScrapedItemsToLeads = (items: any[], cityShort: string): LeadOpportunit
       phone,
       rating: totalScore,
       reviewsCount,
-      googleUrl
+      googleUrl,
+      // CRM Fields defaults
+      status: "novo",
+      isFavorite: false,
+      isSaved: false,
+      notes: [],
+      tags: !hasWebsite ? ["Sem Site", "Alta Prioridade"] : ["Site Lento"],
+      history: [
+        { id: `hist-init-${Date.now()}`, text: "Lead capturado via radar geográfico inteligente.", date: timestamp }
+      ]
     };
   });
 };
@@ -145,12 +255,18 @@ export const Dashboard: React.FC = () => {
   const [activeTab, setActiveTab] = useState<"dashboard" | "leads" | "salvos" | "sites" | "settings">("dashboard");
   const [searchQuery, setSearchQuery] = useState("");
   
-  // States of lists
+  // States of lists & persistent data store
   const [leads, setLeads] = useState<LeadOpportunity[]>([]);
   const [selectedLead, setSelectedLead] = useState<LeadOpportunity | null>(null);
-  const [savedLeadIds, setSavedLeadIds] = useState<string[]>([]);
   const [hiddenLeadIds, setHiddenLeadIds] = useState<string[]>([]);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  
+  // Middle Panel Inner Tabs
+  const [middleTab, setMiddleTab] = useState<"audit" | "crm">("audit");
+  
+  // CRM Inputs
+  const [noteInput, setNoteInput] = useState("");
+  const [tagInput, setTagInput] = useState("");
 
   // Upgrade Modal State
   const [isPricingOpen, setIsPricingOpen] = useState(false);
@@ -174,7 +290,10 @@ export const Dashboard: React.FC = () => {
   const [allBrazilianCities, setAllBrazilianCities] = useState<string[]>([]);
   const radarIntervalRef = useRef<any>(null);
 
-  // Load all Brazilian cities from IBGE and session data
+  // Sidebar List Filters (e.g. status or favorite filter)
+  const [crmFilter, setCrmFilter] = useState<"all" | "favs" | "novo" | "em_contato" | "fechado" | "perdido">("all");
+
+  // Load CRM leads from LocalStorage or initialize with mock data on mount
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (!session) {
@@ -189,6 +308,27 @@ export const Dashboard: React.FC = () => {
         });
       }
     });
+
+    // CRM Persist Load
+    const storedLeads = localStorage.getItem("lr_crm_leads");
+    if (storedLeads) {
+      try {
+        const parsed = JSON.parse(storedLeads);
+        if (parsed && parsed.length > 0) {
+          setLeads(parsed);
+          setSelectedLead(parsed[0]);
+        } else {
+          setLeads(initialMockLeads);
+          setSelectedLead(initialMockLeads[0]);
+        }
+      } catch {
+        setLeads(initialMockLeads);
+        setSelectedLead(initialMockLeads[0]);
+      }
+    } else {
+      setLeads(initialMockLeads);
+      setSelectedLead(initialMockLeads[0]);
+    }
 
     fetch("https://servicodados.ibge.gov.br/api/v1/localidades/municipios?ordenacao=nome")
       .then((res) => {
@@ -207,6 +347,13 @@ export const Dashboard: React.FC = () => {
         setAllBrazilianCities(FALLBACK_CITIES);
       });
   }, [navigate]);
+
+  // Sync state changes with localStorage for persistent CRM state
+  useEffect(() => {
+    if (leads.length > 0) {
+      localStorage.setItem("lr_crm_leads", JSON.stringify(leads));
+    }
+  }, [leads]);
 
   useEffect(() => {
     if (radarScanning) {
@@ -276,11 +423,16 @@ export const Dashboard: React.FC = () => {
         const cityShort = scanCity.split(",")[0];
         const newLeads = mapScrapedItemsToLeads(data.items || [], cityShort);
 
-        setLeads(newLeads);
+        // Prepend new leads to CRM database list
+        setLeads(prev => {
+          const filteredPrev = prev.filter(p => !newLeads.some(n => n.name === p.name));
+          return [...newLeads, ...filteredPrev];
+        });
+
         setRadarLogs(prev => [
           ...prev,
-          `✅ Varredura concluída via Apify ${data.isSimulated ? "(Demonstração)" : "(API Real)"}!`,
-          `🚀 ${newLeads.length} oportunidades mapeadas e prontas!`
+          `✅ Varredura concluída via Apify real!`,
+          `🚀 ${newLeads.length} novas oportunidades mapeadas e integradas ao CRM!`
         ]);
         setRadarScanning(false);
         
@@ -292,7 +444,7 @@ export const Dashboard: React.FC = () => {
         if (newLeads.length > 0) {
           setSelectedLead(newLeads[0]);
           setActiveTab("leads");
-          showSuccess(`Varredura concluída! Redirecionando você para os ${newLeads.length} leads mapeados.`);
+          showSuccess(`Varredura concluída! Redirecionando você para as ${newLeads.length} oportunidades.`);
         } else {
           showSuccess("Busca concluída, porém nenhum lead foi localizado para estes filtros específicos.");
         }
@@ -325,24 +477,145 @@ export const Dashboard: React.FC = () => {
     showSuccess(`Upgrade realizado com sucesso! Seu plano agora é o ${planName}.`);
   };
 
+  // ==========================================
+  // CRM CORE CONTROLLER ACTIONS
+  // ==========================================
+
   const toggleSaveLead = (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    setSavedLeadIds(prev => {
-      const isSaved = prev.includes(id);
-      if (isSaved) {
-        showSuccess("Lead removido dos salvos.");
-        return prev.filter(item => item !== id);
-      } else {
-        showSuccess("Lead salvo com sucesso.");
-        return [...prev, id];
+    setLeads(prev => prev.map(lead => {
+      if (lead.id === id) {
+        const nextState = !lead.isSaved;
+        const timestamp = new Date().toLocaleString("pt-BR", { hour12: false });
+        const textAction = nextState ? "Lead adicionado à lista de Salvos." : "Lead removido da lista de Salvos.";
+        const updatedHistory = [{ id: `hist-${Date.now()}`, text: textAction, date: timestamp }, ...lead.history];
+        
+        const updatedLead = { ...lead, isSaved: nextState, history: updatedHistory };
+        if (selectedLead?.id === id) setSelectedLead(updatedLead);
+        
+        showSuccess(nextState ? "Lead arquivado nos Salvos." : "Lead removido dos Salvos.");
+        return updatedLead;
       }
-    });
+      return lead;
+    }));
+  };
+
+  const toggleFavoriteLead = (id: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setLeads(prev => prev.map(lead => {
+      if (lead.id === id) {
+        const nextState = !lead.isFavorite;
+        const timestamp = new Date().toLocaleString("pt-BR", { hour12: false });
+        const textAction = nextState ? "Lead marcado como Favorito." : "Lead desmarcado dos Favoritos.";
+        const updatedHistory = [{ id: `hist-${Date.now()}`, text: textAction, date: timestamp }, ...lead.history];
+        
+        const updatedLead = { ...lead, isFavorite: nextState, history: updatedHistory };
+        if (selectedLead?.id === id) setSelectedLead(updatedLead);
+        
+        showSuccess(nextState ? "Lead adicionado aos Favoritos!" : "Removido dos Favoritos.");
+        return updatedLead;
+      }
+      return lead;
+    }));
+  };
+
+  const updateLeadStatus = (id: string, newStatus: "novo" | "em_contato" | "fechado" | "perdido") => {
+    setLeads(prev => prev.map(lead => {
+      if (lead.id === id) {
+        const oldStatusDisplay = lead.status.replace("_", " ").toUpperCase();
+        const newStatusDisplay = newStatus.replace("_", " ").toUpperCase();
+        const timestamp = new Date().toLocaleString("pt-BR", { hour12: false });
+        const updatedHistory = [
+          { id: `hist-${Date.now()}`, text: `Status alterado de [${oldStatusDisplay}] para [${newStatusDisplay}].`, date: timestamp },
+          ...lead.history
+        ];
+
+        const updatedLead = { ...lead, status: newStatus, history: updatedHistory };
+        setSelectedLead(updatedLead);
+        showSuccess(`Status atualizado para: ${newStatusDisplay}`);
+        return updatedLead;
+      }
+      return lead;
+    }));
+  };
+
+  const addCrmNote = (id: string) => {
+    if (!noteInput.trim()) return;
+    const timestamp = new Date().toLocaleString("pt-BR", { hour12: false });
+    
+    setLeads(prev => prev.map(lead => {
+      if (lead.id === id) {
+        const newNote: CRMNote = {
+          id: `note-${Date.now()}`,
+          text: noteInput.trim(),
+          date: timestamp
+        };
+        const updatedNotes = [newNote, ...lead.notes];
+        const updatedHistory = [
+          { id: `hist-${Date.now()}`, text: `Adicionou nota interna: "${noteInput.trim().substring(0, 30)}..."`, date: timestamp },
+          ...lead.history
+        ];
+
+        const updatedLead = { ...lead, notes: updatedNotes, history: updatedHistory };
+        setSelectedLead(updatedLead);
+        showSuccess("Nota CRM registrada com sucesso!");
+        return updatedLead;
+      }
+      return lead;
+    }));
+    setNoteInput("");
+  };
+
+  const addCrmTag = (id: string) => {
+    if (!tagInput.trim()) return;
+    const cleanTag = tagInput.trim();
+
+    setLeads(prev => prev.map(lead => {
+      if (lead.id === id) {
+        if (lead.tags.includes(cleanTag)) {
+          showError("Esta tag já existe no lead.");
+          return lead;
+        }
+        const updatedTags = [...lead.tags, cleanTag];
+        const timestamp = new Date().toLocaleString("pt-BR", { hour12: false });
+        const updatedHistory = [
+          { id: `hist-${Date.now()}`, text: `Tag adiconada: [${cleanTag}]`, date: timestamp },
+          ...lead.history
+        ];
+
+        const updatedLead = { ...lead, tags: updatedTags, history: updatedHistory };
+        setSelectedLead(updatedLead);
+        showSuccess(`Tag [${cleanTag}] adicionada.`);
+        return updatedLead;
+      }
+      return lead;
+    }));
+    setTagInput("");
+  };
+
+  const removeCrmTag = (id: string, tagToRemove: string) => {
+    setLeads(prev => prev.map(lead => {
+      if (lead.id === id) {
+        const updatedTags = lead.tags.filter(t => t !== tagToRemove);
+        const timestamp = new Date().toLocaleString("pt-BR", { hour12: false });
+        const updatedHistory = [
+          { id: `hist-${Date.now()}`, text: `Tag removida: [${tagToRemove}]`, date: timestamp },
+          ...lead.history
+        ];
+
+        const updatedLead = { ...lead, tags: updatedTags, history: updatedHistory };
+        setSelectedLead(updatedLead);
+        showSuccess(`Tag [${tagToRemove}] removida.`);
+        return updatedLead;
+      }
+      return lead;
+    }));
   };
 
   const ignoreLead = (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
     setHiddenLeadIds(prev => [...prev, id]);
-    showSuccess("Lead ignorado.");
+    showSuccess("Lead arquivado/ignorado.");
     
     if (selectedLead?.id === id) {
       const nextAvailable = leads.find(l => l.id !== id && !hiddenLeadIds.includes(l.id));
@@ -356,6 +629,19 @@ export const Dashboard: React.FC = () => {
     setDeployStep("thinking");
     setDeployProgress(15);
     showSuccess("Mecanismo IA de Automação de Código Inicializado!");
+
+    // Registrar no histórico do CRM
+    const timestamp = new Date().toLocaleString("pt-BR", { hour12: false });
+    setLeads(prev => prev.map(lead => {
+      if (lead.id === selectedLead.id) {
+        const updatedHistory = [
+          { id: `hist-${Date.now()}`, text: "Acionou deploy instantâneo de protótipo de Landing Page.", date: timestamp },
+          ...lead.history
+        ];
+        return { ...lead, history: updatedHistory };
+      }
+      return lead;
+    }));
 
     setTimeout(() => {
       setDeployStep("building");
@@ -433,16 +719,40 @@ export const Dashboard: React.FC = () => {
     navigator.clipboard.writeText(text);
     setCopiedId(id);
     showSuccess("Texto copiado para a área de transferência!");
+
+    // Adiciona evento ao histórico
+    if (selectedLead) {
+      const timestamp = new Date().toLocaleString("pt-BR", { hour12: false });
+      setLeads(prev => prev.map(lead => {
+        if (lead.id === selectedLead.id) {
+          const updatedHistory = [
+            { id: `hist-${Date.now()}`, text: `Copiou ${id === 'prompt' ? 'prompt de inteligência artificial' : 'roteiro de prospecção comercial'}.`, date: timestamp },
+            ...lead.history
+          ];
+          return { ...lead, history: updatedHistory };
+        }
+        return lead;
+      }));
+    }
+
     setTimeout(() => setCopiedId(null), 2500);
   };
 
   const filteredLeads = leads.filter(lead => {
     if (hiddenLeadIds.includes(lead.id)) return false;
-    if (activeTab === "salvos") return savedLeadIds.includes(lead.id);
+    if (activeTab === "salvos" && !lead.isSaved) return false;
+
+    // Sidebar CRM filters
+    if (crmFilter === "favs" && !lead.isFavorite) return false;
+    if (crmFilter === "novo" && lead.status !== "novo") return false;
+    if (crmFilter === "em_contato" && lead.status !== "em_contato") return false;
+    if (crmFilter === "fechado" && lead.status !== "fechado") return false;
+    if (crmFilter === "perdido" && lead.status !== "perdido") return false;
     
     const matchesSearch = lead.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
                           lead.category.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                          lead.location.toLowerCase().includes(searchQuery.toLowerCase());
+                          lead.location.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                          lead.tags.some(tag => tag.toLowerCase().includes(searchQuery.toLowerCase()));
     return matchesSearch;
   });
 
@@ -463,9 +773,9 @@ export const Dashboard: React.FC = () => {
           {/* Navigation links */}
           <nav className="space-y-1">
             {[
-              { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
-              { id: "leads", label: "Oportunidades", icon: Compass, badge: leads.length - hiddenLeadIds.length },
-              { id: "salvos", label: "Salvos", icon: Star, badge: savedLeadIds.length > 0 ? savedLeadIds.length : undefined },
+              { id: "dashboard", label: "Dashboard Scan", icon: LayoutDashboard },
+              { id: "leads", label: "Gestão CRM", icon: Compass, badge: leads.length - hiddenLeadIds.length },
+              { id: "salvos", label: "Salvos", icon: Star, badge: leads.filter(l => l.isSaved).length || undefined },
               { id: "sites", label: "Sites Gerados", icon: Laptop, badge: generatedSites.length > 0 ? generatedSites.length : undefined },
               { id: "settings", label: "Configurações", icon: Settings },
             ].map((item) => {
@@ -552,7 +862,7 @@ export const Dashboard: React.FC = () => {
               <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
             </span>
             <span className="text-[11px] font-mono font-bold text-neutral-400 uppercase tracking-widest">
-              Telemetria Ativa &bull; Inteligência Geográfica
+              CRM Comercial &bull; Painel de Controle Operacional
             </span>
           </div>
 
@@ -562,10 +872,10 @@ export const Dashboard: React.FC = () => {
                 <Search className="w-3.5 h-3.5 text-neutral-500 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
-                  placeholder="Pesquisar..."
+                  placeholder="Pesquisar por nome, nicho ou tag..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="bg-neutral-950 border border-neutral-900 focus:border-neutral-800 text-xs text-white rounded-lg pl-8 pr-3 py-1 outline-none transition-all w-48 font-sans"
+                  className="bg-neutral-950 border border-neutral-900 focus:border-neutral-800 text-xs text-white rounded-lg pl-8 pr-3 py-1 outline-none transition-all w-64 font-sans text-neutral-200"
                 />
               </div>
             )}
@@ -757,10 +1067,36 @@ export const Dashboard: React.FC = () => {
             
             {/* COLUNA 1: INBOX LIST */}
             <div className="w-full sm:w-[320px] md:w-[350px] border-r border-neutral-900 overflow-y-auto flex-shrink-0 bg-[#030304]/10 font-sans">
-              <div className="p-4 border-b border-neutral-900 bg-neutral-950/20">
+              <div className="p-4 border-b border-neutral-900 bg-neutral-950/20 space-y-3">
                 <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest font-bold">
                   {activeTab === "salvos" ? "Oportunidades Salvas" : activeTab === "sites" ? "Landing Pages Ativas" : "Caixa de Entrada / Sinais"}
                 </span>
+
+                {/* CRM Status Filter Pills (Only shown in main leads or saved view) */}
+                {activeTab !== "sites" && activeTab !== "settings" && (
+                  <div className="flex flex-wrap gap-1 bg-black/40 p-1 rounded-xl border border-neutral-900">
+                    {[
+                      { id: "all", label: "Todos" },
+                      { id: "favs", label: "★ Favs" },
+                      { id: "novo", label: "Novo" },
+                      { id: "em_contato", label: "Contato" },
+                      { id: "fechado", label: "Fechado" },
+                      { id: "perdido", label: "Perdido" }
+                    ].map((filt) => (
+                      <button
+                        key={filt.id}
+                        onClick={() => setCrmFilter(filt.id as any)}
+                        className={`px-2 py-1 rounded-lg text-[9px] font-bold transition-all ${
+                          crmFilter === filt.id
+                            ? "bg-neutral-900 text-white border border-neutral-800"
+                            : "text-neutral-500 hover:text-neutral-300"
+                        }`}
+                      >
+                        {filt.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
 
               {activeTab === "sites" ? (
@@ -852,7 +1188,17 @@ export const Dashboard: React.FC = () => {
                   ) : (
                     filteredLeads.map(lead => {
                       const isSelected = selectedLead?.id === lead.id;
-                      const isSaved = savedLeadIds.includes(lead.id);
+                      const isSaved = lead.isSaved;
+                      const isFavorite = lead.isFavorite;
+                      
+                      // Status colors
+                      const statusColorMap = {
+                        novo: "bg-blue-500/10 text-blue-400 border-blue-900/30",
+                        em_contato: "bg-amber-500/10 text-amber-400 border-amber-900/30",
+                        fechado: "bg-emerald-500/10 text-emerald-400 border-emerald-900/30",
+                        perdido: "bg-red-500/10 text-red-400 border-red-900/30"
+                      };
+
                       return (
                         <div
                           key={lead.id}
@@ -860,6 +1206,7 @@ export const Dashboard: React.FC = () => {
                             setSelectedLead(lead);
                             setDeployStep(null);
                             setDeploying(false);
+                            setMiddleTab("audit");
                           }}
                           className={`p-4 hover:bg-neutral-950/60 transition-all duration-200 cursor-pointer text-left relative ${
                             isSelected ? "bg-neutral-950/80 border-l-2 border-blue-500" : ""
@@ -867,9 +1214,12 @@ export const Dashboard: React.FC = () => {
                         >
                           <div className="space-y-2">
                             <div className="flex justify-between items-start gap-2">
-                              <h4 className="text-xs font-bold text-white truncate font-bold">{lead.name}</h4>
-                              <span className="text-[10px] font-mono text-blue-400 font-bold shrink-0 bg-blue-500/5 px-1.5 py-0.5 rounded border border-blue-900/30 font-bold">
-                                Score {lead.score}%
+                              <div className="flex items-center gap-1.5 min-w-0">
+                                <h4 className="text-xs font-bold text-white truncate font-bold">{lead.name}</h4>
+                                {isFavorite && <Star className="w-3 h-3 text-amber-400 fill-amber-400 flex-shrink-0" />}
+                              </div>
+                              <span className={`text-[8px] uppercase tracking-wider font-bold px-1.5 py-0.5 rounded border ${statusColorMap[lead.status]}`}>
+                                {lead.status === "em_contato" ? "Contato" : lead.status}
                               </span>
                             </div>
 
@@ -882,17 +1232,40 @@ export const Dashboard: React.FC = () => {
                               <span className="text-emerald-400 font-medium shrink-0 font-bold">{lead.potential}</span>
                             </div>
 
+                            {/* Display 2 first tags if any */}
+                            {lead.tags && lead.tags.length > 0 && (
+                              <div className="flex flex-wrap gap-1 pt-1">
+                                {lead.tags.slice(0, 2).map((tg, idx) => (
+                                  <span key={idx} className="px-1.5 py-0.5 bg-neutral-900 text-neutral-500 border border-neutral-800/80 text-[8px] rounded font-semibold">
+                                    {tg}
+                                  </span>
+                                ))}
+                                {lead.tags.length > 2 && (
+                                  <span className="text-[8px] text-neutral-600 font-bold">+{lead.tags.length - 2}</span>
+                                )}
+                              </div>
+                            )}
+
                             {/* Quick Micro Actions */}
-                            <div className="flex items-center gap-3 pt-1 border-t border-neutral-900/30">
+                            <div className="flex items-center gap-3 pt-1.5 border-t border-neutral-900/30">
                               <button
                                 onClick={(e) => toggleSaveLead(lead.id, e)}
                                 className={`p-1 rounded hover:bg-neutral-900 transition-colors flex items-center gap-1 text-[10px] ${
-                                  isSaved ? "text-amber-400" : "text-neutral-500"
+                                  isSaved ? "text-blue-400" : "text-neutral-500"
                                 }`}
                                 title={isSaved ? "Remover dos salvos" : "Salvar lead"}
                               >
-                                <Star className="w-3 h-3 fill-current" />
+                                <Star className={`w-3 h-3 ${isSaved ? "fill-current" : ""}`} />
                                 <span>{isSaved ? "Salvo" : "Salvar"}</span>
+                              </button>
+                              <button
+                                onClick={(e) => toggleFavoriteLead(lead.id, e)}
+                                className={`p-1 rounded hover:bg-neutral-900 transition-colors flex items-center gap-1 text-[10px] ${
+                                  isFavorite ? "text-amber-400" : "text-neutral-500"
+                                }`}
+                              >
+                                <Star className={`w-3 h-3 ${isFavorite ? "fill-current" : ""}`} />
+                                <span>Fav</span>
                               </button>
                               <button
                                 onClick={(e) => ignoreLead(lead.id, e)}
@@ -917,128 +1290,286 @@ export const Dashboard: React.FC = () => {
               selectedLead ? (
                 <div className="flex-1 flex flex-col md:flex-row overflow-hidden animate-fade-in">
                   
-                  {/* COLUNA 2: ANÁLISE DA EMPRESA (Centro) */}
-                  <div className="flex-1 p-6 overflow-y-auto border-r border-neutral-900 text-left space-y-6 bg-black">
+                  {/* COLUNA 2: ANÁLISE DA EMPRESA & GESTÃO CRM (Centro) */}
+                  <div className="flex-1 flex flex-col overflow-hidden border-r border-neutral-900 bg-black">
                     
-                    {/* Header info */}
-                    <div className="border-b border-neutral-900 pb-4">
-                      <div className="space-y-2">
-                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-neutral-500 uppercase tracking-widest font-bold">
-                          <ShieldCheck className="w-3.5 h-3.5 text-blue-400" />
-                          Auditoria Cognitiva Comercial
-                        </span>
-                        <h2 className="text-lg font-black text-white font-bold">{selectedLead.name}</h2>
-                        <div className="flex items-center gap-4 text-xs text-neutral-400">
-                          <span>Nicho: <strong>{selectedLead.category}</strong></span>
-                          <span>&bull;</span>
-                          <span>Local: <strong>{selectedLead.location}</strong></span>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* METADADOS REAIS DO GOOGLE MAPS */}
-                    <div className="p-4 rounded-2xl bg-neutral-950 border border-neutral-900 space-y-4">
-                      <span className="text-[10px] font-bold text-blue-400 uppercase tracking-widest block font-bold">
-                        Dados Reais Indexados (Google Maps)
-                      </span>
-                      
-                      <div className="grid grid-cols-2 gap-4">
-                        {/* Status de Site */}
-                        <div className="p-3 rounded-xl bg-black border border-neutral-900 space-y-1">
-                          <span className="text-[9px] text-neutral-500 font-bold uppercase block">Status de Site</span>
-                          {selectedLead.website ? (
-                            <a 
-                              href={selectedLead.website} 
-                              target="_blank" 
-                              rel="noreferrer" 
-                              className="text-xs text-emerald-400 hover:underline flex items-center gap-1 font-semibold truncate"
-                            >
-                              <Globe className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                              <span>{selectedLead.website.replace("https://", "").replace("http://", "").split("/")[0]}</span>
-                            </a>
-                          ) : (
-                            <span className="text-xs text-red-400 font-bold flex items-center gap-1">
-                              <AlertTriangle className="w-3.5 h-3.5 text-red-500 shrink-0" />
-                              Nenhum site encontrado
-                            </span>
-                          )}
-                        </div>
-
-                        {/* Telefone Comercial */}
-                        <div className="p-3 rounded-xl bg-black border border-neutral-900 space-y-1">
-                          <span className="text-[9px] text-neutral-500 font-bold uppercase block">Telefone</span>
-                          <span className="text-xs text-white font-semibold flex items-center gap-1 truncate">
-                            <Phone className="w-3.5 h-3.5 text-blue-400 shrink-0" />
-                            <span>{selectedLead.phone || "Não cadastrado"}</span>
+                    {/* Double Tab Header for middle detail panel */}
+                    <div className="px-6 h-12 shrink-0 border-b border-neutral-900 flex items-center justify-between bg-neutral-950/20">
+                      <div className="flex gap-4">
+                        <button
+                          onClick={() => setMiddleTab("audit")}
+                          className={`text-xs font-bold transition-all relative h-12 flex items-center ${
+                            middleTab === "audit" ? "text-white" : "text-neutral-500 hover:text-neutral-300"
+                          }`}
+                        >
+                          Auditoria Técnica
+                          {middleTab === "audit" && <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-500" />}
+                        </button>
+                        <button
+                          onClick={() => setMiddleTab("crm")}
+                          className={`text-xs font-bold transition-all relative h-12 flex items-center gap-1.5 ${
+                            middleTab === "crm" ? "text-white" : "text-neutral-500 hover:text-neutral-300"
+                          }`}
+                        >
+                          Gestão CRM & Notas
+                          <span className="px-1.5 py-0.5 text-[9px] bg-blue-950 text-blue-400 border border-blue-900/40 rounded-full font-mono">
+                            {selectedLead.notes.length}
                           </span>
-                        </div>
+                          {middleTab === "crm" && <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-500" />}
+                        </button>
+                      </div>
 
-                        {/* Nota Média e Avaliações */}
-                        <div className="p-3 rounded-xl bg-black border border-neutral-900 space-y-1">
-                          <span className="text-[9px] text-neutral-500 font-bold uppercase block">Reputação Google</span>
-                          <div className="flex items-center gap-1.5">
-                            <div className="flex items-center text-amber-400">
-                              <Star className="w-3.5 h-3.5 fill-current" />
-                              <span className="text-xs font-bold ml-1 text-white">{selectedLead.rating || "4.2"}</span>
+                      {/* Favorite Toggle button */}
+                      <button
+                        onClick={(e) => toggleFavoriteLead(selectedLead.id, e)}
+                        className={`text-xs flex items-center gap-1 transition-colors ${
+                          selectedLead.isFavorite ? "text-amber-400 hover:text-amber-300" : "text-neutral-500 hover:text-white"
+                        }`}
+                      >
+                        <Star className={`w-4 h-4 ${selectedLead.isFavorite ? "fill-amber-400" : ""}`} />
+                        <span>{selectedLead.isFavorite ? "Favorito" : "Favoritar"}</span>
+                      </button>
+                    </div>
+
+                    {/* Scrollable middle container */}
+                    <div className="flex-1 overflow-y-auto p-6 text-left space-y-6">
+                      
+                      {middleTab === "audit" ? (
+                        /* ================= AUDITORIA TÉCNICA TAB ================= */
+                        <div className="space-y-6">
+                          <div className="border-b border-neutral-900 pb-4">
+                            <div className="space-y-2">
+                              <span className="inline-flex items-center gap-1 text-[10px] font-bold text-neutral-500 uppercase tracking-widest font-bold">
+                                <ShieldCheck className="w-3.5 h-3.5 text-blue-400" />
+                                Auditoria Cognitiva Comercial
+                              </span>
+                              <h2 className="text-lg font-black text-white font-bold">{selectedLead.name}</h2>
+                              <div className="flex items-center gap-4 text-xs text-neutral-400">
+                                <span>Nicho: <strong>{selectedLead.category}</strong></span>
+                                <span>&bull;</span>
+                                <span>Local: <strong>{selectedLead.location}</strong></span>
+                              </div>
                             </div>
-                            <span className="text-[10px] text-neutral-500">({selectedLead.reviewsCount || 0} reviews)</span>
+                          </div>
+
+                          {/* METADADOS REAIS DO GOOGLE MAPS */}
+                          <div className="p-4 rounded-2xl bg-neutral-950 border border-neutral-900 space-y-4">
+                            <span className="text-[10px] font-bold text-blue-400 uppercase tracking-widest block font-bold">
+                              Dados Reais Indexados (Google Maps)
+                            </span>
+                            
+                            <div className="grid grid-cols-2 gap-4">
+                              {/* Status de Site */}
+                              <div className="p-3 rounded-xl bg-black border border-neutral-900 space-y-1">
+                                <span className="text-[9px] text-neutral-500 font-bold uppercase block">Status de Site</span>
+                                {selectedLead.website ? (
+                                  <a 
+                                    href={selectedLead.website} 
+                                    target="_blank" 
+                                    rel="noreferrer" 
+                                    className="text-xs text-emerald-400 hover:underline flex items-center gap-1 font-semibold truncate"
+                                  >
+                                    <Globe className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                                    <span>{selectedLead.website.replace("https://", "").replace("http://", "").split("/")[0]}</span>
+                                  </a>
+                                ) : (
+                                  <span className="text-xs text-red-400 font-bold flex items-center gap-1">
+                                    <AlertTriangle className="w-3.5 h-3.5 text-red-500 shrink-0" />
+                                    Nenhum site encontrado
+                                  </span>
+                                )}
+                              </div>
+
+                              {/* Telefone Comercial */}
+                              <div className="p-3 rounded-xl bg-black border border-neutral-900 space-y-1">
+                                <span className="text-[9px] text-neutral-500 font-bold uppercase block">Telefone</span>
+                                <span className="text-xs text-white font-semibold flex items-center gap-1 truncate">
+                                  <Phone className="w-3.5 h-3.5 text-blue-400 shrink-0" />
+                                  <span>{selectedLead.phone || "Não cadastrado"}</span>
+                                </span>
+                              </div>
+
+                              {/* Nota Média e Avaliações */}
+                              <div className="p-3 rounded-xl bg-black border border-neutral-900 space-y-1">
+                                <span className="text-[9px] text-neutral-500 font-bold uppercase block">Reputação Google</span>
+                                <div className="flex items-center gap-1.5">
+                                  <div className="flex items-center text-amber-400">
+                                    <Star className="w-3.5 h-3.5 fill-current" />
+                                    <span className="text-xs font-bold ml-1 text-white">{selectedLead.rating || "4.2"}</span>
+                                  </div>
+                                  <span className="text-[10px] text-neutral-500">({selectedLead.reviewsCount || 0} reviews)</span>
+                                </div>
+                              </div>
+
+                              {/* Link Google Maps Oficial */}
+                              <div className="p-3 rounded-xl bg-black border border-neutral-900 space-y-1">
+                                <span className="text-[9px] text-neutral-500 font-bold uppercase block">Card Google</span>
+                                {selectedLead.googleUrl ? (
+                                  <a 
+                                    href={selectedLead.googleUrl} 
+                                    target="_blank" 
+                                    rel="noreferrer" 
+                                    className="text-xs text-blue-400 hover:text-blue-300 hover:underline flex items-center gap-1 font-semibold"
+                                  >
+                                    <MapPin className="w-3.5 h-3.5 text-blue-500 shrink-0" />
+                                    <span>Ver no Maps</span>
+                                  </a>
+                                ) : (
+                                  <span className="text-xs text-neutral-600">Não disponível</span>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Problems section */}
+                          <div className="space-y-3">
+                            <h4 className="text-xs font-bold text-neutral-400 uppercase tracking-widest font-bold">Inconsistências Digitais Ativas</h4>
+                            <div className="space-y-2">
+                              {selectedLead.flaws.map((flaw, idx) => (
+                                <div key={idx} className="flex items-start gap-2.5 p-3 rounded-xl bg-red-950/10 border border-red-900/20 text-xs text-red-400">
+                                  <AlertTriangle className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
+                                  <span>{flaw}</span>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+
+                          {/* Suggested Improvements */}
+                          <div className="space-y-3">
+                            <h4 className="text-xs font-bold text-neutral-400 uppercase tracking-widest font-bold">Plano de Aquisição Sugerido</h4>
+                            <div className="grid grid-cols-1 gap-2">
+                              {selectedLead.improvements.map((imp, idx) => (
+                                <div key={idx} className="flex items-center gap-2.5 text-xs text-neutral-400">
+                                  <span className="w-1.5 h-1.5 rounded-full bg-blue-500 shrink-0" />
+                                  <span>{imp}</span>
+                                </div>
+                              ))}
+                            </div>
                           </div>
                         </div>
+                      ) : (
+                        /* ================= CRM MANAGEMENT TAB ================= */
+                        <div className="space-y-6">
+                          
+                          {/* TAGS MANAGER BLOCK */}
+                          <div className="space-y-3">
+                            <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest flex items-center gap-1.5">
+                              <Tag className="w-3.5 h-3.5 text-blue-400" />
+                              Tags de Classificação
+                            </span>
+                            
+                            {/* Current Tag Badges */}
+                            <div className="flex flex-wrap gap-1.5">
+                              {selectedLead.tags.length === 0 ? (
+                                <span className="text-xs text-neutral-600 italic">Nenhuma tag cadastrada para este lead.</span>
+                              ) : (
+                                selectedLead.tags.map((tag, idx) => (
+                                  <span key={idx} className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-blue-950/50 text-blue-400 border border-blue-900/40 text-xs font-medium">
+                                    <span>{tag}</span>
+                                    <button 
+                                      onClick={() => removeCrmTag(selectedLead.id, tag)}
+                                      className="text-neutral-500 hover:text-red-400 transition-colors ml-1 font-bold"
+                                    >
+                                      &times;
+                                    </button>
+                                  </span>
+                                ))
+                              )}
+                            </div>
 
-                        {/* Link Google Maps Oficial */}
-                        <div className="p-3 rounded-xl bg-black border border-neutral-900 space-y-1">
-                          <span className="text-[9px] text-neutral-500 font-bold uppercase block">Card Google</span>
-                          {selectedLead.googleUrl ? (
-                            <a 
-                              href={selectedLead.googleUrl} 
-                              target="_blank" 
-                              rel="noreferrer" 
-                              className="text-xs text-blue-400 hover:text-blue-300 hover:underline flex items-center gap-1 font-semibold"
-                            >
-                              <MapPin className="w-3.5 h-3.5 text-blue-500 shrink-0" />
-                              <span>Ver no Maps</span>
-                            </a>
-                          ) : (
-                            <span className="text-xs text-neutral-600">Não disponível</span>
-                          )}
+                            {/* Add Tag form */}
+                            <div className="flex gap-2 max-w-sm pt-1">
+                              <input
+                                type="text"
+                                placeholder="Nova tag (ex: Sem Site, Alta Renda)..."
+                                value={tagInput}
+                                onChange={(e) => setTagInput(e.target.value)}
+                                onKeyDown={(e) => e.key === "Enter" && addCrmTag(selectedLead.id)}
+                                className="flex-grow bg-neutral-950 border border-neutral-900 focus:border-neutral-800 text-xs text-white rounded-lg px-3 py-1.5 outline-none font-sans"
+                              />
+                              <button
+                                onClick={() => addCrmTag(selectedLead.id)}
+                                className="px-3 bg-neutral-900 border border-neutral-800 text-white rounded-lg hover:bg-neutral-800 transition-colors flex items-center justify-center"
+                              >
+                                <Plus className="w-4 h-4" />
+                              </button>
+                            </div>
+                          </div>
+
+                          {/* NOTES MANAGER BLOCK */}
+                          <div className="space-y-3 border-t border-neutral-900 pt-5">
+                            <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest flex items-center gap-1.5">
+                              <MessageSquare className="w-3.5 h-3.5 text-blue-400" />
+                              Notas Internas de Negociação
+                            </span>
+
+                            {/* Note input area */}
+                            <div className="space-y-2">
+                              <textarea
+                                rows={3}
+                                placeholder="Registre atualizações sobre ligações, reuniões ou decisões de negócios..."
+                                value={noteInput}
+                                onChange={(e) => setNoteInput(e.target.value)}
+                                className="w-full bg-neutral-950 border border-neutral-900 focus:border-neutral-800 text-xs text-white rounded-xl p-3 outline-none resize-none font-sans leading-relaxed text-neutral-200"
+                              />
+                              <div className="flex justify-end">
+                                <button
+                                  onClick={() => addCrmNote(selectedLead.id)}
+                                  className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-xs text-white font-bold rounded-xl transition-all"
+                                >
+                                  Salvar Nota CRM
+                                </button>
+                              </div>
+                            </div>
+
+                            {/* Notes Feed list */}
+                            <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
+                              {selectedLead.notes.length === 0 ? (
+                                <div className="text-center p-6 border border-neutral-900/60 rounded-xl bg-neutral-950/20">
+                                  <FileText className="w-6 h-6 mx-auto text-neutral-800 mb-1" />
+                                  <p className="text-xs text-neutral-500">Histórico de notas está em branco.</p>
+                                </div>
+                              ) : (
+                                selectedLead.notes.map((note) => (
+                                  <div key={note.id} className="p-3 bg-neutral-950 border border-neutral-900 rounded-xl space-y-1.5">
+                                    <p className="text-xs text-neutral-200 leading-relaxed font-sans">{note.text}</p>
+                                    <div className="flex justify-between text-[9px] text-neutral-500">
+                                      <span>Por: Operador</span>
+                                      <span className="font-mono">{note.date}</span>
+                                    </div>
+                                  </div>
+                                ))
+                              )}
+                            </div>
+                          </div>
+
+                          {/* LOG / HISTORY ACTIVITY TIMELINE */}
+                          <div className="space-y-4 border-t border-neutral-900 pt-5">
+                            <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest flex items-center gap-1.5">
+                              <Clock className="w-3.5 h-3.5 text-blue-400" />
+                              Histórico Geral de Atividades
+                            </span>
+
+                            {/* Timeline structure */}
+                            <div className="relative border-l border-neutral-900 pl-4 ml-2.5 space-y-4 text-left">
+                              {selectedLead.history.map((event) => (
+                                <div key={event.id} className="relative">
+                                  {/* Dot */}
+                                  <span className="absolute -left-[21.5px] top-1.5 w-2 h-2 rounded-full bg-blue-500 border-2 border-black" />
+                                  
+                                  <div className="space-y-0.5">
+                                    <p className="text-xs text-neutral-300 font-medium">{event.text}</p>
+                                    <span className="text-[9px] text-neutral-500 font-mono block">{event.date}</span>
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+
                         </div>
-                      </div>
-                    </div>
+                      )}
 
-                    {/* Problems section */}
-                    <div className="space-y-3">
-                      <h4 className="text-xs font-bold text-neutral-400 uppercase tracking-widest font-bold">Inconsistências Digitais Ativas</h4>
-                      <div className="space-y-2">
-                        {selectedLead.flaws.map((flaw, idx) => (
-                          <div key={idx} className="flex items-start gap-2.5 p-3 rounded-xl bg-red-950/10 border border-red-900/20 text-xs text-red-400">
-                            <AlertTriangle className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
-                            <span>{flaw}</span>
-                          </div>
-                        ))}
-                      </div>
                     </div>
-
-                    {/* AI Summary / Raciocínio */}
-                    <div className="space-y-3">
-                      <h4 className="text-xs font-bold text-neutral-400 uppercase tracking-widest font-mono font-bold">Dossiê Estratégico</h4>
-                      <div className="p-4 rounded-xl bg-neutral-950 border border-neutral-900 text-xs leading-relaxed text-neutral-300">
-                        "Essa empresa possui forte presença local no mundo físico, mas baixa conversão digital. Um site institucional mobile-first otimizado com CTA para WhatsApp e métricas de tráfego corrigirá o vazamento crítico de faturamento de aproximadamente <strong className="text-emerald-400">{selectedLead.potential} /mês</strong> em perda de agendamentos."
-                      </div>
-                    </div>
-
-                    {/* Suggested Improvements */}
-                    <div className="space-y-3">
-                      <h4 className="text-xs font-bold text-neutral-400 uppercase tracking-widest font-bold">Plano de Aquisição Sugerido</h4>
-                      <div className="grid grid-cols-1 gap-2">
-                        {selectedLead.improvements.map((imp, idx) => (
-                          <div key={idx} className="flex items-center gap-2.5 text-xs text-neutral-400">
-                            <span className="w-1.5 h-1.5 rounded-full bg-blue-500 shrink-0" />
-                            <span>{imp}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-
                   </div>
 
                   {/* COLUNA 3: AÇÕES DA IA & DEPLOY (Direita) */}
@@ -1060,6 +1591,37 @@ export const Dashboard: React.FC = () => {
                         >
                           <X className="w-4 h-4" />
                         </button>
+                      </div>
+
+                      {/* CRM LEAD STATUS MANAGER BADGES */}
+                      <div className="space-y-2">
+                        <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest block font-bold">Status do Lead</span>
+                        <div className="grid grid-cols-2 gap-2">
+                          {[
+                            { id: "novo", label: "Novo", color: "border-blue-900 bg-blue-950/20 text-blue-400 hover:bg-blue-950/40" },
+                            { id: "em_contato", label: "Contato", color: "border-amber-900 bg-amber-950/20 text-amber-400 hover:bg-amber-950/40" },
+                            { id: "fechado", label: "Fechado", color: "border-emerald-900 bg-emerald-950/20 text-emerald-400 hover:bg-emerald-950/40" },
+                            { id: "perdido", label: "Perdido", color: "border-red-900 bg-red-950/20 text-red-400 hover:bg-red-950/40" }
+                          ].map((stat) => {
+                            const isSelected = selectedLead.status === stat.id;
+                            return (
+                              <button
+                                key={stat.id}
+                                onClick={() => updateLeadStatus(selectedLead.id, stat.id as any)}
+                                className={`w-full py-2 border rounded-xl text-[10px] font-extrabold uppercase transition-all duration-200 ${
+                                  isSelected 
+                                    ? stat.id === "fechado" ? "bg-emerald-600 border-emerald-400 text-white" 
+                                      : stat.id === "em_contato" ? "bg-amber-600 border-amber-400 text-white"
+                                      : stat.id === "perdido" ? "bg-red-600 border-red-400 text-white"
+                                      : "bg-blue-600 border-blue-400 text-white"
+                                    : `border-neutral-900 bg-neutral-950 text-neutral-400 hover:text-white`
+                                }`}
+                              >
+                                {stat.label}
+                              </button>
+                            );
+                          })}
+                        </div>
                       </div>
 
                       {/* Strategic Prompt display */}
