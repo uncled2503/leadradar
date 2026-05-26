@@ -37,14 +37,11 @@ interface LeadOpportunity {
   contactPerson: string;
   approachScript: string;
   subdomain: string;
-  // Dados estendidos vindos do Apify
   website?: string;
   phone?: string;
   rating?: number;
   reviewsCount?: number;
   googleUrl?: string;
-  
-  // CRM System Fields
   status: "novo" | "em_contato" | "fechado" | "perdido";
   isFavorite: boolean;
   isSaved: boolean;
@@ -177,7 +174,6 @@ export const Dashboard: React.FC = () => {
   // States of lists & persistent data store
   const [leads, setLeads] = useState<LeadOpportunity[]>([]);
   const [selectedLead, setSelectedLead] = useState<LeadOpportunity | null>(null);
-  const [hiddenLeadIds, setHiddenLeadIds] = useState<string[]>([]);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   
   // Middle Panel Inner Tabs
@@ -209,7 +205,7 @@ export const Dashboard: React.FC = () => {
   const [allBrazilianCities, setAllBrazilianCities] = useState<string[]>([]);
   const radarIntervalRef = useRef<any>(null);
 
-  // Sidebar List Filters (e.g. status or favorite filter)
+  // Sidebar List Filters
   const [crmFilter, setCrmFilter] = useState<"all" | "favs" | "novo" | "em_contato" | "fechado" | "perdido">("all");
 
   // Load CRM leads from LocalStorage segregated by active user session email
@@ -267,7 +263,7 @@ export const Dashboard: React.FC = () => {
       });
   }, [navigate]);
 
-  // Sync state changes with localStorage for persistent CRM state per account
+  // Sync state changes with localStorage for persistent CRM state per account (persists empty state too)
   useEffect(() => {
     if (currentUser?.email) {
       const userLeadsKey = `lr_crm_leads_${currentUser.email}`;
@@ -541,15 +537,21 @@ export const Dashboard: React.FC = () => {
     }));
   };
 
-  const ignoreLead = (id: string, e: React.MouseEvent) => {
+  // Excluir Lead Permanentemente do Estado e do Sincronizador de Contas
+  const deleteLead = (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    setHiddenLeadIds(prev => [...prev, id]);
-    showSuccess("Oportunidade arquivada.");
     
-    if (selectedLead?.id === id) {
-      const nextAvailable = leads.find(l => l.id !== id && !hiddenLeadIds.includes(l.id));
-      setSelectedLead(nextAvailable || null);
-    }
+    setLeads(prev => {
+      const updated = prev.filter(lead => lead.id !== id);
+      showSuccess("Lead excluído permanentemente do CRM.");
+      
+      // Ajusta o lead selecionado caso o lead deletado seja o ativo no painel de detalhes
+      if (selectedLead?.id === id) {
+        setSelectedLead(updated.length > 0 ? updated[0] : null);
+      }
+      
+      return updated;
+    });
   };
 
   const triggerInstantDeploy = () => {
@@ -668,8 +670,6 @@ export const Dashboard: React.FC = () => {
   };
 
   const filteredLeads = leads.filter(lead => {
-    if (hiddenLeadIds.includes(lead.id)) return false;
-    
     // ABA OPORTUNIDADES (leads): Mostra novos leads localizados
     if (activeTab === "leads" && lead.isSaved) return false;
     
@@ -708,7 +708,7 @@ export const Dashboard: React.FC = () => {
           <nav className="space-y-1">
             {[
               { id: "dashboard", label: "Dashboard Scan", icon: LayoutDashboard },
-              { id: "leads", label: "Oportunidades", icon: Compass, badge: leads.filter(l => !l.isSaved && !hiddenLeadIds.includes(l.id)).length || undefined },
+              { id: "leads", label: "Oportunidades", icon: Compass, badge: leads.filter(l => !l.isSaved).length || undefined },
               { id: "salvos", label: "Gestão CRM", icon: Star, badge: leads.filter(l => l.isSaved).length || undefined },
               { id: "sites", label: "Sites Gerados", icon: Laptop, badge: generatedSites.length > 0 ? generatedSites.length : undefined },
               { id: "settings", label: "Configurações", icon: Settings },
@@ -1006,7 +1006,7 @@ export const Dashboard: React.FC = () => {
                   {activeTab === "salvos" ? "Gestão CRM" : activeTab === "sites" ? "Landing Pages Ativas" : "Oportunidades de Vendas"}
                 </span>
 
-                {/* CRM Status Filter Pills (Only shown in main leads or saved view) */}
+                {/* CRM Status Filter Pills */}
                 {activeTab === "salvos" && (
                   <div className="flex flex-wrap gap-1 bg-black/40 p-1 rounded-xl border border-neutral-900">
                     {[
@@ -1116,10 +1116,10 @@ export const Dashboard: React.FC = () => {
                       <Compass className="w-10 h-10 mx-auto text-neutral-800 animate-pulse" />
                       <div className="space-y-1">
                         <p className="font-bold text-neutral-400">Nenhum lead disponível</p>
-                        <p className="text-[10px] leading-relaxed font-sans">
+                        <p className="text-[10px] leading-relaxed font-sans font-medium">
                           {activeTab === "salvos" 
                             ? "Sua gestão de funil está vazia. Salve leads de auditoria para negociar aqui."
-                            : "Nenhuma oportunidade disponível. Acesse o Dashboard Scan e ligue o radar!"
+                            : "A caixa de entrada de oportunidades está vazia. Rode scans para povoar o radar!"
                           }
                         </p>
                       </div>
@@ -1130,7 +1130,6 @@ export const Dashboard: React.FC = () => {
                       const isSaved = lead.isSaved;
                       const isFavorite = lead.isFavorite;
                       
-                      // Status colors
                       const statusColorMap = {
                         novo: "bg-blue-500/10 text-blue-400 border-blue-900/30",
                         em_contato: "bg-amber-500/10 text-amber-400 border-amber-900/30",
@@ -1146,7 +1145,7 @@ export const Dashboard: React.FC = () => {
                             setDeployStep(null);
                             setDeploying(false);
                           }}
-                          className={`p-4 hover:bg-neutral-950/60 transition-all duration-200 cursor-pointer text-left relative ${
+                          className={`p-4 hover:bg-neutral-950/60 transition-all duration-200 cursor-pointer text-left relative border-b border-neutral-900/40 ${
                             isSelected ? "bg-neutral-950/80 border-l-2 border-blue-500" : ""
                           }`}
                         >
@@ -1221,12 +1220,12 @@ export const Dashboard: React.FC = () => {
                               )}
 
                               <button
-                                onClick={(e) => ignoreLead(lead.id, e)}
+                                onClick={(e) => deleteLead(lead.id, e)}
                                 className="p-1 rounded hover:bg-neutral-900 text-neutral-500 hover:text-red-400 transition-colors flex items-center gap-1 text-[10px]"
-                                title="Ignorar lead"
+                                title="Excluir lead permanentemente"
                               >
                                 <Trash2 className="w-3 h-3" />
-                                <span>Ignorar</span>
+                                <span>Excluir</span>
                               </button>
                             </div>
                           </div>
