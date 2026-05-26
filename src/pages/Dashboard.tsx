@@ -423,6 +423,13 @@ export const Dashboard: React.FC = () => {
     setShowNicheSuggestions(false);
   };
 
+  const handleCopyText = (text: string, id: string) => {
+    navigator.clipboard.writeText(text);
+    setCopiedId(id);
+    showSuccess("Texto copiado para a área de transferência!");
+    setTimeout(() => setCopiedId(null), 2500);
+  };
+
   const filteredLeads = leads.filter(lead => {
     if (hiddenLeadIds.includes(lead.id)) return false;
     if (activeTab === "salvos") return savedLeadIds.includes(lead.id);
@@ -796,22 +803,27 @@ export const Dashboard: React.FC = () => {
                 <div className="p-6 space-y-6 text-left">
                   <div className="space-y-2">
                     <h3 className="text-sm font-bold text-white">Configurações Gerais</h3>
-                    <p className="text-xs text-neutral-400">Insira suas chaves de API para integrar o sistema de crawling.</p>
+                    <p className="text-xs text-neutral-400">Gerencie a conexão de scraping e parâmetros do sistema.</p>
                   </div>
                   
                   {/* Apify API token block */}
                   <div className="p-4 rounded-xl bg-neutral-950 border border-neutral-900 space-y-3.5">
-                    <span className="text-[10px] font-bold text-blue-400 uppercase tracking-widest block flex items-center gap-1.5">
-                      <Wifi className="w-3.5 h-3.5" />
-                      Token de Integração Apify
+                    <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-widest block flex items-center gap-1.5">
+                      <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
+                      Token Global de Integração (Ativo)
                     </span>
-                    <p className="text-[10px] text-neutral-500 leading-relaxed">
-                      Utilizamos o ator <strong>Google Maps Scraper (nwua9Gu5YrADL7ZDj)</strong> para varrer leads reais em tempo real. Insira o token do Apify para conectar o crawler.
+                    <p className="text-[10px] text-neutral-400 leading-relaxed">
+                      O seu SaaS já está conectado ao token do Apify <strong className="text-white font-mono">APIFY_API_TOKEN</strong> configurado nos Secrets do Supabase. O mecanismo de varredura real do Google Maps Scraper está ativo para todos os usuários!
                     </p>
-                    <div className="space-y-1.5">
+
+                    <div className="pt-2 border-t border-neutral-900 space-y-2">
+                      <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest block">Substituir Token Local (Opcional)</span>
+                      <p className="text-[9px] text-neutral-500">
+                        Insira um token próprio abaixo caso deseje ignorar a chave global do administrador durante suas buscas.
+                      </p>
                       <input
                         type="password"
-                        placeholder="Insira seu Apify Token aqui..."
+                        placeholder="Insira seu Apify Token privado..."
                         value={apifyToken}
                         onChange={(e) => setApifyToken(e.target.value)}
                         className="w-full bg-black border border-neutral-900 focus:border-blue-500 rounded-lg p-2.5 text-xs text-white outline-none font-mono"
@@ -819,9 +831,9 @@ export const Dashboard: React.FC = () => {
                     </div>
                     <button 
                       onClick={handleSaveToken}
-                      className="w-full py-2 bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs rounded-lg transition-colors"
+                      className="w-full py-2 bg-neutral-900 hover:bg-neutral-850 text-white font-bold text-xs rounded-lg border border-neutral-800 hover:border-neutral-700 transition-colors"
                     >
-                      Salvar Token do Apify
+                      Salvar Token Local
                     </button>
                   </div>
 
@@ -1160,7 +1172,7 @@ export const Dashboard: React.FC = () => {
               </div>
               <button 
                 onClick={() => setIsPricingOpen(false)}
-                className="p-1.5 rounded-lg bg-neutral-900 hover:bg-neutral-850 text-neutral-400 hover:text-white transition-colors"
+                className="p-1.5 rounded-lg bg-neutral-950 hover:bg-neutral-850 text-neutral-400 hover:text-white transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
