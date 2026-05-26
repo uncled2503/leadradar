@@ -76,6 +76,18 @@ export const supabase = {
       return { error: null };
     },
 
+    resetPasswordForEmail: async (email: string, options?: any) => {
+      const usersStr = localStorage.getItem("lr_users") || "[]";
+      const users = JSON.parse(usersStr);
+      
+      // Permite recuperar o e-mail de demo ou qualquer e-mail que já se cadastrou
+      const userExists = users.some((u: any) => u.email === email) || email.includes("@");
+      if (!userExists) {
+        throw new Error("Este e-mail não está cadastrado em nosso sistema.");
+      }
+      return { data: {}, error: null };
+    },
+
     signOut: async () => {
       localStorage.removeItem("lr_session");
       window.dispatchEvent(new CustomEvent("lr_auth_change", { detail: { event: "SIGNED_OUT", session: null } }));

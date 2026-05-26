@@ -7,15 +7,15 @@ import { supabase } from "@/integrations/supabase/client";
 import { showSuccess, showError } from "@/utils/toast";
 import { 
   Mail, Lock, User, ArrowRight, Eye, EyeOff, Sparkles, 
-  ShieldCheck, AlertCircle, ArrowLeft, Github, Chrome
+  ShieldCheck, AlertCircle, ArrowLeft, Github, Chrome, KeyRound
 } from "lucide-react";
 
 export const Auth: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   
-  // Tabs: 'login' | 'register'
-  const [activeTab, setActiveTab] = useState<"login" | "register">("login");
+  // Tabs: 'login' | 'register' | 'forgot'
+  const [activeTab, setActiveTab] = useState<"login" | "register" | "forgot">("login");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   
@@ -73,6 +73,12 @@ export const Auth: React.FC = () => {
         if (error) throw error;
 
         showSuccess("Cadastro realizado com sucesso! Faça login para começar.");
+        setActiveTab("login");
+      } else if (activeTab === "forgot") {
+        const { error } = await supabase.auth.resetPasswordForEmail(email);
+        if (error) throw error;
+
+        showSuccess("E-mail de recuperação enviado com sucesso! Verifique sua caixa de entrada.");
         setActiveTab("login");
       } else {
         const { data, error } = await supabase.auth.signInWithPassword({
@@ -134,49 +140,63 @@ export const Auth: React.FC = () => {
           {/* Heading */}
           <div className="space-y-2 text-center">
             <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
-              {activeTab === "login" ? "Acesse sua conta" : "Comece grátis agora"}
+              {activeTab === "login" && "Acesse sua conta"}
+              {activeTab === "register" && "Comece grátis agora"}
+              {activeTab === "forgot" && "Recuperar senha"}
             </h2>
             <p className="text-xs text-neutral-400">
-              {activeTab === "login" 
-                ? "Entre para acessar seus dossiês ativos" 
-                : "Inscreva-se em 30 segundos para rodar scans"
-              }
+              {activeTab === "login" && "Entre para acessar seus dossiês ativos"}
+              {activeTab === "register" && "Inscreva-se em 30 segundos para rodar scans"}
+              {activeTab === "forgot" && "Insira seu e-mail para redefinir sua credencial"}
             </p>
           </div>
 
-          {/* Switcher Tab */}
-          <div className="bg-black/60 p-1 rounded-2xl border border-neutral-900 flex gap-1">
+          {/* Switcher Tab - Hidden when forgot is active */}
+          {activeTab !== "forgot" ? (
+            <div className="bg-black/60 p-1 rounded-2xl border border-neutral-900 flex gap-1">
+              <button
+                onClick={() => {
+                  setActiveTab("login");
+                  setEmail("");
+                  setPassword("");
+                  setConfirmPassword("");
+                }}
+                className={`flex-1 py-2.5 rounded-xl text-xs font-bold transition-all ${
+                  activeTab === "login"
+                    ? "bg-neutral-900 text-blue-400 border border-neutral-800 shadow"
+                    : "text-neutral-500 hover:text-neutral-300"
+                }`}
+              >
+                Fazer Login
+              </button>
+              <button
+                onClick={() => {
+                  setActiveTab("register");
+                  setEmail("");
+                  setPassword("");
+                  setConfirmPassword("");
+                }}
+                className={`flex-1 py-2.5 rounded-xl text-xs font-bold transition-all ${
+                  activeTab === "register"
+                    ? "bg-neutral-900 text-blue-400 border border-neutral-800 shadow"
+                    : "text-neutral-500 hover:text-neutral-300"
+                }`}
+              >
+                Criar Conta
+              </button>
+            </div>
+          ) : (
             <button
               onClick={() => {
                 setActiveTab("login");
                 setEmail("");
-                setPassword("");
-                setConfirmPassword("");
               }}
-              className={`flex-1 py-2.5 rounded-xl text-xs font-bold transition-all ${
-                activeTab === "login"
-                  ? "bg-neutral-900 text-blue-400 border border-neutral-800 shadow"
-                  : "text-neutral-500 hover:text-neutral-300"
-              }`}
+              className="w-full py-2 bg-neutral-900 hover:bg-neutral-850 text-neutral-400 hover:text-white text-xs font-bold rounded-xl border border-neutral-800 flex items-center justify-center gap-1.5 transition-colors"
             >
-              Fazer Login
+              <ArrowLeft className="w-3.5 h-3.5" />
+              Voltar ao Login
             </button>
-            <button
-              onClick={() => {
-                setActiveTab("register");
-                setEmail("");
-                setPassword("");
-                setConfirmPassword("");
-              }}
-              className={`flex-1 py-2.5 rounded-xl text-xs font-bold transition-all ${
-                activeTab === "register"
-                  ? "bg-neutral-900 text-blue-400 border border-neutral-800 shadow"
-                  : "text-neutral-500 hover:text-neutral-300"
-              }`}
-            >
-              Criar Conta
-            </button>
-          </div>
+          )}
 
           {/* Auth form */}
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -212,27 +232,44 @@ export const Auth: React.FC = () => {
               </div>
             </div>
 
-            <div className="space-y-1.5">
-              <label className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest block">Sua Senha</label>
-              <div className="relative">
-                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-500 w-4 h-4" />
-                <input
-                  type={showPassword ? "text" : "password"}
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Mínimo 6 caracteres"
-                  className="w-full bg-black border border-neutral-900 focus:border-blue-500 rounded-xl py-3 pl-11 pr-10 text-xs text-white placeholder-neutral-600 transition-all outline-none"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-white p-1"
-                >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </button>
+            {activeTab !== "forgot" && (
+              <div className="space-y-1.5">
+                <div className="flex justify-between items-center">
+                  <label className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest block">Sua Senha</label>
+                  {activeTab === "login" && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActiveTab("forgot");
+                        setEmail("");
+                        setPassword("");
+                      }}
+                      className="text-[10px] font-bold text-blue-400 hover:text-blue-300 transition-colors focus:outline-none"
+                    >
+                      Esqueceu a senha?
+                    </button>
+                  )}
+                </div>
+                <div className="relative">
+                  <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-500 w-4 h-4" />
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    required
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Mínimo 6 caracteres"
+                    className="w-full bg-black border border-neutral-900 focus:border-blue-500 rounded-xl py-3 pl-11 pr-10 text-xs text-white placeholder-neutral-600 transition-all outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-white p-1"
+                  >
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
               </div>
-            </div>
+            )}
 
             {/* Confirm Password field only shown on registration */}
             {activeTab === "register" && (
@@ -286,7 +323,9 @@ export const Auth: React.FC = () => {
                 <div className="w-5 h-5 border-2 border-black border-t-transparent rounded-full animate-spin" />
               ) : (
                 <>
-                  {activeTab === "login" ? "Entrar na Conta" : "Criar Meu Cadastro"}
+                  {activeTab === "login" && "Entrar na Conta"}
+                  {activeTab === "register" && "Criar Meu Cadastro"}
+                  {activeTab === "forgot" && "Enviar Link de Recuperação"}
                   <ArrowRight className="w-4 h-4" />
                 </>
               )}
