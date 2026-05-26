@@ -12,24 +12,27 @@ serve(async (req) => {
   }
 
   try {
-    const { niche, city, token } = await req.json()
+    const { niche, city, token: clientToken } = await req.json()
     console.log(`[apify-search] Iniciando busca para Niche: "${niche}" em City: "${city}"`);
 
-    // Se o token não for fornecido ou for de demonstração, retorna uma simulação premium idêntica à do Apify
+    // Busca o Token do ambiente (Supabase Secrets) ou usa o enviado pelo cliente
+    const envToken = Deno.env.get("APIFY_API_TOKEN");
+    const token = clientToken && clientToken.trim() !== "" ? clientToken : envToken;
+
+    // Se nenhum token for configurado, retorna a simulação estruturada
     if (!token || token === '<YOUR_API_TOKEN>' || token.trim() === '') {
-      console.log("[apify-search] Token não configurado. Retornando simulação de dados estruturados do Apify.");
+      console.log("[apify-search] Token não configurado no cliente nem no Supabase Secrets. Retornando dados de demonstração.");
       
       const cleanNiche = niche === "Qualquer Nicho" || !niche ? "Comércio" : niche;
       const cityShort = city.split(",")[0];
 
-      // Simulador estruturado que imita perfeitamente o retorno do dataset do Apify Google Maps Scraper
       const simulatedApifyDataset = [
         {
           title: `${cleanNiche} Sabor & Arte`,
           categoryName: cleanNiche,
           address: `Av. Principal, 120 - Centro, ${cityShort}`,
           phone: "+55 11 98888-1122",
-          website: null, // Sem site (Gargalo Crítico!)
+          website: null,
           totalScore: 4.7,
           reviewsCount: 184,
           url: "https://google.com/maps/place/sabor-e-arte"
@@ -39,7 +42,7 @@ serve(async (req) => {
           categoryName: cleanNiche,
           address: `Rua das Flores, 450 - Jardim Paulista, ${cityShort}`,
           phone: "+55 11 97777-3344",
-          website: "https://exemplo-lento.com", // Site lento
+          website: "https://exemplo-lento.com",
           totalScore: 4.2,
           reviewsCount: 95,
           url: "https://google.com/maps/place/premium-club"
@@ -49,7 +52,7 @@ serve(async (req) => {
           categoryName: cleanNiche,
           address: `Alameda América, 900 - Alphaville, ${cityShort}`,
           phone: "+55 11 96666-5566",
-          website: null, // Sem site
+          website: null,
           totalScore: 4.9,
           reviewsCount: 240,
           url: "https://google.com/maps/place/studio-vip"
@@ -62,13 +65,13 @@ serve(async (req) => {
       });
     }
 
-    // Se houver um Token do Apify, executa a requisição síncrona real para o Actor
-    console.log(`[apify-search] Token fornecido. Chamando API síncrona do Apify para o Actor "nwua9Gu5YrADL7ZDj"...`);
+    // Se houver um Token (do cliente ou do Supabase Secrets), executa a requisição real
+    console.log(`[apify-search] Executando chamada síncrona ao Apify usando o token ativo...`);
     
     const apifyInput = {
       searchStringsArray: [niche],
       locationQuery: `${city}, Brazil`,
-      maxCrawledPlacesPerSearch: 5, // Limite baixo para carregamento ultra-rápido síncrono
+      maxCrawledPlacesPerSearch: 5,
       language: "pt",
       searchMatching: "all",
       website: "allPlaces",
@@ -79,7 +82,6 @@ serve(async (req) => {
       maxImages: 0
     };
 
-    // Endpoint síncrono oficial do Apify para rodar o actor e coletar os itens do dataset em uma única chamada HTTP
     const response = await fetch(
       `https://api.apify.com/v2/acts/apify~google-maps-scraper/run-sync-get-dataset-items?token=${token}`,
       {
