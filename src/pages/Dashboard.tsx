@@ -7,9 +7,9 @@ import LeadRadarLogo from "@/components/LeadRadarLogo";
 import { showSuccess, showError } from "@/utils/toast";
 import {
   LayoutDashboard, Star, Trash2, Globe, Sparkles, ArrowRight,
-  Settings, LogOut, FileText, Check, Copy, Laptop,
+  Settings, LogOut, FileText, Check, Copy, Laptop, Phone,
   MessageSquare, Search, ShieldCheck, AlertTriangle, Loader2,
-  Compass, X, MapPin, Target, Wifi, Terminal, KeyRound
+  Compass, X, MapPin, Target, Wifi, Terminal, StarHalf
 } from "lucide-react";
 
 interface LeadOpportunity {
@@ -25,6 +25,12 @@ interface LeadOpportunity {
   contactPerson: string;
   approachScript: string;
   subdomain: string;
+  // Dados estendidos vindos do Apify
+  website?: string;
+  phone?: string;
+  rating?: number;
+  reviewsCount?: number;
+  googleUrl?: string;
 }
 
 const FALLBACK_CITIES = [
@@ -60,48 +66,52 @@ const POPULAR_NICHES = [
   "Fotografia, Cinema & Produtoras"
 ];
 
-// Helper to convert Apify scraped output to elegant structured LeadRadar AI opportunities
+// Conversor inteligente de dados estruturados do Google Maps
 const mapScrapedItemsToLeads = (items: any[], cityShort: string): LeadOpportunity[] => {
   const urlSafeCity = cityShort.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "");
 
   return items.map((item, idx) => {
-    const hasWebsite = !!item.website;
+    const rawWebsite = item.website || "";
+    const hasWebsite = !!rawWebsite && rawWebsite.trim() !== "";
     const cleanNiche = item.categoryName || "Comércio Local";
     const companyName = item.title || "Empresa Sem Nome";
     const totalScore = item.totalScore || 4.2;
     const phone = item.phone || "Não Cadastrado";
+    const reviewsCount = item.reviewsCount || 0;
+    const googleUrl = item.url || "";
 
-    // Dynamic audit logs of pain points
     const flaws = [];
     const improvements = [];
 
     if (!hasWebsite) {
-      flaws.push("Sem site ou menu de vendas mobile próprio (gargalo crítico de faturamento)");
-      flaws.push("Dependência extrema de marketplaces e canais de terceiros com altas taxas");
+      flaws.push("Sem site institucional ou menu de vendas mobile (Gargalo crítico de faturamento diário)");
+      flaws.push("Dependência total de taxas abusivas de marketplaces locais");
       improvements.push("Landing Page mobile-first ultrarrápida voltada para conversão de novos clientes");
       improvements.push("Sistema de agendamento ou pedidos online integrado diretamente via API de WhatsApp");
     } else {
-      flaws.push("Site atual com carregamento excessivamente lento no celular (acima de 6.8s)");
-      flaws.push("Falta de pixels de tráfego do Facebook/Google para otimização de campanhas locais");
-      improvements.push("Otimização de velocidade de carregamento de imagens e Core Web Vitals (Página Nova)");
-      improvements.push("Instalação profissional de tags de pixel e mensurador automático de vendas");
+      flaws.push(`Possui site ativo (${rawWebsite.replace("https://", "").replace("http://", "")}), mas carece de otimização de velocidade de carregamento`);
+      flaws.push("Falta de pixels de tráfego ativos do Facebook/Google para captação estratégica");
+      improvements.push("Otimização profissional de SEO local, velocidade e Core Web Vitals (Página Nova)");
+      improvements.push("Instalação profissional de tags de pixel e funil mensurador de vendas");
     }
 
     if (totalScore >= 4.5) {
-      flaws.push("Possui excelente reputação offline e avaliações altas, mas invisível nas buscas sem link direto");
+      flaws.push(`Ótima reputação offline (Nota ${totalScore} com ${reviewsCount} avaliações), mas invisível nas buscas digitais sem link próprio`);
       improvements.push("Carrossel premium de prova social extraindo os depoimentos reais de 5 estrelas do Google");
+    } else if (totalScore > 0) {
+      flaws.push(`Avaliação média abaixo do ideal (Nota ${totalScore}) com ${reviewsCount} avaliações no Google`);
+      improvements.push("Configuração de automação de pós-venda para incentivar avaliações 5 estrelas");
     } else {
-      flaws.push("Falta de resposta automática a avaliações negativas no painel do Google Meu Negócio");
-      improvements.push("Configuração de automação de boas-vindas e engajamento para reverter avaliações");
+      flaws.push("Zero avaliações visíveis no Google Meu Negócio");
+      improvements.push("Estratégia ativa de QR Code de balcão para angariar os primeiros depoimentos");
     }
 
     const cleanSubdomain = companyName.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "");
-
     const opportunityScore = !hasWebsite ? 96 : 89;
 
     const script = !hasWebsite 
-      ? `Olá! Notei que o ${companyName} é muito bem avaliado na região de ${cityShort}, mas vocês ainda não possuem um site ou cardápio digital próprio, dependendo inteiramente de outras plataformas. Criei um design rápido e prático de WhatsApp focado nas suas vendas que resolve isso em 48 horas. Podemos ver?`
-      : `Olá! Notei as ótimas avaliações do ${companyName} em ${cityShort}, mas o seu site oficial no celular está demorando bastante para carregar, o que afasta novos clientes. Desenhei um protótipo de alta performance que corrige essa lentidão instantaneamente. Posso te mostrar?`;
+      ? `Olá! Notei que o ${companyName} é muito bem avaliado na região de ${cityShort}, mas vocês ainda não possuem um site ou cardápio digital próprio, dependendo de intermediários. Desenhei uma estrutura rápida e prática de WhatsApp focada nas suas vendas que resolve isso em 48 horas. Podemos ver?`
+      : `Olá! Notei as excelentes avaliações do ${companyName} em ${cityShort}, mas o seu site oficial no celular está demorando bastante para carregar, o que afasta novos clientes. Desenhei um protótipo de alta performance que corrige essa lentidão instantaneamente. Posso te mostrar?`;
 
     const prompt = `Crie o código de uma Landing Page Mobile-First voltada para CRO e alta velocidade para o negócio '${companyName}' no nicho de '${cleanNiche}'. Design dark contemporâneo com gradientes azuis elétricos, seção de diferenciais, carrossel de avaliações reais e um botão CTA pulsante para o WhatsApp: ${phone}.`;
 
@@ -117,7 +127,12 @@ const mapScrapedItemsToLeads = (items: any[], cityShort: string): LeadOpportunit
       prompt,
       contactPerson: "Responsável pelo Estabelecimento",
       approachScript: script,
-      subdomain: `${cleanSubdomain}-${urlSafeCity}`
+      subdomain: `${cleanSubdomain}-${urlSafeCity}`,
+      website: rawWebsite,
+      phone,
+      rating: totalScore,
+      reviewsCount,
+      googleUrl
     };
   });
 };
@@ -130,7 +145,7 @@ export const Dashboard: React.FC = () => {
   const [activeTab, setActiveTab] = useState<"dashboard" | "leads" | "salvos" | "sites" | "settings">("dashboard");
   const [searchQuery, setSearchQuery] = useState("");
   
-  // States of lists - Começa totalmente vazio
+  // States of lists
   const [leads, setLeads] = useState<LeadOpportunity[]>([]);
   const [selectedLead, setSelectedLead] = useState<LeadOpportunity | null>(null);
   const [savedLeadIds, setSavedLeadIds] = useState<string[]>([]);
@@ -146,7 +161,7 @@ export const Dashboard: React.FC = () => {
   const [deployProgress, setDeployProgress] = useState(0);
   const [generatedSites, setGeneratedSites] = useState<{ id: string; url: string; company: string }[]>([]);
 
-  // Apify Token local state (Persistência em LocalStorage)
+  // Apify Token local state
   const [apifyToken, setApifyToken] = useState("");
 
   // Radar Scan simulation (Dashboard Tab Only)
@@ -168,7 +183,6 @@ export const Dashboard: React.FC = () => {
       if (!session) {
         navigate("/auth");
       } else {
-        // Inicialização de novas contas: 0 de 5 scans realizados
         setCurrentUser({
           name: session.user.user_metadata?.first_name || session.user.email?.split("@")[0] || "Operador",
           email: session.user.email,
@@ -179,11 +193,9 @@ export const Dashboard: React.FC = () => {
       }
     });
 
-    // Carregar token do localStorage se existir
     const savedToken = localStorage.getItem("apify_api_token") || "";
     setApifyToken(savedToken);
 
-    // Fetch from IBGE
     fetch("https://servicodados.ibge.gov.br/api/v1/localidades/municipios?ordenacao=nome")
       .then((res) => {
         if (!res.ok) throw new Error();
@@ -202,7 +214,6 @@ export const Dashboard: React.FC = () => {
       });
   }, [navigate]);
 
-  // Radar Sweeper loop simulation
   useEffect(() => {
     if (radarScanning) {
       radarIntervalRef.current = setInterval(() => {
@@ -235,7 +246,6 @@ export const Dashboard: React.FC = () => {
     ]);
 
     try {
-      // Faz a chamada para a nossa Edge Function do Supabase
       const response = await fetch("https://rjpcakkwqyifkcesxplv.supabase.co/functions/v1/apify-search", {
         method: "POST",
         headers: {
@@ -255,7 +265,6 @@ export const Dashboard: React.FC = () => {
 
       const data = await response.json();
       
-      // Logs na tela de forma dinâmica enquanto preparamos os dados
       setRadarLogs(prev => [
         ...prev,
         "🔌 Analisando parâmetros de SEO local e presença digital...",
@@ -287,7 +296,6 @@ export const Dashboard: React.FC = () => {
           usage: prev.usage + 1
         }));
         
-        // Redirecionamento automático amigável
         if (newLeads.length > 0) {
           setSelectedLead(newLeads[0]);
           setActiveTab("leads");
@@ -534,7 +542,6 @@ export const Dashboard: React.FC = () => {
                 style={{ width: currentUser ? `${(currentUser.usage / currentUser.limit) * 100}%` : "0%" }} 
               />
             </div>
-            {/* Elegant Upgrade trigger CTA */}
             <button
               onClick={() => setIsPricingOpen(true)}
               className="w-full mt-1 py-1.5 bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-[10px] text-white font-extrabold rounded-lg flex items-center justify-center gap-1 shadow-md transition-all active:scale-95 duration-200"
@@ -789,7 +796,6 @@ export const Dashboard: React.FC = () => {
                               </a>
                             </p>
                           </div>
-                          {/* Delete button */}
                           <button
                             onClick={(e) => handleDeleteSite(site.id, e)}
                             className="p-1.5 rounded-lg bg-neutral-950 hover:bg-red-950/35 text-neutral-500 hover:text-red-400 border border-neutral-900 hover:border-red-900/30 transition-all active:scale-95 shrink-0"
@@ -958,6 +964,75 @@ export const Dashboard: React.FC = () => {
                           <span>Nicho: <strong>{selectedLead.category}</strong></span>
                           <span>&bull;</span>
                           <span>Local: <strong>{selectedLead.location}</strong></span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* METADADOS REAIS DO GOOGLE MAPS */}
+                    <div className="p-4 rounded-2xl bg-neutral-950 border border-neutral-900 space-y-4">
+                      <span className="text-[10px] font-bold text-blue-400 uppercase tracking-widest block font-bold">
+                        Dados Reais Indexados (Google Maps)
+                      </span>
+                      
+                      <div className="grid grid-cols-2 gap-4">
+                        {/* Status de Site */}
+                        <div className="p-3 rounded-xl bg-black border border-neutral-900 space-y-1">
+                          <span className="text-[9px] text-neutral-500 font-bold uppercase block">Status de Site</span>
+                          {selectedLead.website ? (
+                            <a 
+                              href={selectedLead.website} 
+                              target="_blank" 
+                              rel="noreferrer" 
+                              className="text-xs text-emerald-400 hover:underline flex items-center gap-1 font-semibold truncate"
+                            >
+                              <Globe className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                              <span>{selectedLead.website.replace("https://", "").replace("http://", "").split("/")[0]}</span>
+                            </a>
+                          ) : (
+                            <span className="text-xs text-red-400 font-bold flex items-center gap-1">
+                              <AlertTriangle className="w-3.5 h-3.5 text-red-500 shrink-0" />
+                              Nenhum site encontrado
+                            </span>
+                          )}
+                        </div>
+
+                        {/* Telefone Comercial */}
+                        <div className="p-3 rounded-xl bg-black border border-neutral-900 space-y-1">
+                          <span className="text-[9px] text-neutral-500 font-bold uppercase block">Telefone</span>
+                          <span className="text-xs text-white font-semibold flex items-center gap-1 truncate">
+                            <Phone className="w-3.5 h-3.5 text-blue-400 shrink-0" />
+                            <span>{selectedLead.phone || "Não cadastrado"}</span>
+                          </span>
+                        </div>
+
+                        {/* Nota Média e Avaliações */}
+                        <div className="p-3 rounded-xl bg-black border border-neutral-900 space-y-1">
+                          <span className="text-[9px] text-neutral-500 font-bold uppercase block">Reputação Google</span>
+                          <div className="flex items-center gap-1.5">
+                            <div className="flex items-center text-amber-400">
+                              <Star className="w-3.5 h-3.5 fill-current" />
+                              <span className="text-xs font-bold ml-1 text-white">{selectedLead.rating || "4.2"}</span>
+                            </div>
+                            <span className="text-[10px] text-neutral-500">({selectedLead.reviewsCount || 0} reviews)</span>
+                          </div>
+                        </div>
+
+                        {/* Link Google Maps Oficial */}
+                        <div className="p-3 rounded-xl bg-black border border-neutral-900 space-y-1">
+                          <span className="text-[9px] text-neutral-500 font-bold uppercase block">Card Google</span>
+                          {selectedLead.googleUrl ? (
+                            <a 
+                              href={selectedLead.googleUrl} 
+                              target="_blank" 
+                              rel="noreferrer" 
+                              className="text-xs text-blue-400 hover:text-blue-300 hover:underline flex items-center gap-1 font-semibold"
+                            >
+                              <MapPin className="w-3.5 h-3.5 text-blue-500 shrink-0" />
+                              <span>Ver no Maps</span>
+                            </a>
+                          ) : (
+                            <span className="text-xs text-neutral-600">Não disponível</span>
+                          )}
                         </div>
                       </div>
                     </div>
