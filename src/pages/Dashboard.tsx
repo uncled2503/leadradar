@@ -9,7 +9,7 @@ import {
   LayoutDashboard, Star, Trash2, Globe, Sparkles, ArrowRight,
   Settings, LogOut, FileText, Check, Copy, Laptop, Phone,
   MessageSquare, Search, ShieldCheck, AlertTriangle, Loader2,
-  Compass, X, MapPin, Target, Wifi, Terminal, Flame, Plus, Clock, Tag, Award, Archive
+  Compass, X, MapPin, Target, Wifi, Terminal, Flame, Plus, Clock, Tag
 } from "lucide-react";
 
 interface CRMNote {
@@ -86,7 +86,6 @@ const POPULAR_NICHES = [
   "Fotografia, Cinema & Produtoras"
 ];
 
-// Leads Iniciais para teste rápido do sistema de CRM
 const initialMockLeads: LeadOpportunity[] = [
   {
     id: "lead-mock-1",
@@ -165,7 +164,6 @@ const initialMockLeads: LeadOpportunity[] = [
   }
 ];
 
-// Conversor inteligente de dados estruturados do Google Maps para o CRM
 const mapScrapedItemsToLeads = (items: any[], cityShort: string): LeadOpportunity[] => {
   const urlSafeCity = cityShort.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "");
 
@@ -234,7 +232,6 @@ const mapScrapedItemsToLeads = (items: any[], cityShort: string): LeadOpportunit
       rating: totalScore,
       reviewsCount,
       googleUrl,
-      // CRM Fields defaults
       status: "novo",
       isFavorite: false,
       isSaved: false,
@@ -354,6 +351,15 @@ export const Dashboard: React.FC = () => {
       localStorage.setItem("lr_crm_leads", JSON.stringify(leads));
     }
   }, [leads]);
+
+  // Adjust defaults when changing tabs
+  useEffect(() => {
+    if (activeTab === "leads") {
+      setMiddleTab("audit");
+    } else if (activeTab === "salvos") {
+      setMiddleTab("crm");
+    }
+  }, [activeTab]);
 
   useEffect(() => {
     if (radarScanning) {
@@ -493,7 +499,7 @@ export const Dashboard: React.FC = () => {
         const updatedLead = { ...lead, isSaved: nextState, history: updatedHistory };
         if (selectedLead?.id === id) setSelectedLead(updatedLead);
         
-        showSuccess(nextState ? "Lead arquivado nos Salvos." : "Lead removido dos Salvos.");
+        showSuccess(nextState ? "Lead movido para o CRM!" : "Lead removido do CRM.");
         return updatedLead;
       }
       return lead;
@@ -512,7 +518,7 @@ export const Dashboard: React.FC = () => {
         const updatedLead = { ...lead, isFavorite: nextState, history: updatedHistory };
         if (selectedLead?.id === id) setSelectedLead(updatedLead);
         
-        showSuccess(nextState ? "Lead adicionado aos Favoritos!" : "Removido dos Favoritos.");
+        showSuccess(nextState ? "Lead favoritado!" : "Removido dos favoritos.");
         return updatedLead;
       }
       return lead;
@@ -558,7 +564,7 @@ export const Dashboard: React.FC = () => {
 
         const updatedLead = { ...lead, notes: updatedNotes, history: updatedHistory };
         setSelectedLead(updatedLead);
-        showSuccess("Nota CRM registrada com sucesso!");
+        showSuccess("Nota registrada!");
         return updatedLead;
       }
       return lead;
@@ -579,7 +585,7 @@ export const Dashboard: React.FC = () => {
         const updatedTags = [...lead.tags, cleanTag];
         const timestamp = new Date().toLocaleString("pt-BR", { hour12: false });
         const updatedHistory = [
-          { id: `hist-${Date.now()}`, text: `Tag adiconada: [${cleanTag}]`, date: timestamp },
+          { id: `hist-${Date.now()}`, text: `Tag adicionada: [${cleanTag}]`, date: timestamp },
           ...lead.history
         ];
 
@@ -615,7 +621,7 @@ export const Dashboard: React.FC = () => {
   const ignoreLead = (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
     setHiddenLeadIds(prev => [...prev, id]);
-    showSuccess("Lead arquivado/ignorado.");
+    showSuccess("Oportunidade arquivada.");
     
     if (selectedLead?.id === id) {
       const nextAvailable = leads.find(l => l.id !== id && !hiddenLeadIds.includes(l.id));
@@ -740,6 +746,11 @@ export const Dashboard: React.FC = () => {
 
   const filteredLeads = leads.filter(lead => {
     if (hiddenLeadIds.includes(lead.id)) return false;
+    
+    // ABA OPORTUNIDADES (leads): Mostra novos leads localizados
+    if (activeTab === "leads" && lead.isSaved) return false;
+    
+    // ABA GESTÃO CRM (salvos): Mostra apenas os leads salvos/arquivados no funil
     if (activeTab === "salvos" && !lead.isSaved) return false;
 
     // Sidebar CRM filters
@@ -774,8 +785,8 @@ export const Dashboard: React.FC = () => {
           <nav className="space-y-1">
             {[
               { id: "dashboard", label: "Dashboard Scan", icon: LayoutDashboard },
-              { id: "leads", label: "Gestão CRM", icon: Compass, badge: leads.length - hiddenLeadIds.length },
-              { id: "salvos", label: "Salvos", icon: Star, badge: leads.filter(l => l.isSaved).length || undefined },
+              { id: "leads", label: "Oportunidades", icon: Compass, badge: leads.filter(l => !l.isSaved && !hiddenLeadIds.includes(l.id)).length || undefined },
+              { id: "salvos", label: "Gestão CRM", icon: Star, badge: leads.filter(l => l.isSaved).length || undefined },
               { id: "sites", label: "Sites Gerados", icon: Laptop, badge: generatedSites.length > 0 ? generatedSites.length : undefined },
               { id: "settings", label: "Configurações", icon: Settings },
             ].map((item) => {
@@ -1069,11 +1080,11 @@ export const Dashboard: React.FC = () => {
             <div className="w-full sm:w-[320px] md:w-[350px] border-r border-neutral-900 overflow-y-auto flex-shrink-0 bg-[#030304]/10 font-sans">
               <div className="p-4 border-b border-neutral-900 bg-neutral-950/20 space-y-3">
                 <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest font-bold">
-                  {activeTab === "salvos" ? "Oportunidades Salvas" : activeTab === "sites" ? "Landing Pages Ativas" : "Caixa de Entrada / Sinais"}
+                  {activeTab === "salvos" ? "Gestão CRM" : activeTab === "sites" ? "Landing Pages Ativas" : "Oportunidades de Vendas"}
                 </span>
 
                 {/* CRM Status Filter Pills (Only shown in main leads or saved view) */}
-                {activeTab !== "sites" && activeTab !== "settings" && (
+                {activeTab === "salvos" && (
                   <div className="flex flex-wrap gap-1 bg-black/40 p-1 rounded-xl border border-neutral-900">
                     {[
                       { id: "all", label: "Todos" },
@@ -1182,7 +1193,12 @@ export const Dashboard: React.FC = () => {
                       <Compass className="w-10 h-10 mx-auto text-neutral-800 animate-pulse" />
                       <div className="space-y-1">
                         <p className="font-bold text-neutral-400">Nenhum lead disponível</p>
-                        <p className="text-[10px] leading-relaxed font-sans">A caixa de entrada de novas contas começa limpa. Vá para a aba "Dashboard" e lance uma varredura para capturar leads reais agora mesmo!</p>
+                        <p className="text-[10px] leading-relaxed font-sans">
+                          {activeTab === "salvos" 
+                            ? "Sua gestão de funil está vazia. Salve leads de auditoria para negociar aqui."
+                            : "A caixa de entrada de oportunidades está vazia. Rode scans para povoar o radar!"
+                          }
+                        </p>
                       </div>
                     </div>
                   ) : (
@@ -1206,7 +1222,6 @@ export const Dashboard: React.FC = () => {
                             setSelectedLead(lead);
                             setDeployStep(null);
                             setDeploying(false);
-                            setMiddleTab("audit");
                           }}
                           className={`p-4 hover:bg-neutral-950/60 transition-all duration-200 cursor-pointer text-left relative ${
                             isSelected ? "bg-neutral-950/80 border-l-2 border-blue-500" : ""
@@ -1216,11 +1231,22 @@ export const Dashboard: React.FC = () => {
                             <div className="flex justify-between items-start gap-2">
                               <div className="flex items-center gap-1.5 min-w-0">
                                 <h4 className="text-xs font-bold text-white truncate font-bold">{lead.name}</h4>
-                                {isFavorite && <Star className="w-3 h-3 text-amber-400 fill-amber-400 flex-shrink-0" />}
+                                {isFavorite && activeTab === "salvos" && <Star className="w-3 h-3 text-amber-400 fill-amber-400 flex-shrink-0" />}
                               </div>
-                              <span className={`text-[8px] uppercase tracking-wider font-bold px-1.5 py-0.5 rounded border ${statusColorMap[lead.status]}`}>
-                                {lead.status === "em_contato" ? "Contato" : lead.status}
-                              </span>
+                              
+                              {/* Status Badge: Only visible in Gestão CRM Tab */}
+                              {activeTab === "salvos" && (
+                                <span className={`text-[8px] uppercase tracking-wider font-bold px-1.5 py-0.5 rounded border ${statusColorMap[lead.status]}`}>
+                                  {lead.status === "em_contato" ? "Contato" : lead.status}
+                                </span>
+                              )}
+
+                              {/* Opportunity Score Badge: Only visible in Oportunidades Tab */}
+                              {activeTab === "leads" && (
+                                <span className="text-[10px] font-mono text-blue-400 font-bold shrink-0 bg-blue-500/5 px-1.5 py-0.5 rounded border border-blue-900/30 font-bold">
+                                  Score {lead.score}%
+                                </span>
+                              )}
                             </div>
 
                             <div className="flex items-center justify-between text-[10px] text-neutral-400">
@@ -1232,8 +1258,8 @@ export const Dashboard: React.FC = () => {
                               <span className="text-emerald-400 font-medium shrink-0 font-bold">{lead.potential}</span>
                             </div>
 
-                            {/* Display 2 first tags if any */}
-                            {lead.tags && lead.tags.length > 0 && (
+                            {/* Tags display (Only visible in CRM tab) */}
+                            {activeTab === "salvos" && lead.tags && lead.tags.length > 0 && (
                               <div className="flex flex-wrap gap-1 pt-1">
                                 {lead.tags.slice(0, 2).map((tg, idx) => (
                                   <span key={idx} className="px-1.5 py-0.5 bg-neutral-900 text-neutral-500 border border-neutral-800/80 text-[8px] rounded font-semibold">
@@ -1253,20 +1279,24 @@ export const Dashboard: React.FC = () => {
                                 className={`p-1 rounded hover:bg-neutral-900 transition-colors flex items-center gap-1 text-[10px] ${
                                   isSaved ? "text-blue-400" : "text-neutral-500"
                                 }`}
-                                title={isSaved ? "Remover dos salvos" : "Salvar lead"}
+                                title={isSaved ? "Mover de volta para prospecção" : "Iniciar Gestão CRM (Salvar)"}
                               >
                                 <Star className={`w-3 h-3 ${isSaved ? "fill-current" : ""}`} />
-                                <span>{isSaved ? "Salvo" : "Salvar"}</span>
+                                <span>{isSaved ? "No CRM" : "Salvar no CRM"}</span>
                               </button>
-                              <button
-                                onClick={(e) => toggleFavoriteLead(lead.id, e)}
-                                className={`p-1 rounded hover:bg-neutral-900 transition-colors flex items-center gap-1 text-[10px] ${
-                                  isFavorite ? "text-amber-400" : "text-neutral-500"
-                                }`}
-                              >
-                                <Star className={`w-3 h-3 ${isFavorite ? "fill-current" : ""}`} />
-                                <span>Fav</span>
-                              </button>
+                              
+                              {activeTab === "salvos" && (
+                                <button
+                                  onClick={(e) => toggleFavoriteLead(lead.id, e)}
+                                  className={`p-1 rounded hover:bg-neutral-900 transition-colors flex items-center gap-1 text-[10px] ${
+                                    isFavorite ? "text-amber-400" : "text-neutral-500"
+                                  }`}
+                                >
+                                  <Star className={`w-3 h-3 ${isFavorite ? "fill-current" : ""}`} />
+                                  <span>Fav</span>
+                                </button>
+                              )}
+
                               <button
                                 onClick={(e) => ignoreLead(lead.id, e)}
                                 className="p-1 rounded hover:bg-neutral-900 text-neutral-500 hover:text-red-400 transition-colors flex items-center gap-1 text-[10px]"
@@ -1305,44 +1335,62 @@ export const Dashboard: React.FC = () => {
                           Auditoria Técnica
                           {middleTab === "audit" && <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-500" />}
                         </button>
-                        <button
-                          onClick={() => setMiddleTab("crm")}
-                          className={`text-xs font-bold transition-all relative h-12 flex items-center gap-1.5 ${
-                            middleTab === "crm" ? "text-white" : "text-neutral-500 hover:text-neutral-300"
-                          }`}
-                        >
-                          Gestão CRM & Notas
-                          <span className="px-1.5 py-0.5 text-[9px] bg-blue-950 text-blue-400 border border-blue-900/40 rounded-full font-mono">
-                            {selectedLead.notes.length}
-                          </span>
-                          {middleTab === "crm" && <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-500" />}
-                        </button>
+                        
+                        {/* Gestão CRM & Notas tab: ONLY visible under Gestão CRM view (activeTab === "salvos") */}
+                        {activeTab === "salvos" && (
+                          <button
+                            onClick={() => setMiddleTab("crm")}
+                            className={`text-xs font-bold transition-all relative h-12 flex items-center gap-1.5 ${
+                              middleTab === "crm" ? "text-white" : "text-neutral-500 hover:text-neutral-300"
+                            }`}
+                          >
+                            Gestão CRM & Notas
+                            <span className="px-1.5 py-0.5 text-[9px] bg-blue-950 text-blue-400 border border-blue-900/40 rounded-full font-mono">
+                              {selectedLead.notes.length}
+                            </span>
+                            {middleTab === "crm" && <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-500" />}
+                          </button>
+                        )}
                       </div>
 
-                      {/* Favorite Toggle button */}
-                      <button
-                        onClick={(e) => toggleFavoriteLead(selectedLead.id, e)}
-                        className={`text-xs flex items-center gap-1 transition-colors ${
-                          selectedLead.isFavorite ? "text-amber-400 hover:text-amber-300" : "text-neutral-500 hover:text-white"
-                        }`}
-                      >
-                        <Star className={`w-4 h-4 ${selectedLead.isFavorite ? "fill-amber-400" : ""}`} />
-                        <span>{selectedLead.isFavorite ? "Favorito" : "Favoritar"}</span>
-                      </button>
+                      {/* Favorite Toggle button - ONLY visible under Gestão CRM tab (activeTab === "salvos") */}
+                      {activeTab === "salvos" && (
+                        <button
+                          onClick={(e) => toggleFavoriteLead(selectedLead.id, e)}
+                          className={`text-xs flex items-center gap-1 transition-colors ${
+                            selectedLead.isFavorite ? "text-amber-400 hover:text-amber-300" : "text-neutral-500 hover:text-white"
+                          }`}
+                        >
+                          <Star className={`w-4 h-4 ${selectedLead.isFavorite ? "fill-amber-400" : ""}`} />
+                          <span>{selectedLead.isFavorite ? "Favorito" : "Favoritar"}</span>
+                        </button>
+                      )}
                     </div>
 
                     {/* Scrollable middle container */}
                     <div className="flex-1 overflow-y-auto p-6 text-left space-y-6">
                       
-                      {middleTab === "audit" ? (
+                      {middleTab === "audit" || activeTab === "leads" ? (
                         /* ================= AUDITORIA TÉCNICA TAB ================= */
                         <div className="space-y-6">
                           <div className="border-b border-neutral-900 pb-4">
                             <div className="space-y-2">
-                              <span className="inline-flex items-center gap-1 text-[10px] font-bold text-neutral-500 uppercase tracking-widest font-bold">
-                                <ShieldCheck className="w-3.5 h-3.5 text-blue-400" />
-                                Auditoria Cognitiva Comercial
-                              </span>
+                              <div className="flex items-center justify-between">
+                                <span className="inline-flex items-center gap-1 text-[10px] font-bold text-neutral-500 uppercase tracking-widest font-bold">
+                                  <ShieldCheck className="w-3.5 h-3.5 text-blue-400" />
+                                  Auditoria Cognitiva Comercial
+                                </span>
+                                
+                                {/* Quick save button in opportunities list */}
+                                {activeTab === "leads" && (
+                                  <button
+                                    onClick={(e) => toggleSaveLead(selectedLead.id, e)}
+                                    className="px-3 py-1.5 rounded-xl bg-blue-600/10 hover:bg-blue-600/20 border border-blue-500/20 text-blue-400 font-bold text-[10px] tracking-wide uppercase transition-all"
+                                  >
+                                    Salvar no CRM
+                                  </button>
+                                )}
+                              </div>
                               <h2 className="text-lg font-black text-white font-bold">{selectedLead.name}</h2>
                               <div className="flex items-center gap-4 text-xs text-neutral-400">
                                 <span>Nicho: <strong>{selectedLead.category}</strong></span>
@@ -1448,7 +1496,7 @@ export const Dashboard: React.FC = () => {
                           </div>
                         </div>
                       ) : (
-                        /* ================= CRM MANAGEMENT TAB ================= */
+                        /* ================= CRM MANAGEMENT TAB (ONLY in Gestão CRM/salvos mode) ================= */
                         <div className="space-y-6">
                           
                           {/* TAGS MANAGER BLOCK */}
@@ -1593,36 +1641,38 @@ export const Dashboard: React.FC = () => {
                         </button>
                       </div>
 
-                      {/* CRM LEAD STATUS MANAGER BADGES */}
-                      <div className="space-y-2">
-                        <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest block font-bold">Status do Lead</span>
-                        <div className="grid grid-cols-2 gap-2">
-                          {[
-                            { id: "novo", label: "Novo", color: "border-blue-900 bg-blue-950/20 text-blue-400 hover:bg-blue-950/40" },
-                            { id: "em_contato", label: "Contato", color: "border-amber-900 bg-amber-950/20 text-amber-400 hover:bg-amber-950/40" },
-                            { id: "fechado", label: "Fechado", color: "border-emerald-900 bg-emerald-950/20 text-emerald-400 hover:bg-emerald-950/40" },
-                            { id: "perdido", label: "Perdido", color: "border-red-900 bg-red-950/20 text-red-400 hover:bg-red-950/40" }
-                          ].map((stat) => {
-                            const isSelected = selectedLead.status === stat.id;
-                            return (
-                              <button
-                                key={stat.id}
-                                onClick={() => updateLeadStatus(selectedLead.id, stat.id as any)}
-                                className={`w-full py-2 border rounded-xl text-[10px] font-extrabold uppercase transition-all duration-200 ${
-                                  isSelected 
-                                    ? stat.id === "fechado" ? "bg-emerald-600 border-emerald-400 text-white" 
-                                      : stat.id === "em_contato" ? "bg-amber-600 border-amber-400 text-white"
-                                      : stat.id === "perdido" ? "bg-red-600 border-red-400 text-white"
-                                      : "bg-blue-600 border-blue-400 text-white"
-                                    : `border-neutral-900 bg-neutral-950 text-neutral-400 hover:text-white`
-                                }`}
-                              >
-                                {stat.label}
-                              </button>
-                            );
-                          })}
+                      {/* CRM LEAD STATUS MANAGER BADGES - Only visible in Gestão CRM View */}
+                      {activeTab === "salvos" && (
+                        <div className="space-y-2">
+                          <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest block font-bold">Status do Lead</span>
+                          <div className="grid grid-cols-2 gap-2">
+                            {[
+                              { id: "novo", label: "Novo" },
+                              { id: "em_contato", label: "Contato" },
+                              { id: "fechado", label: "Fechado" },
+                              { id: "perdido", label: "Perdido" }
+                            ].map((stat) => {
+                              const isSelected = selectedLead.status === stat.id;
+                              return (
+                                <button
+                                  key={stat.id}
+                                  onClick={() => updateLeadStatus(selectedLead.id, stat.id as any)}
+                                  className={`w-full py-2 border rounded-xl text-[10px] font-extrabold uppercase transition-all duration-200 ${
+                                    isSelected 
+                                      ? stat.id === "fechado" ? "bg-emerald-600 border-emerald-400 text-white" 
+                                        : stat.id === "em_contato" ? "bg-amber-600 border-amber-400 text-white"
+                                        : stat.id === "perdido" ? "bg-red-600 border-red-400 text-white"
+                                        : "bg-blue-600 border-blue-400 text-white"
+                                      : `border-neutral-900 bg-neutral-950 text-neutral-400 hover:text-white`
+                                  }`}
+                                >
+                                  {stat.label}
+                                </button>
+                              );
+                            })}
+                          </div>
                         </div>
-                      </div>
+                      )}
 
                       {/* Strategic Prompt display */}
                       <div className="space-y-3">
