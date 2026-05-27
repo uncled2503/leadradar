@@ -268,8 +268,6 @@ export const Dashboard: React.FC = () => {
   const [scanNiche, setScanNiche] = useState("");
   const [scanCity, setScanCity] = useState("São Paulo, SP");
   const [leadsLimit, setLeadsLimit] = useState<number>(10);
-  const radarAngle = 0; // Keeping statically bound if ref is not used for rotation animation directly
-  const [radarRotation, setRadarRotation] = useState(0);
   
   const [citySuggestions, setCitySuggestions] = useState<string[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
@@ -339,18 +337,6 @@ export const Dashboard: React.FC = () => {
     }
   }, [leads, economyStats, currentUser]);
 
-  useEffect(() => {
-    if (radarScanning) {
-      radarIntervalRef.current = setInterval(() => {
-        setRadarRotation((prev) => (prev + 4) % 360);
-      }, 30);
-    } else {
-      if (radarIntervalRef.current) clearInterval(radarIntervalRef.current);
-    }
-    return () => {
-      if (radarIntervalRef.current) clearInterval(radarIntervalRef.current);
-    };
-  }, [radarScanning]);
 
   const addLog = (text: string, type: 'info'|'success'|'warning'|'error' = 'info') => {
     setRadarLogs(prev => [{ time: new Date().toLocaleTimeString('pt-BR'), text, type }, ...prev].slice(0, 50));
