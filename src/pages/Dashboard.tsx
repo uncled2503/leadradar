@@ -1,4 +1,3 @@
-) e menor que (<) no JSX que estavam quebrando o build.">
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
