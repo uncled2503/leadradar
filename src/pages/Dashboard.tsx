@@ -237,7 +237,7 @@ export const Dashboard: React.FC = () => {
     };
   }, [radarScanning]);
 
-  // ORQUESTRAÇÃO DE BUSCA INTELIGENTE COM A ARQUITETURA DE SERVIÇOS
+  // ORQUESTRAÇÃO DE BUSCA INTELIGENTE SEM GERAÇÃO DE LIXO
   const handleStartRadarScan = async () => {
     const remainingScans = (currentUser?.limit || 100) - (currentUser?.usage || 0);
 
@@ -259,41 +259,51 @@ export const Dashboard: React.FC = () => {
     
     setRadarScanning(true);
     setRadarLogs([
-      "📡 Inicializando motor de orquestração local...",
-      `🔍 Carregando parâmetros anti-duplicação e limite em ${scanCity}...`
+      "📡 Conectando aos motores do Google Maps (Apify)...",
+      `🔍 Extraindo dados REAIS em ${scanCity}...`
     ]);
 
     try {
-      // Chama o serviço extraído do front (Que possui a proteção Anti-Timeout e Mocks atrelada a API do Apify)
       const { leads: newLeads, metrics } = await runSmartScraping(scanNiche, scanCity, leadsLimit, leads);
+
+      // Dupla checagem frontal para garantia extrema
+      const trulyNewLeads = newLeads.filter(
+        newLead => !leads.some(
+          existingLead => 
+            existingLead.name.toLowerCase().trim() === newLead.name.toLowerCase().trim() || 
+            (existingLead.phone && newLead.phone && existingLead.phone !== "Não Cadastrado" && existingLead.phone === newLead.phone)
+        )
+      );
 
       setRadarLogs(prev => [
         ...prev,
-        metrics.cacheHit ? "✅ Busca recuperada do CACHE instantaneamente (Economia de Servidor)." : "✅ Comunicação de busca processada.",
-        `🛡️ Filtro Operacional: ${metrics.duplicatedAvoided} repetidos evitados, ${metrics.lowScoreAvoided} fracos descartados.`,
-        newLeads.length > 0 ? `🚀 ${newLeads.length} OPORTUNIDADES inéditas geradas!` : `⚠️ Nenhum lead novo passou no funil. Saldo protegido.`
+        metrics.cacheHit ? "✅ Busca recuperada do CACHE." : "✅ Varredura ao vivo concluída com sucesso.",
+        `🛡️ Filtro Ativo: ${metrics.duplicatedAvoided} repetidos ignorados, ${metrics.lowScoreAvoided} descartados (< 50 de score).`,
+        trulyNewLeads.length > 0 ? `🚀 ${trulyNewLeads.length} novos estabelecimentos reais encontrados!` : `⚠️ Nenhum lead novo sobreviveu aos filtros nesta busca.`
       ]);
       
       setRadarScanning(false);
       
-      setCurrentUser((prev: any) => ({
-        ...prev,
-        usage: Math.min(prev.limit, prev.usage + newLeads.length)
-      }));
-      
-      if (newLeads.length > 0) {
-        setLeads(prev => [...newLeads, ...prev]);
-        setSelectedLead(newLeads[0]);
+      if (trulyNewLeads.length > 0) {
+        // ABATIMENTO JUSTO E PRECISO: Desconta exatamente a quantidade de leads válidos e reais adicionados
+        setCurrentUser((prev: any) => ({
+          ...prev,
+          usage: Math.min(prev.limit, prev.usage + trulyNewLeads.length)
+        }));
+
+        setLeads(prev => [...trulyNewLeads, ...prev]);
+        setSelectedLead(trulyNewLeads[0]);
         setActiveTab("leads");
-        showSuccess(`Qualificação concluída! ${newLeads.length} leads adicionados à caixa de oportunidades.`);
+        showSuccess(`Sucesso! Encontramos ${trulyNewLeads.length} oportunidades reais e inéditas. Foram debitados ${trulyNewLeads.length} scans do seu saldo.`);
       } else {
-        showSuccess("Filtro Ativado: Nenhum lead NOVO foi mapeado com esta busca. Tente buscar em outra cidade.");
+        showSuccess("Filtro Ativado: Nenhum lead NOVO com qualidade suficiente foi encontrado nesta região. Seu saldo NÃO foi debitado.");
       }
 
     } catch (err: any) {
+      // SE DER ERRO (TIMEOUT, ETC) => INTERROMPE, MOSTRA O ERRO E NÃO DEBITA NADA!
       setRadarScanning(false);
-      setRadarLogs(prev => [...prev, `❌ ERRO: ${err.message}`]);
-      showError(err.message || "Falha na conexão de varredura.");
+      setRadarLogs(prev => [...prev, `❌ ERRO CRÍTICO: ${err.message}`]);
+      showError(err.message || "Falha na comunicação com os servidores. Tente novamente.");
     }
   };
 
@@ -941,7 +951,7 @@ export const Dashboard: React.FC = () => {
                     <p className="text-neutral-600 italic">Nenhum log de varredura ativo. Selecione nicho e cidade acima para prospectar.</p>
                   ) : (
                     radarLogs.map((log, index) => (
-                      <p key={index} className={log.includes("ALERTA") ? "text-amber-400" : log.includes("✅") ? "text-emerald-400 font-bold" : "text-neutral-400"}>
+                      <p key={index} className={log.includes("ALERTA") ? "text-amber-400" : log.includes("ERRO") ? "text-red-400" : log.includes("✅") ? "text-emerald-400 font-bold" : "text-neutral-400"}>
                         {log}
                       </p>
                     ))
