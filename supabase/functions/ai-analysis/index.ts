@@ -6,28 +6,29 @@ const corsHeaders = {
 }
 
 serve(async (req) => {
-  // Lida com a requisição de preflight CORS (Browser)
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders })
   }
 
   try {
     const leadData = await req.json()
-    console.log(`[ai-analysis] Iniciando análise IA profunda para: ${leadData.companyName || leadData.name}`);
+    console.log(`[ai-analysis] Iniciando validação de IA para: ${leadData.companyName || leadData.name}`);
 
-    // Puxa a chave segura configurada nos Secrets do Supabase
+    // Validações da Edge para bloqueio de custos
+    if (!leadData.score || leadData.score < 70) {
+      return new Response(JSON.stringify({ error: "Lead descartado pela Edge Function: Score abaixo de 70." }), { status: 400, headers: corsHeaders });
+    }
+    if (!leadData.website || leadData.website.trim() === "") {
+      return new Response(JSON.stringify({ error: "Lead descartado pela Edge Function: Ausência de website (não premium)." }), { status: 400, headers: corsHeaders });
+    }
+
     const openAiKey = Deno.env.get("OPENAI_API_KEY");
-
     if (!openAiKey) {
-      console.error("[ai-analysis] OPENAI_API_KEY ausente.");
-      return new Response(JSON.stringify({ error: "Chave da OpenAI não configurada no Supabase Secrets." }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" }
-      });
+      return new Response(JSON.stringify({ error: "Chave da OpenAI não configurada no Supabase Secrets." }), { status: 400, headers: corsHeaders });
     }
 
     const systemPrompt = `Você é um especialista sênior em marketing digital, CRO, copywriting, branding, UX e vendas B2B locais.
-Sua missão é analisar os dados brutos recebidos de um estabelecimento e gerar um diagnóstico comercial agressivo, focado em vendas e fechamento de contratos de tecnologia (sites, landing pages, SEO, tráfego).
+Sua missão é analisar os dados brutos recebidos de um estabelecimento PREMIUM e gerar um diagnóstico comercial agressivo, focado em vendas e fechamento de contratos de tecnologia (sites, landing pages, SEO, tráfego).
 
 Retorne EXATAMENTE e APENAS um JSON válido com o seguinte formato:
 {
@@ -40,7 +41,6 @@ Retorne EXATAMENTE e APENAS um JSON válido com o seguinte formato:
   "urgencia": "ALTA, MÉDIA ou EXTREMA"
 }`;
 
-    // Faz o fetch nativo para a API da OpenAI utilizando o modelo gpt-4o-mini
     const response = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST',
       headers: {
@@ -53,7 +53,7 @@ Retorne EXATAMENTE e APENAS um JSON válido com o seguinte formato:
           { role: 'system', content: systemPrompt },
           { role: 'user', content: JSON.stringify(leadData) }
         ],
-        response_format: { type: "json_object" }, // Força a API a devolver apenas JSON
+        response_format: { type: "json_object" },
         temperature: 0.7
       }),
     });
@@ -67,7 +67,7 @@ Retorne EXATAMENTE e APENAS um JSON válido com o seguinte formato:
     const data = await response.json();
     const resultJsonStr = data.choices[0].message.content;
 
-    console.log(`[ai-analysis] Análise concluída com sucesso.`);
+    console.log(`[ai-analysis] Análise Premium concluída com sucesso.`);
 
     return new Response(resultJsonStr, {
       status: 200,

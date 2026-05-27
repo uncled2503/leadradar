@@ -5,6 +5,8 @@ import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import LeadRadarLogo from "@/components/LeadRadarLogo";
 import { showSuccess, showError, showLoading, dismissToast } from "@/utils/toast";
+import { runSmartScraping } from "@/services/scrapingService";
+import { runPremiumAiAnalysis } from "@/services/aiAnalysisService";
 import {
   LayoutDashboard, Star, Trash2, Globe, Sparkles, ArrowRight,
   Settings, LogOut, FileText, Check, Copy, Laptop, Phone,
@@ -95,152 +97,6 @@ const POPULAR_NICHES = [
   "Sorveterias, Cafeterias & Docerias",
   "Fotografia, Cinema & Produtoras"
 ];
-
-const mapScrapedItemsToLeads = (items: any[], cityShort: string): LeadOpportunity[] => {
-  const urlSafeCity = cityShort.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "");
-
-  return items.map((item, idx) => {
-    const rawWebsite = item.website || item.websiteUrl || item.site || "";
-    const hasWebsite = !!rawWebsite && rawWebsite.trim() !== "";
-    const cleanNiche = item.categoryName || item.subTitle || "Comércio Local";
-    const companyName = item.title || item.name || "Empresa Sem Nome";
-    const rating = item.stars || item.rating || item.totalScore || 0;
-    const phone = item.phone || item.phoneNumber || item.phoneUnformatted || item.internationalPhoneNumber || "";
-    const reviewsCount = item.reviewsCount || item.reviews || item.userReviewsCount || 0;
-    const googleUrl = item.url || item.placeUrl || item.googleUrl || item.googleMapsUrl || "";
-
-    let score = 0;
-    let problemas_detectados: string[] = [];
-
-    if (!hasWebsite) {
-      score += 35;
-      problemas_detectados.push("Sem website (+35 pts)");
-    } else {
-      score -= 10;
-      problemas_detectados.push("Possui website/link ativo (-10 pts)");
-    }
-
-    if (reviewsCount >= 500) {
-      score += 25;
-      problemas_detectados.push("Mais de 500 reviews (+25 pts)");
-    } else if (reviewsCount >= 200) {
-      score += 15;
-      problemas_detectados.push("Mais de 200 reviews (+15 pts)");
-    } else if (reviewsCount > 0 && reviewsCount < 20) {
-      score -= 10;
-      problemas_detectados.push("Menos de 20 reviews (-10 pts)");
-    }
-
-    if (rating >= 4.5) {
-      score += 10;
-      problemas_detectados.push("Nota acima de 4.5 (+10 pts)");
-    } else if (rating > 0 && rating <= 3.8) {
-      score -= 10;
-      problemas_detectados.push("Nota abaixo de 3.8 (-10 pts)");
-    }
-
-    score += 10; 
-    problemas_detectados.push("Presença em redes sociais presumida (+10 pts)");
-
-    const highDemandNiches = [
-      'restaurante', 'clinica', 'clínica', 'estética', 'estetica', 'academia', 
-      'pet shop', 'delivery', 'odontologia', 'advogado', 'imobiliária', 
-      'imobiliaria', 'hotel', 'salão', 'salao', 'pizzaria', 'hamburgueria', 'barbearia'
-    ];
-    const isHighDemand = highDemandNiches.some(n => cleanNiche.toLowerCase().includes(n));
-    if (isHighDemand) {
-      score += 20;
-      problemas_detectados.push("Categoria com alta demanda digital (+20 pts)");
-    }
-
-    if (!hasWebsite) {
-      score += 20;
-      score += 15;
-      score += 10;
-      problemas_detectados.push("Sem pixel/meta ads (+20 pts)");
-      problemas_detectados.push("Sem captura de leads (+15 pts)");
-      problemas_detectados.push("Sem SEO (+10 pts)");
-    }
-    if (!phone || phone.trim() === "") {
-      score += 15;
-      problemas_detectados.push("Sem botão whatsapp / Contato invisível (+15 pts)");
-    }
-
-    if (reviewsCount >= 200 && !hasWebsite) {
-      score += 30;
-      problemas_detectados.push("Tráfego forte porém estrutura digital fraca (+30 pts)");
-    }
-    if ((cleanNiche.toLowerCase().includes('restaurante') || cleanNiche.toLowerCase().includes('delivery') || cleanNiche.toLowerCase().includes('pizzaria')) && !hasWebsite) {
-      score += 25;
-      problemas_detectados.push("Empresa dependendo de iFood/marketplace (+25 pts)");
-    }
-
-    score = Math.max(0, Math.min(100, score));
-
-    let nivel_oportunidade = "";
-    if (score <= 30) nivel_oportunidade = "BAIXA";
-    else if (score <= 60) nivel_oportunidade = "MÉDIA";
-    else if (score <= 80) nivel_oportunidade = "ALTA";
-    else nivel_oportunidade = "EXTREMA";
-
-    const vale_analise_ia = score > 60;
-
-    const improvements = [];
-    if (!hasWebsite) {
-      improvements.push("Landing Page mobile-first ultrarrápida voltada para conversão de novos clientes");
-      improvements.push("Sistema de agendamento ou pedidos online integrado diretamente via API de WhatsApp");
-    } else {
-      improvements.push("Otimização profissional de SEO local, velocidade e Core Web Vitals (Página Nova)");
-      improvements.push("Instalação profissional de tags de pixel e funil mensurador de vendas");
-    }
-
-    if (rating >= 4.5) {
-      improvements.push("Carrossel premium de prova social extraindo os depoimentos reais de 5 estrelas do Google");
-    }
-
-    const cleanSubdomain = companyName.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "");
-
-    const script = !hasWebsite 
-      ? `Olá! Notei que o ${companyName} é muito bem avaliado na região de ${cityShort}, mas vocês ainda não possuem um site ou cardápio digital próprio, dependendo de intermediários. Desenhei uma estrutura rápida e prática de WhatsApp focada nas suas vendas que resolve isso em 48 horas. Podemos ver?`
-      : `Olá! Notei as excelentes avaliações do ${companyName} em ${cityShort}, mas o seu site oficial no celular está demorando bastante para carregar, o que afasta novos clientes. Desenhei um protótipo de alta performance que corrige essa lentidão instantaneamente. Posso te mostrar?`;
-
-    const prompt = `Crie o código de uma Landing Page Mobile-First voltada para CRO e alta velocidade para o negócio '${companyName}' no nicho de '${cleanNiche}'. Design dark contemporâneo com gradientes azuis elétricos, seção de diferenciais, carrossel de avaliações reais e um botão CTA pulsante para o WhatsApp: ${phone || "Número não informado"}.`;
-
-    const timestamp = new Date().toLocaleString("pt-BR", { hour12: false });
-
-    return {
-      id: `apify-lead-${Date.now()}-${idx}`,
-      name: companyName,
-      category: cleanNiche,
-      location: item.address || cityShort,
-      score: score,
-      potential: `R$ ${Math.floor(Math.random() * 4 + 3)}.000 - R$ ${Math.floor(Math.random() * 6 + 8)}.500`,
-      flaws: problemas_detectados,
-      improvements,
-      prompt,
-      contactPerson: "Responsável / Gerente",
-      approachScript: script,
-      subdomain: `${cleanSubdomain}-${urlSafeCity}`,
-      website: rawWebsite,
-      phone: phone || "Não Cadastrado",
-      rating: rating,
-      reviewsCount,
-      googleUrl,
-      status: "novo",
-      isFavorite: false,
-      isSaved: false,
-      notes: [],
-      tags: [
-        `CHANCE ${nivel_oportunidade}`, 
-        !hasWebsite ? "Sem Site" : "Com Site",
-        vale_analise_ia ? "Vale Análise IA" : "Descartável"
-      ],
-      history: [
-        { id: `hist-init-${Date.now()}`, text: `Processado pelo Motor de Pré-Qualificação. Score gerado: ${score}% (${nivel_oportunidade}).`, date: timestamp }
-      ]
-    };
-  });
-};
 
 export const Dashboard: React.FC = () => {
   const navigate = useNavigate();
@@ -404,102 +260,38 @@ export const Dashboard: React.FC = () => {
     }
     setRadarScanning(true);
     setRadarLogs([
-      "📡 Conectando aos crawlers locais via Supabase Edge Functions...",
-      `🔍 Inicializando parâmetros do Google Maps Scraper no Apify...`,
-      `⚙️ Alvo geográfico definido: ${scanCity} | Nicho: ${scanNiche}...`,
-      `📊 Solicitado limite máximo de ${leadsLimit} leads nesta varredura...`
+      "📡 Inicializando motor de orquestração local...",
+      `🔍 Carregando parâmetros anti-duplicação e limite em ${scanCity}...`
     ]);
 
     try {
-      const response = await fetch("https://rjpcakkwqyifkcesxplv.supabase.co/functions/v1/apify-search", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          niche: scanNiche === "Qualquer Nicho" ? "restaurant" : scanNiche,
-          city: scanCity,
-          limit: leadsLimit
-        })
-      });
+      const { leads: newLeads, metrics } = await runSmartScraping(scanNiche, scanCity, leadsLimit, leads);
 
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.error || "Erro interno ao se comunicar com a API do Apify.");
-      }
-
-      const data = await response.json();
-      
       setRadarLogs(prev => [
         ...prev,
-        "🔌 Analisando parâmetros de SEO local e presença digital...",
-        "⚠️ Identificando gargalos nos perfis comerciais detectados..."
+        metrics.cacheHit ? "✅ Busca recuperada do CACHE (Economia Apify)." : "✅ Busca em tempo real concluída.",
+        `🛡️ Filtro Ativo: ${metrics.duplicatedAvoided} duplicados evitados, ${metrics.lowScoreAvoided} descartados (< 50pts).`,
+        newLeads.length > 0 ? `🚀 ${newLeads.length} OPORTUNIDADES qualificadas salvas!` : `⚠️ Nenhum lead novo sobreviveu aos filtros de qualidade.`
       ]);
-
-      setTimeout(() => {
-        setRadarLogs(prev => [
-          ...prev,
-          `⚙️ Submetendo dados ao MOTOR DE PRÉ-QUALIFICAÇÃO IA...`,
-          `📊 Calculando pesos de conversão e filtrando leads duplicados...`
-        ]);
-      }, 1200);
-
-      setTimeout(() => {
-        const cityShort = scanCity.split(",")[0];
-        const mappedLeads = mapScrapedItemsToLeads(data.items || [], cityShort);
-
-        // O SISTEMA FILTRA AGORA: Nunca retorna leads que já existem no CRM do usuário atual.
-        // Valida por nome exato (insensitive) ou telefone igual.
-        const trulyNewLeads = mappedLeads.filter(
-          newLead => !leads.some(
-            existingLead => 
-              existingLead.name.toLowerCase().trim() === newLead.name.toLowerCase().trim() || 
-              (existingLead.phone && newLead.phone && existingLead.phone !== "Não Cadastrado" && existingLead.phone === newLead.phone)
-          )
-        );
-
-        setLeads(prev => {
-          // Re-valida contra o state atual garantido
-          const safeNewLeads = mappedLeads.filter(
-            newLead => !prev.some(
-              existingLead => 
-                existingLead.name.toLowerCase().trim() === newLead.name.toLowerCase().trim() || 
-                (existingLead.phone && newLead.phone && existingLead.phone !== "Não Cadastrado" && existingLead.phone === newLead.phone)
-            )
-          );
-          return [...safeNewLeads, ...prev];
-        });
-
-        setRadarLogs(prevLogs => [
-          ...prevLogs,
-          `✅ Motor finalizou a varredura e filtro!`,
-          trulyNewLeads.length > 0 
-            ? `🚀 ${trulyNewLeads.length} novas oportunidades qualificadas e exclusivas integradas!`
-            : `⚠️ Nenhum lead NOVO encontrado. Todos os estabelecimentos retornados já constam no seu CRM.`
-        ]);
-        setRadarScanning(false);
-        
-        // Desconta os leads novos encontrados diretamente do contador de Scans de forma justa
-        setCurrentUser((prev: any) => ({
-          ...prev,
-          usage: Math.min(prev.limit, prev.usage + trulyNewLeads.length)
-        }));
-        
-        if (trulyNewLeads.length > 0) {
-          setSelectedLead(trulyNewLeads[0]);
-          setActiveTab("leads");
-          showSuccess(`Varredura concluída! ${trulyNewLeads.length} scans foram deduzidos do saldo disponível.`);
-        } else {
-          showSuccess("Busca concluída, porém todos os leads mapeados já estavam na sua lista. Seu saldo foi poupado!");
-        }
-      }, 2500);
+      setRadarScanning(false);
+      
+      setCurrentUser((prev: any) => ({
+        ...prev,
+        usage: Math.min(prev.limit, prev.usage + newLeads.length)
+      }));
+      
+      if (newLeads.length > 0) {
+        setLeads(prev => [...newLeads, ...prev]);
+        setSelectedLead(newLeads[0]);
+        setActiveTab("leads");
+        showSuccess(`Qualificação concluída! ${newLeads.length} leads adicionados.`);
+      } else {
+        showSuccess("Filtro anti-duplicação e qualidade ativados: Nenhum lead novo detectado. Seu saldo foi protegido!");
+      }
 
     } catch (err: any) {
       setRadarScanning(false);
-      setRadarLogs(prev => [
-        ...prev,
-        `❌ ERRO: ${err.message}`
-      ]);
+      setRadarLogs(prev => [...prev, `❌ ERRO: ${err.message}`]);
       showError(err.message || "Falha na conexão.");
     }
   };
@@ -508,27 +300,10 @@ export const Dashboard: React.FC = () => {
     if (!selectedLead) return;
 
     setIsAnalyzingIA(true);
-    const loadingToastId = showLoading("A IA está processando o diagnóstico de ponta a ponta. Isso pode levar 10-15s...");
+    const loadingToastId = showLoading("Conectando ao modelo GPT-4o-Mini via Supabase Edge...");
 
     try {
-      const payload = {
-        companyName: selectedLead.name,
-        category: selectedLead.category,
-        website: selectedLead.website,
-        reviews: selectedLead.reviewsCount,
-        rating: selectedLead.rating,
-        score: selectedLead.score,
-        problems: selectedLead.flaws
-      };
-
-      const { data, error } = await supabase.functions.invoke("ai-analysis", {
-        body: payload
-      });
-
-      if (error) {
-        throw new Error(error.message);
-      }
-
+      const data = await runPremiumAiAnalysis(selectedLead);
       const timestamp = new Date().toLocaleString("pt-BR", { hour12: false });
 
       setLeads(prev => prev.map(lead => {
@@ -549,12 +324,11 @@ export const Dashboard: React.FC = () => {
     } catch (err: any) {
       console.error(err);
       dismissToast(loadingToastId as string);
-      showError("Falha ao gerar Dossiê IA: " + err.message);
+      showError(err.message || "Falha ao gerar Dossiê IA.");
     } finally {
       setIsAnalyzingIA(false);
     }
   };
-
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
@@ -573,6 +347,9 @@ export const Dashboard: React.FC = () => {
     showSuccess(`Upgrade realizado com sucesso! Seu plano agora é o ${planName}.`);
   };
 
+  // ==========================================
+  // CRM CORE CONTROLLER ACTIONS
+  // ==========================================
 
   const toggleSaveLead = (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
