@@ -60,7 +60,7 @@ interface LeadOpportunity {
   notes: CRMNote[];
   tags: string[];
   history: CRMHistoryEvent[];
-  aiAnalysis?: AIAnalysisResult; // Novo campo para armazenar a análise profunda
+  aiAnalysis?: AIAnalysisResult;
 }
 
 const FALLBACK_CITIES = [
@@ -109,13 +109,9 @@ const mapScrapedItemsToLeads = (items: any[], cityShort: string): LeadOpportunit
     const reviewsCount = item.reviewsCount || item.reviews || item.userReviewsCount || 0;
     const googleUrl = item.url || item.placeUrl || item.googleUrl || item.googleMapsUrl || "";
 
-    // =========================================================================
-    // MOTOR DE PRÉ-QUALIFICAÇÃO INTELIGENTE (REGRAS OBJETIVAS)
-    // =========================================================================
     let score = 0;
     let problemas_detectados: string[] = [];
 
-    // REGRA: WEBSITE
     if (!hasWebsite) {
       score += 35;
       problemas_detectados.push("Sem website (+35 pts)");
@@ -124,7 +120,6 @@ const mapScrapedItemsToLeads = (items: any[], cityShort: string): LeadOpportunit
       problemas_detectados.push("Possui website/link ativo (-10 pts)");
     }
 
-    // REGRA: GOOGLE REVIEWS
     if (reviewsCount >= 500) {
       score += 25;
       problemas_detectados.push("Mais de 500 reviews (+25 pts)");
@@ -136,7 +131,6 @@ const mapScrapedItemsToLeads = (items: any[], cityShort: string): LeadOpportunit
       problemas_detectados.push("Menos de 20 reviews (-10 pts)");
     }
 
-    // REGRA: AVALIAÇÃO GOOGLE
     if (rating >= 4.5) {
       score += 10;
       problemas_detectados.push("Nota acima de 4.5 (+10 pts)");
@@ -145,11 +139,9 @@ const mapScrapedItemsToLeads = (items: any[], cityShort: string): LeadOpportunit
       problemas_detectados.push("Nota abaixo de 3.8 (-10 pts)");
     }
 
-    // REGRA: INSTAGRAM (Inferido em comércios locais)
     score += 10; 
     problemas_detectados.push("Presença em redes sociais presumida (+10 pts)");
 
-    // REGRA: CATEGORIA DE NEGÓCIO (Alta Demanda Digital)
     const highDemandNiches = [
       'restaurante', 'clinica', 'clínica', 'estética', 'estetica', 'academia', 
       'pet shop', 'delivery', 'odontologia', 'advogado', 'imobiliária', 
@@ -161,11 +153,10 @@ const mapScrapedItemsToLeads = (items: any[], cityShort: string): LeadOpportunit
       problemas_detectados.push("Categoria com alta demanda digital (+20 pts)");
     }
 
-    // REGRA: PRESENÇA DIGITAL
     if (!hasWebsite) {
-      score += 20; // Sem pixel
-      score += 15; // Sem captura
-      score += 10; // Sem SEO
+      score += 20;
+      score += 15;
+      score += 10;
       problemas_detectados.push("Sem pixel/meta ads (+20 pts)");
       problemas_detectados.push("Sem captura de leads (+15 pts)");
       problemas_detectados.push("Sem SEO (+10 pts)");
@@ -175,7 +166,6 @@ const mapScrapedItemsToLeads = (items: any[], cityShort: string): LeadOpportunit
       problemas_detectados.push("Sem botão whatsapp / Contato invisível (+15 pts)");
     }
 
-    // REGRA: OPORTUNIDADE ESTRATÉGICA
     if (reviewsCount >= 200 && !hasWebsite) {
       score += 30;
       problemas_detectados.push("Tráfego forte porém estrutura digital fraca (+30 pts)");
@@ -185,7 +175,6 @@ const mapScrapedItemsToLeads = (items: any[], cityShort: string): LeadOpportunit
       problemas_detectados.push("Empresa dependendo de iFood/marketplace (+25 pts)");
     }
 
-    // CLASSIFICAÇÃO FINAL & CAP
     score = Math.max(0, Math.min(100, score));
 
     let nivel_oportunidade = "";
@@ -195,7 +184,6 @@ const mapScrapedItemsToLeads = (items: any[], cityShort: string): LeadOpportunit
     else nivel_oportunidade = "EXTREMA";
 
     const vale_analise_ia = score > 60;
-    // =========================================================================
 
     const improvements = [];
     if (!hasWebsite) {
@@ -333,7 +321,6 @@ export const Dashboard: React.FC = () => {
         plan: "Plano Gratuito"
       });
 
-      // Load specific user's leads from database index
       const userLeadsKey = `lr_crm_leads_${email}`;
       const storedLeads = localStorage.getItem(userLeadsKey);
       if (storedLeads) {
@@ -369,7 +356,6 @@ export const Dashboard: React.FC = () => {
       });
   }, [navigate]);
 
-  // Sync state changes with localStorage for persistent CRM state per account
   useEffect(() => {
     if (currentUser?.email) {
       const userLeadsKey = `lr_crm_leads_${currentUser.email}`;
@@ -377,7 +363,6 @@ export const Dashboard: React.FC = () => {
     }
   }, [leads, currentUser]);
 
-  // Adjust defaults when changing tabs
   useEffect(() => {
     if (activeTab === "leads") {
       setMiddleTab("audit");
@@ -455,39 +440,57 @@ export const Dashboard: React.FC = () => {
         setRadarLogs(prev => [
           ...prev,
           `⚙️ Submetendo dados ao MOTOR DE PRÉ-QUALIFICAÇÃO IA...`,
-          `📊 Calculando pesos de conversão e Score de Oportunidade...`
+          `📊 Calculando pesos de conversão e filtrando leads duplicados...`
         ]);
       }, 1200);
 
       setTimeout(() => {
         const cityShort = scanCity.split(",")[0];
-        const newLeads = mapScrapedItemsToLeads(data.items || [], cityShort);
+        const mappedLeads = mapScrapedItemsToLeads(data.items || [], cityShort);
 
-        // Prepend new leads to CRM database list
+        // O SISTEMA FILTRA AGORA: Nunca retorna leads que já existem no CRM do usuário atual.
+        // Valida por nome exato (insensitive) ou telefone igual.
+        const trulyNewLeads = mappedLeads.filter(
+          newLead => !leads.some(
+            existingLead => 
+              existingLead.name.toLowerCase().trim() === newLead.name.toLowerCase().trim() || 
+              (existingLead.phone && newLead.phone && existingLead.phone !== "Não Cadastrado" && existingLead.phone === newLead.phone)
+          )
+        );
+
         setLeads(prev => {
-          const filteredPrev = prev.filter(p => !newLeads.some(n => n.name === p.name));
-          return [...newLeads, ...filteredPrev];
+          // Re-valida contra o state atual garantido
+          const safeNewLeads = mappedLeads.filter(
+            newLead => !prev.some(
+              existingLead => 
+                existingLead.name.toLowerCase().trim() === newLead.name.toLowerCase().trim() || 
+                (existingLead.phone && newLead.phone && existingLead.phone !== "Não Cadastrado" && existingLead.phone === newLead.phone)
+            )
+          );
+          return [...safeNewLeads, ...prev];
         });
 
-        setRadarLogs(prev => [
-          ...prev,
-          `✅ Motor finalizou a análise estrita! Resultados gerados no formato de JSON visível.`,
-          `🚀 ${newLeads.length} novas oportunidades qualificadas e integradas ao CRM!`
+        setRadarLogs(prevLogs => [
+          ...prevLogs,
+          `✅ Motor finalizou a varredura e filtro!`,
+          trulyNewLeads.length > 0 
+            ? `🚀 ${trulyNewLeads.length} novas oportunidades qualificadas e exclusivas integradas!`
+            : `⚠️ Nenhum lead NOVO encontrado. Todos os estabelecimentos retornados já constam no seu CRM.`
         ]);
         setRadarScanning(false);
         
-        // Desconta os leads novos encontrados diretamente do contador de Scans
+        // Desconta os leads novos encontrados diretamente do contador de Scans de forma justa
         setCurrentUser((prev: any) => ({
           ...prev,
-          usage: Math.min(prev.limit, prev.usage + newLeads.length)
+          usage: Math.min(prev.limit, prev.usage + trulyNewLeads.length)
         }));
         
-        if (newLeads.length > 0) {
-          setSelectedLead(newLeads[0]);
+        if (trulyNewLeads.length > 0) {
+          setSelectedLead(trulyNewLeads[0]);
           setActiveTab("leads");
-          showSuccess(`Varredura e qualificação concluídas! ${newLeads.length} scans consumidos.`);
+          showSuccess(`Varredura concluída! ${trulyNewLeads.length} scans foram deduzidos do saldo disponível.`);
         } else {
-          showSuccess("Busca concluída, porém nenhum lead foi localizado para estes filtros específicos. Saldo poupado.");
+          showSuccess("Busca concluída, porém todos os leads mapeados já estavam na sua lista. Seu saldo foi poupado!");
         }
       }, 2500);
 
@@ -501,9 +504,6 @@ export const Dashboard: React.FC = () => {
     }
   };
 
-  // ==========================================
-  // IA DEEP ANALYSIS - ON DEMAND
-  // ==========================================
   const handleAnalyzeWithAI = async () => {
     if (!selectedLead) return;
 
@@ -521,7 +521,6 @@ export const Dashboard: React.FC = () => {
         problems: selectedLead.flaws
       };
 
-      // Chama a Edge Function
       const { data, error } = await supabase.functions.invoke("ai-analysis", {
         body: payload
       });
@@ -530,7 +529,6 @@ export const Dashboard: React.FC = () => {
         throw new Error(error.message);
       }
 
-      // Opcional: registrar evento de análise profunda no CRM do Lead
       const timestamp = new Date().toLocaleString("pt-BR", { hour12: false });
 
       setLeads(prev => prev.map(lead => {
@@ -575,9 +573,6 @@ export const Dashboard: React.FC = () => {
     showSuccess(`Upgrade realizado com sucesso! Seu plano agora é o ${planName}.`);
   };
 
-  // ==========================================
-  // CRM CORE CONTROLLER ACTIONS
-  // ==========================================
 
   const toggleSaveLead = (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
