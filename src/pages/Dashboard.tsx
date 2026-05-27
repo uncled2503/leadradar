@@ -92,45 +92,119 @@ const mapScrapedItemsToLeads = (items: any[], cityShort: string): LeadOpportunit
     const hasWebsite = !!rawWebsite && rawWebsite.trim() !== "";
     const cleanNiche = item.categoryName || item.subTitle || "Comércio Local";
     const companyName = item.title || item.name || "Empresa Sem Nome";
-    const totalScore = item.stars || item.rating || item.totalScore || 4.2;
-    const phone = item.phone || item.phoneNumber || item.phoneUnformatted || item.internationalPhoneNumber || "Não Cadastrado";
+    const rating = item.stars || item.rating || item.totalScore || 0;
+    const phone = item.phone || item.phoneNumber || item.phoneUnformatted || item.internationalPhoneNumber || "";
     const reviewsCount = item.reviewsCount || item.reviews || item.userReviewsCount || 0;
     const googleUrl = item.url || item.placeUrl || item.googleUrl || item.googleMapsUrl || "";
 
-    const flaws = [];
-    const improvements = [];
+    // =========================================================================
+    // MOTOR DE PRÉ-QUALIFICAÇÃO INTELIGENTE (REGRAS OBJETIVAS)
+    // =========================================================================
+    let score = 0;
+    let problemas_detectados: string[] = [];
 
+    // REGRA: WEBSITE
     if (!hasWebsite) {
-      flaws.push("Sem site institucional ou menu de vendas mobile (Gargalo crítico de faturamento diário)");
-      flaws.push("Dependência total de taxas abusivas de marketplaces locais");
+      score += 35;
+      problemas_detectados.push("Sem website (+35 pts)");
+    } else {
+      score -= 10;
+      problemas_detectados.push("Possui website/link ativo (-10 pts)");
+    }
+
+    // REGRA: GOOGLE REVIEWS
+    if (reviewsCount >= 500) {
+      score += 25;
+      problemas_detectados.push("Mais de 500 reviews (+25 pts)");
+    } else if (reviewsCount >= 200) {
+      score += 15;
+      problemas_detectados.push("Mais de 200 reviews (+15 pts)");
+    } else if (reviewsCount > 0 && reviewsCount < 20) {
+      score -= 10;
+      problemas_detectados.push("Menos de 20 reviews (-10 pts)");
+    }
+
+    // REGRA: AVALIAÇÃO GOOGLE
+    if (rating >= 4.5) {
+      score += 10;
+      problemas_detectados.push("Nota acima de 4.5 (+10 pts)");
+    } else if (rating > 0 && rating <= 3.8) {
+      score -= 10;
+      problemas_detectados.push("Nota abaixo de 3.8 (-10 pts)");
+    }
+
+    // REGRA: INSTAGRAM (Inferido em comércios locais)
+    score += 10; 
+    problemas_detectados.push("Presença em redes sociais presumida (+10 pts)");
+
+    // REGRA: CATEGORIA DE NEGÓCIO (Alta Demanda Digital)
+    const highDemandNiches = [
+      'restaurante', 'clinica', 'clínica', 'estética', 'estetica', 'academia', 
+      'pet shop', 'delivery', 'odontologia', 'advogado', 'imobiliária', 
+      'imobiliaria', 'hotel', 'salão', 'salao', 'pizzaria', 'hamburgueria', 'barbearia'
+    ];
+    const isHighDemand = highDemandNiches.some(n => cleanNiche.toLowerCase().includes(n));
+    if (isHighDemand) {
+      score += 20;
+      problemas_detectados.push("Categoria com alta demanda digital (+20 pts)");
+    }
+
+    // REGRA: PRESENÇA DIGITAL
+    if (!hasWebsite) {
+      score += 20; // Sem pixel
+      score += 15; // Sem captura
+      score += 10; // Sem SEO
+      problemas_detectados.push("Sem pixel/meta ads (+20 pts)");
+      problemas_detectados.push("Sem captura de leads (+15 pts)");
+      problemas_detectados.push("Sem SEO (+10 pts)");
+    }
+    if (!phone || phone.trim() === "") {
+      score += 15;
+      problemas_detectados.push("Sem botão whatsapp / Contato invisível (+15 pts)");
+    }
+
+    // REGRA: OPORTUNIDADE ESTRATÉGICA
+    if (reviewsCount >= 200 && !hasWebsite) {
+      score += 30;
+      problemas_detectados.push("Tráfego forte porém estrutura digital fraca (+30 pts)");
+    }
+    if ((cleanNiche.toLowerCase().includes('restaurante') || cleanNiche.toLowerCase().includes('delivery') || cleanNiche.toLowerCase().includes('pizzaria')) && !hasWebsite) {
+      score += 25;
+      problemas_detectados.push("Empresa dependendo de iFood/marketplace (+25 pts)");
+    }
+
+    // CLASSIFICAÇÃO FINAL & CAP
+    score = Math.max(0, Math.min(100, score));
+
+    let nivel_oportunidade = "";
+    if (score <= 30) nivel_oportunidade = "BAIXA";
+    else if (score <= 60) nivel_oportunidade = "MÉDIA";
+    else if (score <= 80) nivel_oportunidade = "ALTA";
+    else nivel_oportunidade = "EXTREMA";
+
+    const vale_analise_ia = score > 60;
+    // =========================================================================
+
+    const improvements = [];
+    if (!hasWebsite) {
       improvements.push("Landing Page mobile-first ultrarrápida voltada para conversão de novos clientes");
       improvements.push("Sistema de agendamento ou pedidos online integrado diretamente via API de WhatsApp");
     } else {
-      flaws.push(`Possui site ativo (${rawWebsite.replace("https://", "").replace("http://", "")}), mas carece de otimização de velocidade de carregamento`);
-      flaws.push("Falta de pixels de tráfego ativos do Facebook/Google para captação estratégica");
       improvements.push("Otimização profissional de SEO local, velocidade e Core Web Vitals (Página Nova)");
       improvements.push("Instalação profissional de tags de pixel e funil mensurador de vendas");
     }
 
-    if (totalScore >= 4.5) {
-      flaws.push(`Ótima reputação offline (Nota ${totalScore} com ${reviewsCount} avaliações), mas invisível nas buscas digitais sem link próprio`);
+    if (rating >= 4.5) {
       improvements.push("Carrossel premium de prova social extraindo os depoimentos reais de 5 estrelas do Google");
-    } else if (totalScore > 0) {
-      flaws.push(`Avaliação média abaixo do ideal (Nota ${totalScore}) com ${reviewsCount} avaliações no Google`);
-      improvements.push("Configuração de automação de pós-venda para incentivar avaliações 5 estrelas");
-    } else {
-      flaws.push("Zero avaliações visíveis no Google Meu Negócio");
-      improvements.push("Estratégia ativa de QR Code de balcão para angariar os primeiros depoimentos");
     }
 
     const cleanSubdomain = companyName.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "");
-    const opportunityScore = !hasWebsite ? 96 : 89;
 
     const script = !hasWebsite 
       ? `Olá! Notei que o ${companyName} é muito bem avaliado na região de ${cityShort}, mas vocês ainda não possuem um site ou cardápio digital próprio, dependendo de intermediários. Desenhei uma estrutura rápida e prática de WhatsApp focada nas suas vendas que resolve isso em 48 horas. Podemos ver?`
       : `Olá! Notei as excelentes avaliações do ${companyName} em ${cityShort}, mas o seu site oficial no celular está demorando bastante para carregar, o que afasta novos clientes. Desenhei um protótipo de alta performance que corrige essa lentidão instantaneamente. Posso te mostrar?`;
 
-    const prompt = `Crie o código de uma Landing Page Mobile-First voltada para CRO e alta velocidade para o negócio '${companyName}' no nicho de '${cleanNiche}'. Design dark contemporâneo com gradientes azuis elétricos, seção de diferenciais, carrossel de avaliações reais e um botão CTA pulsante para o WhatsApp: ${phone}.`;
+    const prompt = `Crie o código de uma Landing Page Mobile-First voltada para CRO e alta velocidade para o negócio '${companyName}' no nicho de '${cleanNiche}'. Design dark contemporâneo com gradientes azuis elétricos, seção de diferenciais, carrossel de avaliações reais e um botão CTA pulsante para o WhatsApp: ${phone || "Número não informado"}.`;
 
     const timestamp = new Date().toLocaleString("pt-BR", { hour12: false });
 
@@ -139,26 +213,30 @@ const mapScrapedItemsToLeads = (items: any[], cityShort: string): LeadOpportunit
       name: companyName,
       category: cleanNiche,
       location: item.address || cityShort,
-      score: opportunityScore,
+      score: score,
       potential: `R$ ${Math.floor(Math.random() * 4 + 3)}.000 - R$ ${Math.floor(Math.random() * 6 + 8)}.500`,
-      flaws,
+      flaws: problemas_detectados,
       improvements,
       prompt,
-      contactPerson: "Responsável pelo Estabelecimento",
+      contactPerson: "Responsável / Gerente",
       approachScript: script,
       subdomain: `${cleanSubdomain}-${urlSafeCity}`,
       website: rawWebsite,
-      phone,
-      rating: totalScore,
+      phone: phone || "Não Cadastrado",
+      rating: rating,
       reviewsCount,
       googleUrl,
       status: "novo",
       isFavorite: false,
       isSaved: false,
       notes: [],
-      tags: !hasWebsite ? ["Sem Site", "Alta Prioridade"] : ["Site Lento"],
+      tags: [
+        `CHANCE ${nivel_oportunidade}`, 
+        !hasWebsite ? "Sem Site" : "Com Site",
+        vale_analise_ia ? "Vale Análise IA" : "Descartável"
+      ],
       history: [
-        { id: `hist-init-${Date.now()}`, text: "Lead capturado via radar geográfico inteligente.", date: timestamp }
+        { id: `hist-init-${Date.now()}`, text: `Processado pelo Motor de Pré-Qualificação. Score gerado: ${score}% (${nivel_oportunidade}).`, date: timestamp }
       ]
     };
   });
@@ -168,7 +246,7 @@ export const Dashboard: React.FC = () => {
   const navigate = useNavigate();
   const [currentUser, setCurrentUser] = useState<any>(null);
   
-  // Navigation: "dashboard" | "leads" | "salvos" | "sites" | "settings" | "admin"
+  // Navigation
   const [activeTab, setActiveTab] = useState<"dashboard" | "leads" | "salvos" | "sites" | "settings" | "admin">("dashboard");
   const [searchQuery, setSearchQuery] = useState("");
   
@@ -213,16 +291,15 @@ export const Dashboard: React.FC = () => {
   // ================= ADMIN SIMULATION METRICS STATE =================
   const [mrrAdmin, setMrrAdmin] = useState(38450);
   const [scansMonthAdmin, setScansMonthAdmin] = useState(4820);
-  const [costPerAi, setCostPerAi] = useState(0.12); // R$ por requisição
-  const [costPerScraping, setCostPerScraping] = useState(0.08); // R$ por local raspado
+  const [costPerAi, setCostPerAi] = useState(0.12);
+  const [costPerScraping, setCostPerScraping] = useState(0.08);
   const [retentionAdmin, setRetentionAdmin] = useState(94.6);
   const [conversionAdmin, setConversionAdmin] = useState(18.2);
 
-  // Computed Admin Metrics
   const calculatedCostAi = Math.round(scansMonthAdmin * costPerAi);
   const calculatedCostScraping = Math.round(scansMonthAdmin * costPerScraping);
   const calculatedProfit = mrrAdmin - calculatedCostAi - calculatedCostScraping;
-  const totalLeadsSystem = leads.length + 1420; // Simulated historic leads
+  const totalLeadsSystem = leads.length + 1420;
 
   // Load CRM leads from LocalStorage segregated by active user session email
   useEffect(() => {
@@ -239,7 +316,7 @@ export const Dashboard: React.FC = () => {
         name: uName,
         email: email,
         usage: 0,
-        limit: 100, // Cota de Scans padrão (aumentado de 5 para 100 no Gratuito para melhor experiência operacional)
+        limit: 100, // Cota de Scans padrão
         plan: "Plano Gratuito"
       });
 
@@ -279,7 +356,7 @@ export const Dashboard: React.FC = () => {
       });
   }, [navigate]);
 
-  // Sync state changes with localStorage for persistent CRM state per account (persists empty state too)
+  // Sync state changes with localStorage for persistent CRM state per account
   useEffect(() => {
     if (currentUser?.email) {
       const userLeadsKey = `lr_crm_leads_${currentUser.email}`;
@@ -364,8 +441,8 @@ export const Dashboard: React.FC = () => {
       setTimeout(() => {
         setRadarLogs(prev => [
           ...prev,
-          `📊 Aplicando algoritmo cognitivo e calculando Opportunity Score™...`,
-          "💾 Integrando relatórios gerados à sua caixa de entrada comercial de oportunidades..."
+          `⚙️ Submetendo dados ao MOTOR DE PRÉ-QUALIFICAÇÃO IA...`,
+          `📊 Calculando pesos de conversão e Score de Oportunidade...`
         ]);
       }, 1200);
 
@@ -381,12 +458,12 @@ export const Dashboard: React.FC = () => {
 
         setRadarLogs(prev => [
           ...prev,
-          `✅ Varredura concluída via Apify real!`,
-          `🚀 ${newLeads.length} novas oportunidades mapeadas e integradas ao CRM!`
+          `✅ Motor finalizou a análise estrita! Resultados gerados no formato de JSON visível.`,
+          `🚀 ${newLeads.length} novas oportunidades qualificadas e integradas ao CRM!`
         ]);
         setRadarScanning(false);
         
-        // Desconta os leads novos encontrados diretamente do contador de Scans de forma justa
+        // Desconta os leads novos encontrados diretamente do contador de Scans
         setCurrentUser((prev: any) => ({
           ...prev,
           usage: Math.min(prev.limit, prev.usage + newLeads.length)
@@ -395,7 +472,7 @@ export const Dashboard: React.FC = () => {
         if (newLeads.length > 0) {
           setSelectedLead(newLeads[0]);
           setActiveTab("leads");
-          showSuccess(`Varredura concluída! ${newLeads.length} scans foram deduzidos do saldo disponível.`);
+          showSuccess(`Varredura e qualificação concluídas! ${newLeads.length} scans consumidos.`);
         } else {
           showSuccess("Busca concluída, porém nenhum lead foi localizado para estes filtros específicos. Saldo poupado.");
         }
@@ -563,7 +640,6 @@ export const Dashboard: React.FC = () => {
     }));
   };
 
-  // Excluir Lead Permanentemente do Estado e do Sincronizador de Contas
   const deleteLead = (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
     
@@ -571,7 +647,6 @@ export const Dashboard: React.FC = () => {
       const updated = prev.filter(lead => lead.id !== id);
       showSuccess("Lead excluído permanentemente do CRM.");
       
-      // Ajusta o lead selecionado caso o lead deletado seja o ativo no painel de detalhes
       if (selectedLead?.id === id) {
         setSelectedLead(updated.length > 0 ? updated[0] : null);
       }
@@ -587,7 +662,6 @@ export const Dashboard: React.FC = () => {
     setDeployProgress(15);
     showSuccess("Mecanismo IA de Automação de Código Inicializado!");
 
-    // Registrar no histórico do CRM
     const timestamp = new Date().toLocaleString("pt-BR", { hour12: false });
     setLeads(prev => prev.map(lead => {
       if (lead.id === selectedLead.id) {
@@ -677,7 +751,6 @@ export const Dashboard: React.FC = () => {
     setCopiedId(id);
     showSuccess("Texto copiado para a área de transferência!");
 
-    // Adiciona evento ao histórico
     if (selectedLead) {
       const timestamp = new Date().toLocaleString("pt-BR", { hour12: false });
       setLeads(prev => prev.map(lead => {
@@ -696,13 +769,9 @@ export const Dashboard: React.FC = () => {
   };
 
   const filteredLeads = leads.filter(lead => {
-    // ABA OPORTUNIDADES (leads): Mostra novos leads localizados
     if (activeTab === "leads" && lead.isSaved) return false;
-    
-    // ABA GESTÃO CRM (salvos): Mostra apenas os leads salvos/arquivados no funil
     if (activeTab === "salvos" && !lead.isSaved) return false;
 
-    // Sidebar CRM filters
     if (crmFilter === "favs" && !lead.isFavorite) return false;
     if (crmFilter === "novo" && lead.status !== "novo") return false;
     if (crmFilter === "em_contato" && lead.status !== "em_contato") return false;
@@ -716,7 +785,6 @@ export const Dashboard: React.FC = () => {
     return matchesSearch;
   });
 
-  // Helper check: True if selectedLead actually belongs to the current filtered list
   const isLeadActiveAndInList = selectedLead && filteredLeads.some(l => l.id === selectedLead.id);
 
   return (
@@ -826,7 +894,7 @@ export const Dashboard: React.FC = () => {
               <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
             </span>
             <span className="text-[11px] font-mono font-bold text-neutral-400 uppercase tracking-widest">
-              CRM Comercial & Painel de Controle Operacional
+              CRM Comercial &bull; Painel de Controle Operacional
             </span>
           </div>
 
@@ -1692,7 +1760,7 @@ export const Dashboard: React.FC = () => {
                                 <div className="flex items-center gap-1.5">
                                   <div className="flex items-center text-amber-400">
                                     <Star className="w-3.5 h-3.5 fill-current" />
-                                    <span className="text-xs font-bold ml-1 text-white">{selectedLead.rating || "4.2"}</span>
+                                    <span className="text-xs font-bold ml-1 text-white">{selectedLead.rating || "0"}</span>
                                   </div>
                                   <span className="text-[10px] text-neutral-500">({selectedLead.reviewsCount || 0} reviews)</span>
                                 </div>
