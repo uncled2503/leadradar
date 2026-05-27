@@ -1,4 +1,3 @@
-and < characters in JSX text nodes.">
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
