@@ -4,14 +4,25 @@ import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import LeadRadarLogo from "@/components/LeadRadarLogo";
-import { showSuccess, showError } from "@/utils/toast";
+import { showSuccess, showError, showLoading, dismissToast } from "@/utils/toast";
 import {
   LayoutDashboard, Star, Trash2, Globe, Sparkles, ArrowRight,
   Settings, LogOut, FileText, Check, Copy, Laptop, Phone,
   MessageSquare, Search, ShieldCheck, AlertTriangle, Loader2,
   Compass, X, MapPin, Target, Wifi, Terminal, Flame, Plus, Clock, Tag,
-  TrendingUp, DollarSign, Cpu, Layers, Users, Percent, ShieldAlert
+  TrendingUp, DollarSign, Cpu, Layers, Users, Percent, ShieldAlert,
+  BrainCircuit, Zap
 } from "lucide-react";
+
+interface AIAnalysisResult {
+  diagnostico: string;
+  oportunidades: string[];
+  perda_estimada: string;
+  estrategia: string;
+  whatsapp_copy: string;
+  prompt_site: string;
+  urgencia: string;
+}
 
 interface CRMNote {
   id: string;
@@ -49,6 +60,7 @@ interface LeadOpportunity {
   notes: CRMNote[];
   tags: string[];
   history: CRMHistoryEvent[];
+  aiAnalysis?: AIAnalysisResult; // Novo campo para armazenar a análise profunda
 }
 
 const FALLBACK_CITIES = [
@@ -254,6 +266,7 @@ export const Dashboard: React.FC = () => {
   const [leads, setLeads] = useState<LeadOpportunity[]>([]);
   const [selectedLead, setSelectedLead] = useState<LeadOpportunity | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [isAnalyzingIA, setIsAnalyzingIA] = useState(false);
   
   // Middle Panel Inner Tabs
   const [middleTab, setMiddleTab] = useState<"audit" | "crm">("audit");
@@ -487,6 +500,63 @@ export const Dashboard: React.FC = () => {
       showError(err.message || "Falha na conexão.");
     }
   };
+
+  // ==========================================
+  // IA DEEP ANALYSIS - ON DEMAND
+  // ==========================================
+  const handleAnalyzeWithAI = async () => {
+    if (!selectedLead) return;
+
+    setIsAnalyzingIA(true);
+    const loadingToastId = showLoading("A IA está processando o diagnóstico de ponta a ponta. Isso pode levar 10-15s...");
+
+    try {
+      const payload = {
+        companyName: selectedLead.name,
+        category: selectedLead.category,
+        website: selectedLead.website,
+        reviews: selectedLead.reviewsCount,
+        rating: selectedLead.rating,
+        score: selectedLead.score,
+        problems: selectedLead.flaws
+      };
+
+      // Chama a Edge Function
+      const { data, error } = await supabase.functions.invoke("ai-analysis", {
+        body: payload
+      });
+
+      if (error) {
+        throw new Error(error.message);
+      }
+
+      // Opcional: registrar evento de análise profunda no CRM do Lead
+      const timestamp = new Date().toLocaleString("pt-BR", { hour12: false });
+
+      setLeads(prev => prev.map(lead => {
+        if (lead.id === selectedLead.id) {
+          const updatedHistory = [
+            { id: `hist-${Date.now()}`, text: "Dossiê Profundo de IA gerado com sucesso.", date: timestamp },
+            ...lead.history
+          ];
+          const updatedLead = { ...lead, aiAnalysis: data as AIAnalysisResult, history: updatedHistory };
+          setSelectedLead(updatedLead);
+          return updatedLead;
+        }
+        return lead;
+      }));
+
+      dismissToast(loadingToastId as string);
+      showSuccess("Análise Cognitiva Completa!");
+    } catch (err: any) {
+      console.error(err);
+      dismissToast(loadingToastId as string);
+      showError("Falha ao gerar Dossiê IA: " + err.message);
+    } finally {
+      setIsAnalyzingIA(false);
+    }
+  };
+
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
@@ -1486,6 +1556,17 @@ export const Dashboard: React.FC = () => {
                     </p>
                   </div>
 
+                  {/* OpenAI API Token Alert - New */}
+                  <div className="p-4 rounded-xl bg-blue-950/20 border border-blue-900/40 space-y-3.5">
+                    <span className="text-[10px] font-bold text-blue-400 uppercase tracking-widest block flex items-center gap-1.5 font-bold">
+                      <BrainCircuit className="w-3.5 h-3.5 text-blue-400" />
+                      Motor de Análise OpenAI (Ativo)
+                    </span>
+                    <p className="text-[10px] text-neutral-400 leading-relaxed font-sans font-medium">
+                      A Edge Function de Análise IA Profunda está habilitada utilizando o modelo GPT-4o-Mini via secret <strong className="text-white font-mono">OPENAI_API_KEY</strong>. A IA processará os dados do lead somente sob demanda.
+                    </p>
+                  </div>
+
                   <div className="space-y-4 pt-4 border-t border-neutral-900">
                     <div className="space-y-1.5">
                       <label className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest block font-bold">Filtro de Localização Principal</label>
@@ -1589,6 +1670,15 @@ export const Dashboard: React.FC = () => {
                               </div>
                             )}
 
+                            {/* IA Ready Badge Indicator */}
+                            {lead.aiAnalysis && (
+                              <div className="flex mt-1">
+                                <span className="px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300 text-[8px] font-bold uppercase tracking-widest flex items-center gap-1 border border-blue-500/30">
+                                  <Sparkles className="w-2.5 h-2.5" /> Dossiê IA Gerado
+                                </span>
+                              </div>
+                            )}
+
                             {/* Quick Micro Actions */}
                             <div className="flex items-center gap-3 pt-1.5 border-t border-neutral-900/30">
                               <button
@@ -1638,7 +1728,7 @@ export const Dashboard: React.FC = () => {
                 <div className="flex-1 flex flex-col md:flex-row overflow-hidden animate-fade-in">
                   
                   {/* COLUNA 2: ANÁLISE DA EMPRESA & GESTÃO CRM (Centro) */}
-                  <div className="flex-1 flex flex-col overflow-hidden border-r border-neutral-900 bg-black">
+                  <div className="flex-1 flex flex-col overflow-hidden border-r border-neutral-900 bg-black relative">
                     
                     {/* Double Tab Header for middle detail panel */}
                     <div className="px-6 h-12 shrink-0 border-b border-neutral-900 flex items-center justify-between bg-neutral-950/20">
@@ -1690,12 +1780,90 @@ export const Dashboard: React.FC = () => {
                       {middleTab === "audit" || activeTab === "leads" ? (
                         /* ================= AUDITORIA TÉCNICA TAB ================= */
                         <div className="space-y-6">
+                          
+                          {/* ======================= BOTÃO IA SOB DEMANDA ======================= */}
+                          {!selectedLead.aiAnalysis ? (
+                            <div className="p-5 rounded-2xl bg-gradient-to-r from-blue-900/20 to-indigo-900/10 border border-blue-500/30 flex flex-col items-center justify-center text-center space-y-3 relative overflow-hidden shadow-[0_0_30px_rgba(59,130,246,0.05)]">
+                              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-48 h-48 bg-blue-500/10 blur-2xl rounded-full pointer-events-none" />
+                              <BrainCircuit className="w-8 h-8 text-blue-400 relative z-10 animate-pulse" />
+                              <div className="space-y-1 relative z-10">
+                                <h4 className="text-sm font-bold text-white">Análise Cognitiva Disponível</h4>
+                                <p className="text-[10px] text-neutral-400 max-w-xs mx-auto leading-relaxed font-medium font-sans">
+                                  Nossa IA pode gerar um diagnóstico comercial profundo, estratégia de abordagem e roteiros personalizados para este lead.
+                                </p>
+                              </div>
+                              <button
+                                onClick={handleAnalyzeWithAI}
+                                disabled={isAnalyzingIA}
+                                className="relative z-10 mt-2 px-6 py-2.5 bg-blue-600 hover:bg-blue-500 disabled:bg-neutral-800 disabled:text-neutral-500 text-white font-bold text-xs rounded-xl shadow-lg transition-all active:scale-95 flex items-center justify-center gap-2"
+                              >
+                                {isAnalyzingIA ? (
+                                  <>
+                                    <Loader2 className="w-4 h-4 animate-spin" />
+                                    Conectando ao modelo GPT-4o...
+                                  </>
+                                ) : (
+                                  <>
+                                    <Sparkles className="w-4 h-4" />
+                                    ✨ Analisar com IA (Deep Scan)
+                                  </>
+                                )}
+                              </button>
+                            </div>
+                          ) : (
+                            /* ======================= DOSSIÊ IA GERADO ======================= */
+                            <div className="p-6 rounded-2xl bg-[#090b10] border border-blue-500/40 space-y-6 relative shadow-[0_0_40px_rgba(59,130,246,0.05)]">
+                              <div className="flex items-center justify-between border-b border-blue-900/50 pb-4">
+                                <span className="text-[10px] font-bold text-blue-400 uppercase tracking-widest flex items-center gap-1.5">
+                                  <Sparkles className="w-3.5 h-3.5" />
+                                  Dossiê Comercial IA (GPT-4o)
+                                </span>
+                                <span className={`text-[9px] font-bold px-2 py-0.5 rounded border uppercase tracking-widest ${
+                                  selectedLead.aiAnalysis.urgencia === "EXTREMA" ? "bg-red-500/20 border-red-500/40 text-red-400" :
+                                  selectedLead.aiAnalysis.urgencia === "ALTA" ? "bg-amber-500/20 border-amber-500/40 text-amber-400" :
+                                  "bg-emerald-500/20 border-emerald-500/40 text-emerald-400"
+                                }`}>
+                                  Urgência {selectedLead.aiAnalysis.urgencia}
+                                </span>
+                              </div>
+
+                              <div className="space-y-4">
+                                <div className="space-y-1.5">
+                                  <h5 className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest">Diagnóstico Profundo</h5>
+                                  <p className="text-xs text-neutral-300 leading-relaxed font-sans">{selectedLead.aiAnalysis.diagnostico}</p>
+                                </div>
+
+                                <div className="space-y-1.5">
+                                  <h5 className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest">Perda Mensal Estimada</h5>
+                                  <p className="text-xl font-mono font-black text-red-400">{selectedLead.aiAnalysis.perda_estimada}</p>
+                                </div>
+
+                                <div className="space-y-1.5">
+                                  <h5 className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest">Plano de Ação Estratégico</h5>
+                                  <p className="text-xs text-neutral-300 leading-relaxed font-sans">{selectedLead.aiAnalysis.estrategia}</p>
+                                </div>
+
+                                <div className="space-y-2 pt-2">
+                                  <h5 className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest">Oportunidades de Venda Identificadas</h5>
+                                  <ul className="space-y-1.5">
+                                    {selectedLead.aiAnalysis.oportunidades.map((op, idx) => (
+                                      <li key={idx} className="flex items-start gap-2 text-xs text-emerald-400/90 font-medium">
+                                        <Check className="w-3.5 h-3.5 mt-0.5 shrink-0" />
+                                        <span>{op}</span>
+                                      </li>
+                                    ))}
+                                  </ul>
+                                </div>
+                              </div>
+                            </div>
+                          )}
+
                           <div className="border-b border-neutral-900 pb-4">
                             <div className="space-y-2">
                               <div className="flex items-center justify-between">
                                 <span className="inline-flex items-center gap-1 text-[10px] font-bold text-neutral-500 uppercase tracking-widest font-bold">
-                                  <ShieldCheck className="w-3.5 h-3.5 text-blue-400" />
-                                  Auditoria Cognitiva Comercial
+                                  <ShieldCheck className="w-3.5 h-3.5 text-neutral-400" />
+                                  Dados Base Extraídos (Google)
                                 </span>
                                 
                                 {/* Quick save button in opportunities list */}
@@ -1718,80 +1886,74 @@ export const Dashboard: React.FC = () => {
                           </div>
 
                           {/* METADADOS REAIS DO GOOGLE MAPS */}
-                          <div className="p-4 rounded-2xl bg-neutral-950 border border-neutral-900 space-y-4">
-                            <span className="text-[10px] font-bold text-blue-400 uppercase tracking-widest block font-bold">
-                              Dados Reais Indexados (Google Maps)
-                            </span>
-                            
-                            <div className="grid grid-cols-2 gap-4">
-                              {/* Status de Site */}
-                              <div className="p-3 rounded-xl bg-black border border-neutral-900 space-y-1">
-                                <span className="text-[9px] text-neutral-500 font-bold uppercase block">Status de Site</span>
-                                {selectedLead.website ? (
-                                  <a 
-                                    href={selectedLead.website} 
-                                    target="_blank" 
-                                    rel="noreferrer" 
-                                    className="text-xs text-emerald-400 hover:underline flex items-center gap-1 font-semibold truncate"
-                                  >
-                                    <Globe className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                                    <span>{selectedLead.website.replace("https://", "").replace("http://", "").split("/")[0]}</span>
-                                  </a>
-                                ) : (
-                                  <span className="text-xs text-red-400 font-bold flex items-center gap-1">
-                                    <AlertTriangle className="w-3.5 h-3.5 text-red-500 shrink-0" />
-                                    Nenhum site encontrado
-                                  </span>
-                                )}
-                              </div>
-
-                              {/* Telefone Comercial */}
-                              <div className="p-3 rounded-xl bg-black border border-neutral-900 space-y-1">
-                                <span className="text-[9px] text-neutral-500 font-bold uppercase block">Telefone</span>
-                                <span className="text-xs text-white font-semibold flex items-center gap-1 truncate">
-                                  <Phone className="w-3.5 h-3.5 text-blue-400 shrink-0" />
-                                  <span>{selectedLead.phone || "Não cadastrado"}</span>
+                          <div className="grid grid-cols-2 gap-4">
+                            {/* Status de Site */}
+                            <div className="p-3 rounded-xl bg-neutral-950 border border-neutral-900 space-y-1">
+                              <span className="text-[9px] text-neutral-500 font-bold uppercase block">Status de Site</span>
+                              {selectedLead.website ? (
+                                <a 
+                                  href={selectedLead.website} 
+                                  target="_blank" 
+                                  rel="noreferrer" 
+                                  className="text-xs text-emerald-400 hover:underline flex items-center gap-1 font-semibold truncate"
+                                >
+                                  <Globe className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                                  <span>{selectedLead.website.replace("https://", "").replace("http://", "").split("/")[0]}</span>
+                                </a>
+                              ) : (
+                                <span className="text-xs text-red-400 font-bold flex items-center gap-1">
+                                  <AlertTriangle className="w-3.5 h-3.5 text-red-500 shrink-0" />
+                                  Nenhum site encontrado
                                 </span>
-                              </div>
+                              )}
+                            </div>
 
-                              {/* Nota Média e Avaliações */}
-                              <div className="p-3 rounded-xl bg-black border border-neutral-900 space-y-1">
-                                <span className="text-[9px] text-neutral-500 font-bold uppercase block">Reputação Google</span>
-                                <div className="flex items-center gap-1.5">
-                                  <div className="flex items-center text-amber-400">
-                                    <Star className="w-3.5 h-3.5 fill-current" />
-                                    <span className="text-xs font-bold ml-1 text-white">{selectedLead.rating || "0"}</span>
-                                  </div>
-                                  <span className="text-[10px] text-neutral-500">({selectedLead.reviewsCount || 0} reviews)</span>
+                            {/* Telefone Comercial */}
+                            <div className="p-3 rounded-xl bg-neutral-950 border border-neutral-900 space-y-1">
+                              <span className="text-[9px] text-neutral-500 font-bold uppercase block">Telefone</span>
+                              <span className="text-xs text-white font-semibold flex items-center gap-1 truncate">
+                                <Phone className="w-3.5 h-3.5 text-blue-400 shrink-0" />
+                                <span>{selectedLead.phone || "Não cadastrado"}</span>
+                              </span>
+                            </div>
+
+                            {/* Nota Média e Avaliações */}
+                            <div className="p-3 rounded-xl bg-neutral-950 border border-neutral-900 space-y-1">
+                              <span className="text-[9px] text-neutral-500 font-bold uppercase block">Reputação Google</span>
+                              <div className="flex items-center gap-1.5">
+                                <div className="flex items-center text-amber-400">
+                                  <Star className="w-3.5 h-3.5 fill-current" />
+                                  <span className="text-xs font-bold ml-1 text-white">{selectedLead.rating || "0"}</span>
                                 </div>
+                                <span className="text-[10px] text-neutral-500">({selectedLead.reviewsCount || 0} reviews)</span>
                               </div>
+                            </div>
 
-                              {/* Link Google Maps Oficial */}
-                              <div className="p-3 rounded-xl bg-black border border-neutral-900 space-y-1">
-                                <span className="text-[9px] text-neutral-500 font-bold uppercase block">Card Google</span>
-                                {selectedLead.googleUrl ? (
-                                  <a 
-                                    href={selectedLead.googleUrl} 
-                                    target="_blank" 
-                                    rel="noreferrer" 
-                                    className="text-xs text-blue-400 hover:text-blue-300 hover:underline flex items-center gap-1 font-semibold"
-                                  >
-                                    <MapPin className="w-3.5 h-3.5 text-blue-500 shrink-0" />
-                                    <span>Ver no Maps</span>
-                                  </a>
-                                ) : (
-                                  <span className="text-xs text-neutral-600">Não disponível</span>
-                                )}
-                              </div>
+                            {/* Link Google Maps Oficial */}
+                            <div className="p-3 rounded-xl bg-neutral-950 border border-neutral-900 space-y-1">
+                              <span className="text-[9px] text-neutral-500 font-bold uppercase block">Card Google</span>
+                              {selectedLead.googleUrl ? (
+                                <a 
+                                  href={selectedLead.googleUrl} 
+                                  target="_blank" 
+                                  rel="noreferrer" 
+                                  className="text-xs text-blue-400 hover:text-blue-300 hover:underline flex items-center gap-1 font-semibold"
+                                >
+                                  <MapPin className="w-3.5 h-3.5 text-blue-500 shrink-0" />
+                                  <span>Ver no Maps</span>
+                                </a>
+                              ) : (
+                                <span className="text-xs text-neutral-600">Não disponível</span>
+                              )}
                             </div>
                           </div>
 
-                          {/* Problems section */}
+                          {/* Problems section (Baseadas no motor IA estrito) */}
                           <div className="space-y-3">
-                            <h4 className="text-xs font-bold text-neutral-400 uppercase tracking-widest font-bold">Inconsistências Digitais Ativas</h4>
+                            <h4 className="text-xs font-bold text-neutral-400 uppercase tracking-widest font-bold">Inconsistências Detectadas pelo Algoritmo</h4>
                             <div className="space-y-2">
                               {selectedLead.flaws.map((flaw, idx) => (
-                                <div key={idx} className="flex items-start gap-2.5 p-3 rounded-xl bg-red-950/10 border border-red-900/20 text-xs text-red-400">
+                                <div key={idx} className="flex items-start gap-2.5 p-3 rounded-xl bg-red-950/10 border border-red-900/20 text-xs text-red-400 font-medium">
                                   <AlertTriangle className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
                                   <span>{flaw}</span>
                                 </div>
@@ -1799,18 +1961,6 @@ export const Dashboard: React.FC = () => {
                             </div>
                           </div>
 
-                          {/* Suggested Improvements */}
-                          <div className="space-y-3">
-                            <h4 className="text-xs font-bold text-neutral-400 uppercase tracking-widest font-bold">Plano de Aquisição Sugerido</h4>
-                            <div className="grid grid-cols-1 gap-2">
-                              {selectedLead.improvements.map((imp, idx) => (
-                                <div key={idx} className="flex items-center gap-2.5 text-xs text-neutral-400">
-                                  <span className="w-1.5 h-1.5 rounded-full bg-blue-500 shrink-0" />
-                                  <span>{imp}</span>
-                                </div>
-                              ))}
-                            </div>
-                          </div>
                         </div>
                       ) : (
                         /* ================= CRM MANAGEMENT TAB ================= */
@@ -1990,12 +2140,12 @@ export const Dashboard: React.FC = () => {
                           </div>
                         </div>
 
-                        {/* Strategic Prompt display */}
+                        {/* Strategic Prompt display (Now dynamically pulled from AI if exists) */}
                         <div className="space-y-3">
                           <div className="flex justify-between items-center">
                             <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest font-bold">Engenharia de Prompt IA</span>
                             <button
-                              onClick={() => handleCopyText(selectedLead.prompt, "prompt")}
+                              onClick={() => handleCopyText(selectedLead.aiAnalysis?.prompt_site || selectedLead.prompt, "prompt")}
                               className="text-[10px] text-blue-400 hover:text-blue-300 font-bold flex items-center gap-1 transition-colors"
                             >
                               {copiedId === "prompt" ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
@@ -2004,7 +2154,7 @@ export const Dashboard: React.FC = () => {
                           </div>
 
                           <div className="bg-black/90 p-4 rounded-xl border border-neutral-900 font-mono text-[10px] text-blue-300/90 leading-relaxed max-h-36 overflow-y-auto select-all">
-                            {selectedLead.prompt}
+                            {selectedLead.aiAnalysis?.prompt_site || selectedLead.prompt}
                           </div>
                         </div>
 
@@ -2071,7 +2221,7 @@ export const Dashboard: React.FC = () => {
                               </button>
 
                               <button
-                                onClick={() => handleCopyText(selectedLead.approachScript, "script")}
+                                onClick={() => handleCopyText(selectedLead.aiAnalysis?.whatsapp_copy || selectedLead.approachScript, "script")}
                                 className="w-full py-3 bg-neutral-900 hover:bg-neutral-850 text-white font-bold text-xs rounded-xl border border-neutral-800 hover:border-neutral-700 transition-all flex items-center justify-center gap-2"
                               >
                                 {copiedId === "script" ? (
@@ -2100,7 +2250,7 @@ export const Dashboard: React.FC = () => {
                         </div>
                         
                         <a
-                          href={`https://wa.me/?text=${encodeURIComponent(selectedLead.approachScript)}`}
+                          href={`https://wa.me/?text=${encodeURIComponent(selectedLead.aiAnalysis?.whatsapp_copy || selectedLead.approachScript)}`}
                           target="_blank"
                           rel="noreferrer"
                           className="w-full py-3 bg-emerald-600/10 hover:bg-emerald-600/20 text-emerald-400 font-bold text-xs rounded-xl border border-emerald-500/20 hover:border-emerald-500/40 transition-all flex items-center justify-center gap-2 text-center"
