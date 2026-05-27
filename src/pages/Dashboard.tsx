@@ -1,3 +1,4 @@
+=50), sistema anti-duplicação global, cache local de 24h, economia visual de API e feed mais limpo e premium.">
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
@@ -10,8 +11,7 @@ import {
   Settings, LogOut, FileText, Check, Copy, Laptop, Phone,
   MessageSquare, Search, ShieldCheck, AlertTriangle, Loader2,
   Compass, X, MapPin, Target, Wifi, Terminal, Flame, Plus, Clock, Tag,
-  TrendingUp, DollarSign, Cpu, Layers, Users, Percent, Activity,
-  BrainCircuit
+  TrendingUp, DollarSign, Cpu, Layers, Users, Percent, Activity
 } from "lucide-react";
 
 interface AIAnalysisResult {
@@ -267,8 +267,6 @@ export const Dashboard: React.FC = () => {
   const [scanNiche, setScanNiche] = useState("");
   const [scanCity, setScanCity] = useState("São Paulo, SP");
   const [leadsLimit, setLeadsLimit] = useState<number>(10);
-  const radarAngle = 0; // Keeping statically bound if ref is not used for rotation animation directly
-  const [radarRotation, setRadarRotation] = useState(0);
   
   const [citySuggestions, setCitySuggestions] = useState<string[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
@@ -286,8 +284,6 @@ export const Dashboard: React.FC = () => {
     aiCallsAvoided: 0,
     moneySaved: 0
   });
-
-  const radarIntervalRef = useRef<any>(null);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
@@ -337,19 +333,6 @@ export const Dashboard: React.FC = () => {
       localStorage.setItem(`lr_economy_${currentUser.email}`, JSON.stringify(economyStats));
     }
   }, [leads, economyStats, currentUser]);
-
-  useEffect(() => {
-    if (radarScanning) {
-      radarIntervalRef.current = setInterval(() => {
-        setRadarRotation((prev) => (prev + 4) % 360);
-      }, 30);
-    } else {
-      if (radarIntervalRef.current) clearInterval(radarIntervalRef.current);
-    }
-    return () => {
-      if (radarIntervalRef.current) clearInterval(radarIntervalRef.current);
-    };
-  }, [radarScanning]);
 
   const addLog = (text: string, type: 'info'|'success'|'warning'|'error' = 'info') => {
     setRadarLogs(prev => [{ time: new Date().toLocaleTimeString('pt-BR'), text, type }, ...prev].slice(0, 50));
@@ -452,12 +435,6 @@ export const Dashboard: React.FC = () => {
       
       setRadarScanning(false);
       
-      // Desconta uso de API baseado nos qualificados
-      setCurrentUser((prev: any) => ({
-        ...prev,
-        usage: Math.min(prev.limit, prev.usage + qualifiedLeads.length)
-      }));
-
       if (qualifiedLeads.length > 0) {
         setSelectedLead(qualifiedLeads[0]);
         setActiveTab("leads");
@@ -515,282 +492,6 @@ export const Dashboard: React.FC = () => {
     }
   };
 
-  const handleLogout = async () => {
-    await supabase.auth.signOut();
-    showSuccess("Você saiu com segurança.");
-    navigate("/");
-  };
-
-  const handleUpgradePlan = (planName: string, limitVal: number) => {
-    setCurrentUser((prev: any) => ({
-      ...prev,
-      plan: planName,
-      usage: 0,
-      limit: limitVal
-    }));
-    setIsPricingOpen(false);
-    showSuccess(`Upgrade realizado com sucesso! Seu plano agora é o ${planName}.`);
-  };
-
-  const toggleSaveLead = (id: string, e: React.MouseEvent) => {
-    e.stopPropagation();
-    setLeads(prev => prev.map(lead => {
-      if (lead.id === id) {
-        const nextState = !lead.isSaved;
-        const timestamp = new Date().toLocaleString("pt-BR", { hour12: false });
-        const textAction = nextState ? "Lead adicionado à lista de Salvos." : "Lead removido da lista de Salvos.";
-        const updatedHistory = [{ id: `hist-${Date.now()}`, text: textAction, date: timestamp }, ...lead.history];
-        
-        const updatedLead = { ...lead, isSaved: nextState, history: updatedHistory };
-        if (selectedLead?.id === id) setSelectedLead(updatedLead);
-        
-        showSuccess(nextState ? "Lead movido para o CRM!" : "Lead removido do CRM.");
-        return updatedLead;
-      }
-      return lead;
-    }));
-  };
-
-  const toggleFavoriteLead = (id: string, e: React.MouseEvent) => {
-    e.stopPropagation();
-    setLeads(prev => prev.map(lead => {
-      if (lead.id === id) {
-        const nextState = !lead.isFavorite;
-        const timestamp = new Date().toLocaleString("pt-BR", { hour12: false });
-        const textAction = nextState ? "Lead marcado como Favorito." : "Lead desmarcado dos Favoritos.";
-        const updatedHistory = [{ id: `hist-${Date.now()}`, text: textAction, date: timestamp }, ...lead.history];
-        
-        const updatedLead = { ...lead, isFavorite: nextState, history: updatedHistory };
-        if (selectedLead?.id === id) setSelectedLead(updatedLead);
-        
-        showSuccess(nextState ? "Lead favoritado!" : "Removido dos favoritos.");
-        return updatedLead;
-      }
-      return lead;
-    }));
-  };
-
-  const updateLeadStatus = (id: string, newStatus: "novo" | "em_contato" | "fechado" | "perdido") => {
-    setLeads(prev => prev.map(lead => {
-      if (lead.id === id) {
-        const oldStatusDisplay = lead.status.replace("_", " ").toUpperCase();
-        const newStatusDisplay = newStatus.replace("_", " ").toUpperCase();
-        const timestamp = new Date().toLocaleString("pt-BR", { hour12: false });
-        const updatedHistory = [
-          { id: `hist-${Date.now()}`, text: `Status alterado de [${oldStatusDisplay}] para [${newStatusDisplay}].`, date: timestamp },
-          ...lead.history
-        ];
-
-        const updatedLead = { ...lead, status: newStatus, history: updatedHistory };
-        setSelectedLead(updatedLead);
-        showSuccess(`Status atualizado para: ${newStatusDisplay}`);
-        return updatedLead;
-      }
-      return lead;
-    }));
-  };
-
-  const addCrmNote = (id: string) => {
-    if (!noteInput.trim()) return;
-    const timestamp = new Date().toLocaleString("pt-BR", { hour12: false });
-    
-    setLeads(prev => prev.map(lead => {
-      if (lead.id === id) {
-        const newNote: CRMNote = {
-          id: `note-${Date.now()}`,
-          text: noteInput.trim(),
-          date: timestamp
-        };
-        const updatedNotes = [newNote, ...lead.notes];
-        const updatedHistory = [
-          { id: `hist-${Date.now()}`, text: `Adicionou nota interna: "${noteInput.trim().substring(0, 30)}..."`, date: timestamp },
-          ...lead.history
-        ];
-
-        const updatedLead = { ...lead, notes: updatedNotes, history: updatedHistory };
-        setSelectedLead(updatedLead);
-        showSuccess("Nota registrada!");
-        return updatedLead;
-      }
-      return lead;
-    }));
-    setNoteInput("");
-  };
-
-  const addCrmTag = (id: string) => {
-    if (!tagInput.trim()) return;
-    const cleanTag = tagInput.trim();
-
-    setLeads(prev => prev.map(lead => {
-      if (lead.id === id) {
-        if (lead.tags.includes(cleanTag)) {
-          showError("Esta tag já existe no lead.");
-          return lead;
-        }
-        const updatedTags = [...lead.tags, cleanTag];
-        const timestamp = new Date().toLocaleString("pt-BR", { hour12: false });
-        const updatedHistory = [
-          { id: `hist-${Date.now()}`, text: `Tag adicionada: [${cleanTag}]`, date: timestamp },
-          ...lead.history
-        ];
-
-        const updatedLead = { ...lead, tags: updatedTags, history: updatedHistory };
-        setSelectedLead(updatedLead);
-        showSuccess(`Tag [${cleanTag}] adicionada.`);
-        return updatedLead;
-      }
-      return lead;
-    }));
-    setTagInput("");
-  };
-
-  const removeCrmTag = (id: string, tagToRemove: string) => {
-    setLeads(prev => prev.map(lead => {
-      if (lead.id === id) {
-        const updatedTags = lead.tags.filter(t => t !== tagToRemove);
-        const timestamp = new Date().toLocaleString("pt-BR", { hour12: false });
-        const updatedHistory = [
-          { id: `hist-${Date.now()}`, text: `Tag removida: [${tagToRemove}]`, date: timestamp },
-          ...lead.history
-        ];
-
-        const updatedLead = { ...lead, tags: updatedTags, history: updatedHistory };
-        setSelectedLead(updatedLead);
-        showSuccess(`Tag [${tagToRemove}] removida.`);
-        return updatedLead;
-      }
-      return lead;
-    }));
-  };
-
-  const deleteLead = (id: string, e: React.MouseEvent) => {
-    e.stopPropagation();
-    
-    setLeads(prev => {
-      const updated = prev.filter(lead => lead.id !== id);
-      showSuccess("Lead excluído permanentemente do CRM.");
-      
-      if (selectedLead?.id === id) {
-        setSelectedLead(updated.length > 0 ? updated[0] : null);
-      }
-      
-      return updated;
-    });
-  };
-
-  const triggerInstantDeploy = () => {
-    if (!selectedLead || deploying) return;
-    setDeploying(true);
-    setDeployStep("thinking");
-    setDeployProgress(15);
-    showSuccess("Mecanismo IA de Automação de Código Inicializado!");
-
-    const timestamp = new Date().toLocaleString("pt-BR", { hour12: false });
-    setLeads(prev => prev.map(lead => {
-      if (lead.id === selectedLead.id) {
-        const updatedHistory = [
-          { id: `hist-${Date.now()}`, text: "Acionou deploy instantâneo de protótipo de Landing Page.", date: timestamp },
-          ...lead.history
-        ];
-        return { ...lead, history: updatedHistory };
-      }
-      return lead;
-    }));
-
-    setTimeout(() => {
-      setDeployStep("building");
-      setDeployProgress(45);
-    }, 1500);
-
-    setTimeout(() => {
-      setDeployStep("deploying");
-      setDeployProgress(75);
-    }, 3200);
-
-    setTimeout(() => {
-      setDeployStep("ready");
-      setDeployProgress(100);
-      const newUrl = `https://${selectedLead.subdomain}.leadradar.site`;
-      
-      if (!generatedSites.some(site => site.url === newUrl)) {
-        setGeneratedSites(prev => [...prev, {
-          id: `site-${Date.now()}`,
-          url: newUrl,
-          company: selectedLead.name
-        }]);
-      }
-      showSuccess("Deploy Completed! Landing page publicada.");
-    }, 5000);
-  };
-
-  const handleDeleteSite = (id: string, e: React.MouseEvent) => {
-    e.stopPropagation();
-    setGeneratedSites(prev => prev.filter(site => site.id !== id));
-    showSuccess("Site excluído com sucesso!");
-  };
-
-  const handleCityInputChange = (val: string) => {
-    setScanCity(val);
-    if (val.trim().length >= 2) {
-      const searchPool = allBrazilianCities.length > 0 ? allBrazilianCities : FALLBACK_CITIES;
-      const filtered = searchPool.filter(city => 
-        city.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-          .includes(val.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""))
-      );
-      setCitySuggestions(filtered.slice(0, 10));
-      setShowSuggestions(true);
-    } else {
-      setCitySuggestions([]);
-      setShowSuggestions(false);
-    }
-  };
-
-  const handleSelectCitySuggestion = (city: string) => {
-    setScanCity(city);
-    setShowSuggestions(false);
-  };
-
-  const handleNicheInputChange = (val: string) => {
-    setScanNiche(val);
-    if (val.trim()) {
-      const filtered = POPULAR_NICHES.filter(niche =>
-        niche.toLowerCase().includes(val.toLowerCase())
-      );
-      setNicheSuggestions(filtered);
-      setShowNicheSuggestions(true);
-    } else {
-      setNicheSuggestions(POPULAR_NICHES);
-      setShowNicheSuggestions(true);
-    }
-  };
-
-  const handleSelectNicheSuggestion = (niche: string) => {
-    setScanNiche(niche);
-    setShowNicheSuggestions(false);
-  };
-
-  const handleCopyText = (text: string, id: string) => {
-    navigator.clipboard.writeText(text);
-    setCopiedId(id);
-    showSuccess("Texto copiado para a área de transferência!");
-
-    if (selectedLead) {
-      const timestamp = new Date().toLocaleString("pt-BR", { hour12: false });
-      setLeads(prev => prev.map(lead => {
-        if (lead.id === selectedLead.id) {
-          const updatedHistory = [
-            { id: `hist-${Date.now()}`, text: `Copiou ${id === 'prompt' ? 'prompt de inteligência artificial' : 'roteiro de prospecção comercial'}.`, date: timestamp },
-            ...lead.history
-          ];
-          return { ...lead, history: updatedHistory };
-        }
-        return lead;
-      }));
-    }
-
-    setTimeout(() => setCopiedId(null), 2500);
-  };
-
   const filteredLeads = leads.filter(lead => {
     if (activeTab === "leads" && lead.isSaved) return false;
     if (activeTab === "salvos" && !lead.isSaved) return false;
@@ -815,8 +516,6 @@ export const Dashboard: React.FC = () => {
     if (score >= 70) return "FORTE";
     return "MÉDIO";
   };
-
-  const isLeadActiveAndInList = selectedLead && filteredLeads.some(l => l.id === selectedLead.id);
 
   return (
     <div className="min-h-screen bg-[#030303] text-[#f4f4f5] flex font-sans antialiased overflow-hidden selection:bg-blue-600/30">
@@ -891,8 +590,9 @@ export const Dashboard: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-4">
+            {/* Minimal Economy Display in Header */}
             <div className="hidden lg:flex items-center gap-3 px-3 py-1 bg-emerald-950/20 border border-emerald-900/30 rounded-full">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
+              <ShieldAlert className="w-3.5 h-3.5 text-emerald-500" />
               <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-wider">
                 Economia: R$ {economyStats.moneySaved.toFixed(2).replace('.', ',')}
               </span>
