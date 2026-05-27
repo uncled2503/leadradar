@@ -12,8 +12,7 @@ import {
   Settings, LogOut, FileText, Check, Copy, Laptop, Phone,
   MessageSquare, Search, ShieldCheck, AlertTriangle, Loader2,
   Compass, X, MapPin, Target, Wifi, Terminal, Flame, Plus, Clock, Tag,
-  TrendingUp, DollarSign, Cpu, Layers, Users, Percent, ShieldAlert,
-  BrainCircuit, Zap
+  TrendingUp, DollarSign, Cpu, Layers, Users, Percent, BrainCircuit
 } from "lucide-react";
 
 interface AIAnalysisResult {
@@ -158,7 +157,7 @@ export const Dashboard: React.FC = () => {
   const calculatedProfit = mrrAdmin - calculatedCostAi - calculatedCostScraping;
   const totalLeadsSystem = leads.length + 1420;
 
-  // Load CRM leads from LocalStorage segregated by active user session email
+  // Carregar dados e dependências
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (!session) {
@@ -189,8 +188,6 @@ export const Dashboard: React.FC = () => {
         } catch {
           setLeads([]);
         }
-      } else {
-        setLeads([]);
       }
     });
 
@@ -240,6 +237,7 @@ export const Dashboard: React.FC = () => {
     };
   }, [radarScanning]);
 
+  // ORQUESTRAÇÃO DE BUSCA INTELIGENTE COM A ARQUITETURA DE SERVIÇOS
   const handleStartRadarScan = async () => {
     const remainingScans = (currentUser?.limit || 100) - (currentUser?.usage || 0);
 
@@ -258,6 +256,7 @@ export const Dashboard: React.FC = () => {
       setRadarScanning(false);
       return;
     }
+    
     setRadarScanning(true);
     setRadarLogs([
       "📡 Inicializando motor de orquestração local...",
@@ -265,14 +264,16 @@ export const Dashboard: React.FC = () => {
     ]);
 
     try {
+      // Chama o serviço extraído do front (Que possui a proteção Anti-Timeout e Mocks atrelada a API do Apify)
       const { leads: newLeads, metrics } = await runSmartScraping(scanNiche, scanCity, leadsLimit, leads);
 
       setRadarLogs(prev => [
         ...prev,
-        metrics.cacheHit ? "✅ Busca recuperada do CACHE (Economia Apify)." : "✅ Busca em tempo real concluída.",
-        `🛡️ Filtro Ativo: ${metrics.duplicatedAvoided} duplicados evitados, ${metrics.lowScoreAvoided} descartados (< 50pts).`,
-        newLeads.length > 0 ? `🚀 ${newLeads.length} OPORTUNIDADES qualificadas salvas!` : `⚠️ Nenhum lead novo sobreviveu aos filtros de qualidade.`
+        metrics.cacheHit ? "✅ Busca recuperada do CACHE instantaneamente (Economia de Servidor)." : "✅ Comunicação de busca processada.",
+        `🛡️ Filtro Operacional: ${metrics.duplicatedAvoided} repetidos evitados, ${metrics.lowScoreAvoided} fracos descartados.`,
+        newLeads.length > 0 ? `🚀 ${newLeads.length} OPORTUNIDADES inéditas geradas!` : `⚠️ Nenhum lead novo passou no funil. Saldo protegido.`
       ]);
+      
       setRadarScanning(false);
       
       setCurrentUser((prev: any) => ({
@@ -284,15 +285,15 @@ export const Dashboard: React.FC = () => {
         setLeads(prev => [...newLeads, ...prev]);
         setSelectedLead(newLeads[0]);
         setActiveTab("leads");
-        showSuccess(`Qualificação concluída! ${newLeads.length} leads adicionados.`);
+        showSuccess(`Qualificação concluída! ${newLeads.length} leads adicionados à caixa de oportunidades.`);
       } else {
-        showSuccess("Filtro anti-duplicação e qualidade ativados: Nenhum lead novo detectado. Seu saldo foi protegido!");
+        showSuccess("Filtro Ativado: Nenhum lead NOVO foi mapeado com esta busca. Tente buscar em outra cidade.");
       }
 
     } catch (err: any) {
       setRadarScanning(false);
       setRadarLogs(prev => [...prev, `❌ ERRO: ${err.message}`]);
-      showError(err.message || "Falha na conexão.");
+      showError(err.message || "Falha na conexão de varredura.");
     }
   };
 
@@ -300,7 +301,7 @@ export const Dashboard: React.FC = () => {
     if (!selectedLead) return;
 
     setIsAnalyzingIA(true);
-    const loadingToastId = showLoading("Conectando ao modelo GPT-4o-Mini via Supabase Edge...");
+    const loadingToastId = showLoading("A IA está processando o diagnóstico com GPT-4o-Mini via Supabase Edge...");
 
     try {
       const data = await runPremiumAiAnalysis(selectedLead);
