@@ -1,4 +1,3 @@
-) e menor que (<) no JSX que estavam quebrando o build.">
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
@@ -12,7 +11,7 @@ import {
   MessageSquare, Search, ShieldCheck, AlertTriangle, Loader2,
   Compass, X, MapPin, Target, Wifi, Terminal, Flame, Plus, Clock, Tag,
   TrendingUp, DollarSign, Cpu, Layers, Users, Percent, Activity,
-  BrainCircuit, ShieldAlert
+  BrainCircuit
 } from "lucide-react";
 
 interface AIAnalysisResult {
@@ -77,7 +76,6 @@ const FALLBACK_CITIES = [
 ];
 
 const POPULAR_NICHES = [
-  "Qualquer Nicho",
   "Restaurantes & Gastronomia", "Clínicas Odontológicas", "Hamburguerias & Pizzarias",
   "Salões de Beleza & Barbearias", "Academias & CrossFit", "Pet Shops & Veterinárias",
   "Clínicas Médicas & Estética", "Escritórios de Advocacia", "Imobiliárias & Corretores",
@@ -269,6 +267,8 @@ export const Dashboard: React.FC = () => {
   const [scanNiche, setScanNiche] = useState("");
   const [scanCity, setScanCity] = useState("São Paulo, SP");
   const [leadsLimit, setLeadsLimit] = useState<number>(10);
+  const radarAngle = 0; // Keeping statically bound if ref is not used for rotation animation directly
+  const [radarRotation, setRadarRotation] = useState(0);
   
   const [citySuggestions, setCitySuggestions] = useState<string[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
@@ -338,6 +338,18 @@ export const Dashboard: React.FC = () => {
     }
   }, [leads, economyStats, currentUser]);
 
+  useEffect(() => {
+    if (radarScanning) {
+      radarIntervalRef.current = setInterval(() => {
+        setRadarRotation((prev) => (prev + 4) % 360);
+      }, 30);
+    } else {
+      if (radarIntervalRef.current) clearInterval(radarIntervalRef.current);
+    }
+    return () => {
+      if (radarIntervalRef.current) clearInterval(radarIntervalRef.current);
+    };
+  }, [radarScanning]);
 
   const addLog = (text: string, type: 'info'|'success'|'warning'|'error' = 'info') => {
     setRadarLogs(prev => [{ time: new Date().toLocaleTimeString('pt-BR'), text, type }, ...prev].slice(0, 50));
@@ -382,7 +394,7 @@ export const Dashboard: React.FC = () => {
         const response = await fetch("https://rjpcakkwqyifkcesxplv.supabase.co/functions/v1/apify-search", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ niche: scanNiche === "Qualquer Nicho" ? "business" : scanNiche, city: scanCity, limit: leadsLimit * 3 }) // Pede mais para garantir que sobre após filtros
+          body: JSON.stringify({ niche: scanNiche, city: scanCity, limit: leadsLimit * 3 }) // Pede mais para garantir que sobre após filtros
         });
 
         if (!response.ok) throw new Error("Erro interno na API do extrator.");
@@ -880,7 +892,7 @@ export const Dashboard: React.FC = () => {
 
           <div className="flex items-center gap-4">
             <div className="hidden lg:flex items-center gap-3 px-3 py-1 bg-emerald-950/20 border border-emerald-900/30 rounded-full">
-              <ShieldAlert className="w-3.5 h-3.5 text-emerald-500" />
+              <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
               <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-wider">
                 Economia: R$ {economyStats.moneySaved.toFixed(2).replace('.', ',')}
               </span>
