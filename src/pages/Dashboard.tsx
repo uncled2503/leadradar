@@ -926,7 +926,7 @@ export const Dashboard: React.FC = () => {
                   Prospecção de Alta Intenção
                 </h2>
                 <p className="text-xs text-neutral-400 max-w-sm mx-auto">
-                  Encontre empresas qualificadas (Score > 50). Duplicatas e leads fracos são filtrados automaticamente.
+                  Encontre empresas qualificadas (Score {">"} 50). Duplicatas e leads fracos são filtrados automaticamente.
                 </p>
               </div>
 
@@ -1039,7 +1039,7 @@ export const Dashboard: React.FC = () => {
               </div>
 
               <div className="p-5 rounded-2xl bg-neutral-950 border border-neutral-900 space-y-3">
-                <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest block">Lixo Descartado (<50)</span>
+                <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest block">Lixo Descartado ({"<"}50)</span>
                 <span className="text-2xl font-mono font-black text-white">{economyStats.lowScoreDiscarded}</span>
                 <p className="text-[9px] text-neutral-400 leading-tight">Empresas ignoradas pelo filtro rigoroso de qualidade.</p>
               </div>
