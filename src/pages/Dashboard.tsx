@@ -101,8 +101,8 @@ export const Dashboard: React.FC = () => {
   const navigate = useNavigate();
   const [currentUser, setCurrentUser] = useState<any>(null);
   
-  // Navigation
-  const [activeTab, setActiveTab] = useState<"dashboard" | "leads" | "salvos" | "sites" | "settings" | "admin">("dashboard");
+  // Navigation (Removed "admin")
+  const [activeTab, setActiveTab] = useState<"dashboard" | "leads" | "salvos" | "sites" | "settings">("dashboard");
   const [searchQuery, setSearchQuery] = useState("");
   
   // States of lists & persistent data store
@@ -143,19 +143,6 @@ export const Dashboard: React.FC = () => {
 
   // Sidebar List Filters
   const [crmFilter, setCrmFilter] = useState<"all" | "favs" | "novo" | "em_contato" | "fechado" | "perdido">("all");
-
-  // ================= ADMIN SIMULATION METRICS STATE =================
-  const [mrrAdmin, setMrrAdmin] = useState(38450);
-  const [scansMonthAdmin, setScansMonthAdmin] = useState(4820);
-  const [costPerAi, setCostPerAi] = useState(0.12);
-  const [costPerScraping, setCostPerScraping] = useState(0.08);
-  const [retentionAdmin, setRetentionAdmin] = useState(94.6);
-  const [conversionAdmin, setConversionAdmin] = useState(18.2);
-
-  const calculatedCostAi = Math.round(scansMonthAdmin * costPerAi);
-  const calculatedCostScraping = Math.round(scansMonthAdmin * costPerScraping);
-  const calculatedProfit = mrrAdmin - calculatedCostAi - calculatedCostScraping;
-  const totalLeadsSystem = leads.length + 1420;
 
   // Load CRM leads from LocalStorage segregated by active user session email
   useEffect(() => {
@@ -221,8 +208,9 @@ export const Dashboard: React.FC = () => {
   useEffect(() => {
     if (activeTab === "leads") {
       setMiddleTab("audit");
+    } else if (activeTab === "salvos") {
+      setMiddleTab("crm");
     }
-    // Removido a trava que forçava a aba crm ao ir para os salvos para permitir ver o dossiê da IA
   }, [activeTab]);
 
   useEffect(() => {
@@ -256,42 +244,51 @@ export const Dashboard: React.FC = () => {
       setRadarScanning(false);
       return;
     }
+    
     setRadarScanning(true);
     setRadarLogs([
-      "📡 Inicializando motor de orquestração local...",
-      `🔍 Carregando parâmetros anti-duplicação e limite em ${scanCity}...`
+      "📡 Conectando aos motores do Google Maps (Apify)...",
+      `🔍 Extraindo dados REAIS em ${scanCity}...`
     ]);
 
     try {
       const { leads: newLeads, metrics } = await runSmartScraping(scanNiche, scanCity, leadsLimit, leads);
 
+      const trulyNewLeads = newLeads.filter(
+        newLead => !leads.some(
+          existingLead => 
+            existingLead.name.toLowerCase().trim() === newLead.name.toLowerCase().trim() || 
+            (existingLead.phone && newLead.phone && existingLead.phone !== "Não Cadastrado" && existingLead.phone === newLead.phone)
+        )
+      );
+
       setRadarLogs(prev => [
         ...prev,
-        metrics.cacheHit ? "✅ Busca recuperada do CACHE instantaneamente (Economia de Servidor)." : "✅ Comunicação de busca processada.",
-        `🛡️ Filtro Operacional: ${metrics.duplicatedAvoided} repetidos evitados, ${metrics.lowScoreAvoided} fracos descartados.`,
-        newLeads.length > 0 ? `🚀 ${newLeads.length} OPORTUNIDADES inéditas geradas!` : `⚠️ Nenhum lead novo passou no funil. Saldo protegido.`
+        metrics.cacheHit ? "✅ Busca recuperada do CACHE." : "✅ Varredura ao vivo concluída com sucesso.",
+        `🛡️ Filtro Ativo: ${metrics.duplicatedAvoided} repetidos ignorados, ${metrics.lowScoreAvoided} descartados (< 50 de score).`,
+        trulyNewLeads.length > 0 ? `🚀 ${trulyNewLeads.length} novos estabelecimentos reais encontrados!` : `⚠️ Nenhum lead novo sobreviveu aos filtros nesta busca.`
       ]);
       
       setRadarScanning(false);
       
-      setCurrentUser((prev: any) => ({
-        ...prev,
-        usage: Math.min(prev.limit, prev.usage + newLeads.length)
-      }));
-      
-      if (newLeads.length > 0) {
-        setLeads(prev => [...newLeads, ...prev]);
-        setSelectedLead(newLeads[0]);
+      if (trulyNewLeads.length > 0) {
+        setCurrentUser((prev: any) => ({
+          ...prev,
+          usage: Math.min(prev.limit, prev.usage + trulyNewLeads.length)
+        }));
+
+        setLeads(prev => [...trulyNewLeads, ...prev]);
+        setSelectedLead(trulyNewLeads[0]);
         setActiveTab("leads");
-        showSuccess(`Qualificação concluída! ${newLeads.length} leads adicionados à caixa de oportunidades.`);
+        showSuccess(`Sucesso! Encontramos ${trulyNewLeads.length} oportunidades reais e inéditas. Foram debitados ${trulyNewLeads.length} scans do seu saldo.`);
       } else {
-        showSuccess("Filtro Ativado: Nenhum lead NOVO foi mapeado com esta busca. Tente buscar em outra cidade.");
+        showSuccess("Filtro Ativado: Nenhum lead NOVO com qualidade suficiente foi encontrado nesta região. Seu saldo NÃO foi debitado.");
       }
 
     } catch (err: any) {
       setRadarScanning(false);
-      setRadarLogs(prev => [...prev, `❌ ERRO: ${err.message}`]);
-      showError(err.message || "Falha na conexão de varredura.");
+      setRadarLogs(prev => [...prev, `❌ ERRO CRÍTICO: ${err.message}`]);
+      showError(err.message || "Falha na comunicação com os servidores. Tente novamente.");
     }
   };
 
@@ -316,7 +313,7 @@ export const Dashboard: React.FC = () => {
             ...lead, 
             aiAnalysis: data as AIAnalysisResult, 
             history: updatedHistory,
-            isSaved: true // Salva o lead no CRM automaticamente
+            isSaved: true 
           };
           setSelectedLead(updatedLead);
           return updatedLead;
@@ -324,7 +321,6 @@ export const Dashboard: React.FC = () => {
         return lead;
       }));
 
-      // Muda para a tab do CRM e mantem a tab de auditoria para o usuario ler o relatorio
       setActiveTab("salvos");
       setMiddleTab("audit");
 
@@ -355,10 +351,6 @@ export const Dashboard: React.FC = () => {
     setIsPricingOpen(false);
     showSuccess(`Upgrade realizado com sucesso! Seu plano agora é o ${planName}.`);
   };
-
-  // ==========================================
-  // CRM CORE CONTROLLER ACTIONS
-  // ==========================================
 
   const toggleSaveLead = (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
@@ -659,7 +651,6 @@ export const Dashboard: React.FC = () => {
               { id: "leads", label: "Oportunidades", icon: Compass, badge: leads.filter(l => !l.isSaved).length || undefined },
               { id: "salvos", label: "Gestão CRM", icon: Star, badge: leads.filter(l => l.isSaved).length || undefined },
               { id: "sites", label: "Sites Gerados", icon: Laptop, badge: generatedSites.length > 0 ? generatedSites.length : undefined },
-              { id: "admin", label: "Central Admin", icon: TrendingUp },
               { id: "settings", label: "Configurações", icon: Settings },
             ].map((item) => {
               const Icon = item.icon;
@@ -750,7 +741,7 @@ export const Dashboard: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-3">
-            {activeTab !== "dashboard" && activeTab !== "sites" && activeTab !== "settings" && activeTab !== "admin" && (
+            {activeTab !== "dashboard" && activeTab !== "sites" && activeTab !== "settings" && (
               <div className="relative">
                 <Search className="w-3.5 h-3.5 text-neutral-500 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
@@ -967,279 +958,6 @@ export const Dashboard: React.FC = () => {
               <span>Ir para a Caixa de Entrada de Oportunidades</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
-          </div>
-        ) : activeTab === "admin" ? (
-          /* ================= NOVO: METRICS CENTER / ADMIN DASHBOARD ================= */
-          <div className="flex-1 overflow-y-auto p-6 md:p-8 space-y-8 animate-fade-in relative z-10 text-left max-w-6xl mx-auto w-full">
-            
-            {/* Admin Title Block */}
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-neutral-900 pb-6">
-              <div className="space-y-2">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold bg-amber-950/40 text-amber-400 border border-amber-900/40 uppercase tracking-wider">
-                  <ShieldCheck className="w-3.5 h-3.5" />
-                  Módulo de Governança e Métricas SaaS
-                </span>
-                <h2 className="text-3xl font-black text-white tracking-tight">Central de Inteligência Operacional</h2>
-                <p className="text-xs text-neutral-400">Visão consolidada de receitas recorrentes, custos de infraestrutura e performance de conversão do LeadRadar AI.</p>
-              </div>
-
-              {/* simulated timeframe selection */}
-              <div className="flex gap-1.5 bg-neutral-950/80 p-1 rounded-xl border border-neutral-900">
-                {["Hoje", "Este Mês", "Histórico"].map((time, idx) => (
-                  <button
-                    key={idx}
-                    className={`px-3 py-1.5 rounded-lg text-[10px] font-bold transition-all ${
-                      idx === 1 ? "bg-neutral-900 text-white border border-neutral-800" : "text-neutral-500 hover:text-neutral-300"
-                    }`}
-                  >
-                    {time}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Grid of 4 Core Financial Metrics cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              
-              {/* MRR */}
-              <div className="p-5 rounded-2xl bg-neutral-950 border border-neutral-900 space-y-4 relative overflow-hidden shadow-xl">
-                <div className="absolute top-0 right-0 w-20 h-20 bg-blue-500/5 rounded-full blur-xl pointer-events-none" />
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest block font-bold">MRR (Recorrência)</span>
-                  <DollarSign className="w-4 h-4 text-blue-500" />
-                </div>
-                <div className="space-y-1">
-                  <span className="text-2xl font-mono font-black text-white">R$ {mrrAdmin.toLocaleString("pt-BR")}</span>
-                  <span className="text-[9px] text-emerald-400 block font-bold font-mono">▲ +14.2% este mês</span>
-                </div>
-              </div>
-
-              {/* Scans do Mês */}
-              <div className="p-5 rounded-2xl bg-neutral-950 border border-neutral-900 space-y-4 relative overflow-hidden shadow-xl">
-                <div className="absolute top-0 right-0 w-20 h-20 bg-emerald-500/5 rounded-full blur-xl pointer-events-none" />
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest block font-bold">Scans do Mês</span>
-                  <Layers className="w-4 h-4 text-emerald-500" />
-                </div>
-                <div className="space-y-1">
-                  <span className="text-2xl font-mono font-black text-white">{scansMonthAdmin.toLocaleString("pt-BR")}</span>
-                  <span className="text-[9px] text-neutral-500 block font-bold font-mono">Cota Ativa: 10.000 / mês</span>
-                </div>
-              </div>
-
-              {/* Custos Operacionais Combinados */}
-              <div className="p-5 rounded-2xl bg-neutral-950 border border-neutral-900 space-y-4 relative overflow-hidden shadow-xl">
-                <div className="absolute top-0 right-0 w-20 h-20 bg-red-500/5 rounded-full blur-xl pointer-events-none" />
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest block font-bold">Custo Infraestrutura</span>
-                  <Cpu className="w-4 h-4 text-red-500" />
-                </div>
-                <div className="space-y-1">
-                  <span className="text-2xl font-mono font-black text-white">R$ {(calculatedCostAi + calculatedCostScraping).toLocaleString("pt-BR")}</span>
-                  <span className="text-[9px] text-neutral-400 block font-bold leading-none font-mono">
-                    IA: R$ {calculatedCostAi} | Scraping: R$ {calculatedCostScraping}
-                  </span>
-                </div>
-              </div>
-
-              {/* Lucro Líquido Estimado */}
-              <div className="p-5 rounded-2xl bg-[#090b0e] border-2 border-emerald-500/35 space-y-4 relative overflow-hidden shadow-[0_0_30px_rgba(16,185,129,0.05)]">
-                <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/5 to-transparent pointer-events-none" />
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-widest block font-bold">Lucro Estimado</span>
-                  <TrendingUp className="w-4 h-4 text-emerald-400" />
-                </div>
-                <div className="space-y-1">
-                  <span className="text-2xl font-mono font-black text-emerald-400">R$ {calculatedProfit.toLocaleString("pt-BR")}</span>
-                  <span className="text-[9px] text-neutral-400 block font-bold font-mono">Margem líquida: {Math.round((calculatedProfit / mrrAdmin) * 100)}%</span>
-                </div>
-              </div>
-
-            </div>
-
-            {/* Grid of 3 Analytical Metrics cards (Leads, Conversion, Retention) */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              
-              {/* Total Leads */}
-              <div className="p-5 rounded-2xl bg-neutral-950 border border-neutral-900 flex items-center justify-between gap-4">
-                <div className="space-y-1.5">
-                  <span className="text-[10px] text-neutral-500 uppercase tracking-widest block font-bold">Leads Encontrados (Histórico)</span>
-                  <span className="text-xl font-mono font-black text-white">{totalLeadsSystem.toLocaleString("pt-BR")} leads</span>
-                </div>
-                <div className="p-3 rounded-xl bg-blue-950/40 text-blue-400 border border-blue-900/30">
-                  <Users className="w-4.5 h-4.5" />
-                </div>
-              </div>
-
-              {/* Conversão */}
-              <div className="p-5 rounded-2xl bg-neutral-950 border border-neutral-900 flex items-center justify-between gap-4">
-                <div className="space-y-1.5">
-                  <span className="text-[10px] text-neutral-500 uppercase tracking-widest block font-bold">Taxa de Conversão Funil</span>
-                  <span className="text-xl font-mono font-black text-white">{conversionAdmin}%</span>
-                </div>
-                <div className="p-3 rounded-xl bg-purple-950/40 text-purple-400 border border-purple-900/30">
-                  <Percent className="w-4.5 h-4.5" />
-                </div>
-              </div>
-
-              {/* Retenção */}
-              <div className="p-5 rounded-2xl bg-neutral-950 border border-neutral-900 flex items-center justify-between gap-4">
-                <div className="space-y-1.5">
-                  <span className="text-[10px] text-neutral-500 uppercase tracking-widest block font-bold">Taxa de Retenção (LTV)</span>
-                  <span className="text-xl font-mono font-black text-white">{retentionAdmin}%</span>
-                </div>
-                <div className="p-3 rounded-xl bg-emerald-950/40 text-emerald-400 border border-emerald-900/30">
-                  <ShieldCheck className="w-4.5 h-4.5" />
-                </div>
-              </div>
-
-            </div>
-
-            {/* Interactive Admin Cost Modifiers and simulation controllers */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-              
-              {/* Cost Simulation Form */}
-              <div className="lg:col-span-7 bg-neutral-950/80 border border-neutral-900 rounded-[24px] p-6 space-y-6 flex flex-col justify-between">
-                <div className="space-y-5">
-                  <div className="flex items-center gap-2 border-b border-neutral-900 pb-3">
-                    <Settings className="w-4.5 h-4.5 text-blue-500" />
-                    <h3 className="text-sm font-bold text-white font-bold">Simular e Calibrar Custos de Operação</h3>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                    {/* Cost Per AI slider */}
-                    <div className="space-y-2">
-                      <div className="flex justify-between text-xs">
-                        <span className="text-neutral-400 font-semibold">Custo Médio por Requisição IA</span>
-                        <span className="text-blue-400 font-mono font-bold">R$ {costPerAi.toFixed(2)}</span>
-                      </div>
-                      <input
-                        type="range"
-                        min="0.02"
-                        max="0.50"
-                        step="0.01"
-                        value={costPerAi}
-                        onChange={(e) => setCostPerAi(Number(e.target.value))}
-                        className="w-full h-1 bg-neutral-900 rounded-lg appearance-none cursor-pointer accent-blue-500"
-                      />
-                      <span className="text-[9px] text-neutral-500 block leading-tight">Representa requisições de geração de prompts e auditorias no GPT-4o.</span>
-                    </div>
-
-                    {/* Cost Per scraping slider */}
-                    <div className="space-y-2">
-                      <div className="flex justify-between text-xs">
-                        <span className="text-neutral-400 font-semibold">Custo Unitário de Scraping</span>
-                        <span className="text-blue-400 font-mono font-bold">R$ {costPerScraping.toFixed(2)}</span>
-                      </div>
-                      <input
-                        type="range"
-                        min="0.01"
-                        max="0.30"
-                        step="0.01"
-                        value={costPerScraping}
-                        onChange={(e) => setCostPerScraping(Number(e.target.value))}
-                        className="w-full h-1 bg-neutral-900 rounded-lg appearance-none cursor-pointer accent-blue-500"
-                      />
-                      <span className="text-[9px] text-neutral-500 block leading-tight">Representa os créditos consumidos no dataset por cada estabelecimento.</span>
-                    </div>
-
-                    {/* Simulate Custom MRR slider */}
-                    <div className="space-y-2">
-                      <div className="flex justify-between text-xs">
-                        <span className="text-neutral-400 font-semibold">Simular MRR Alvo</span>
-                        <span className="text-emerald-400 font-mono font-bold">R$ {mrrAdmin.toLocaleString("pt-BR")}</span>
-                      </div>
-                      <input
-                        type="range"
-                        min="5000"
-                        max="100000"
-                        step="2500"
-                        value={mrrAdmin}
-                        onChange={(e) => setMrrAdmin(Number(e.target.value))}
-                        className="w-full h-1 bg-neutral-900 rounded-lg appearance-none cursor-pointer accent-emerald-500"
-                      />
-                    </div>
-
-                    {/* Simulate Custom monthly scans slider */}
-                    <div className="space-y-2">
-                      <div className="flex justify-between text-xs">
-                        <span className="text-neutral-400 font-semibold">Volume de Scans Mensais</span>
-                        <span className="text-white font-mono font-bold">{scansMonthAdmin} scans</span>
-                      </div>
-                      <input
-                        type="range"
-                        min="500"
-                        max="15000"
-                        step="250"
-                        value={scansMonthAdmin}
-                        onChange={(e) => setScansMonthAdmin(Number(e.target.value))}
-                        className="w-full h-1 bg-neutral-900 rounded-lg appearance-none cursor-pointer accent-blue-500"
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                <div className="pt-4 border-t border-neutral-900 flex flex-col sm:flex-row gap-3 items-center justify-between">
-                  <p className="text-[10px] text-neutral-500 max-w-sm">
-                    Estes valores regulam as margens brutas do SaaS e permitem simulações realistas de escalabilidade com maior volume de usuários ativos.
-                  </p>
-                  <button
-                    onClick={() => {
-                      setMrrAdmin(38450);
-                      setScansMonthAdmin(4820);
-                      setCostPerAi(0.12);
-                      setCostPerScraping(0.08);
-                      setRetentionAdmin(94.6);
-                      setConversionAdmin(18.2);
-                      showSuccess("Fatores calibradores redefinidos para o padrão!");
-                    }}
-                    className="px-3.5 py-1.5 rounded-lg text-[10px] font-bold bg-neutral-900 hover:bg-neutral-850 text-neutral-400 border border-neutral-800 transition-colors"
-                  >
-                    Redefinir Padrões
-                  </button>
-                </div>
-              </div>
-
-              {/* Admin Alerts & System Status logs (Right 5 cols) */}
-              <div className="lg:col-span-5 bg-neutral-950 border border-neutral-900 rounded-[24px] p-6 flex flex-col justify-between">
-                <div className="space-y-4">
-                  <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest block font-bold">Alertas Operacionais & Monitoramento</span>
-                  
-                  <div className="space-y-3">
-                    <div className="p-3.5 rounded-xl bg-emerald-950/20 border border-emerald-900/30 flex items-start gap-2.5">
-                      <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
-                      <div className="space-y-0.5">
-                        <span className="text-xs font-bold text-white block">APIs do Google Maps Estáveis</span>
-                        <p className="text-[10px] text-neutral-400 leading-relaxed">Conexão real via compass~crawler-google-places operando sem latência ou perdas de requisição.</p>
-                      </div>
-                    </div>
-
-                    <div className="p-3.5 rounded-xl bg-blue-950/20 border border-blue-900/30 flex items-start gap-2.5">
-                      <Plus className="w-4 h-4 text-blue-500 shrink-0 mt-0.5" />
-                      <div className="space-y-0.5">
-                        <span className="text-xs font-bold text-white block">Sincronizador CRM Ativo</span>
-                        <p className="text-[10px] text-neutral-400 leading-relaxed">Registros comerciais salvos vinculados à conta criptografada do usuário {currentUser?.email}.</p>
-                      </div>
-                    </div>
-
-                    <div className="p-3.5 rounded-xl bg-amber-950/20 border border-amber-900/30 flex items-start gap-2.5">
-                      <Flame className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
-                      <div className="space-y-0.5">
-                        <span className="text-xs font-bold text-white block">Escalabilidade de Lucro Elevada</span>
-                        <p className="text-[10px] text-neutral-400 leading-relaxed">Sua margem de contribuição atual está em {Math.round((calculatedProfit / mrrAdmin) * 100)}%, mantendo o custo de servidor controlado.</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="pt-4 border-t border-neutral-900/60 flex items-center justify-between text-[10px] text-neutral-500 font-mono">
-                  <span>SYSTEM LATENCY: 24ms</span>
-                  <span>SSL SECURED</span>
-                </div>
-              </div>
-
-            </div>
-
           </div>
         ) : (
           /* ================= OUTRAS ABAS (Oportunidades, salvos, etc.) ================= */
@@ -1581,7 +1299,7 @@ export const Dashboard: React.FC = () => {
                                 {isAnalyzingIA ? (
                                   <>
                                     <Loader2 className="w-4 h-4 animate-spin" />
-                                    Passando por análise de IA...
+                                    Conectando ao modelo GPT-4o...
                                   </>
                                 ) : (
                                   <>
@@ -1597,7 +1315,7 @@ export const Dashboard: React.FC = () => {
                               <div className="flex items-center justify-between border-b border-blue-900/50 pb-4">
                                 <span className="text-[10px] font-bold text-blue-400 uppercase tracking-widest flex items-center gap-1.5">
                                   <Sparkles className="w-3.5 h-3.5" />
-                                  Dossiê Comercial IA
+                                  Dossiê Comercial IA (GPT-4o)
                                 </span>
                                 <span className={`text-[9px] font-bold px-2 py-0.5 rounded border uppercase tracking-widest ${
                                   selectedLead.aiAnalysis.urgencia === "EXTREMA" ? "bg-red-500/20 border-red-500/40 text-red-400" :
