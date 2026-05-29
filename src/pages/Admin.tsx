@@ -35,10 +35,17 @@ export default function Admin() {
         return;
       }
 
-      // Verificação de Admin: O e-mail deve conter a palavra "admin"
       const email = session.user.email || "";
-      if (!email.toLowerCase().includes("admin")) {
-        showError("Acesso Negado: Área restrita para administradores.");
+      
+      // Lógica SaaS: O primeiro usuário cadastrado é o dono do sistema.
+      const usersStr = localStorage.getItem("lr_users") || "[]";
+      const users = JSON.parse(usersStr);
+      const isFirstUser = users.length > 0 && users[0].email === email;
+      const hasAdminInEmail = email.toLowerCase().includes("admin");
+
+      // Verificação de Admin: Tem que ser o primeiro usuário OU ter "admin" no e-mail
+      if (!hasAdminInEmail && !isFirstUser) {
+        showError("Acesso Negado: Área restrita para administradores do sistema.");
         navigate("/dashboard");
         return;
       }
