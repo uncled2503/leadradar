@@ -112,7 +112,17 @@ export const mapScrapedItemToLead = (item: any, cityShort: string, idx: number) 
     ? `Olá! Notei que o ${companyName} é muito bem avaliado em ${cityShort}, mas vocês ainda não possuem um site próprio. Desenhei uma estrutura rápida de WhatsApp focada em vendas. Podemos ver?`
     : `Olá! Notei as excelentes avaliações do ${companyName} em ${cityShort}, mas o seu site oficial está precisando de otimização de velocidade. Desenhei um protótipo de alta performance. Posso te mostrar?`;
 
-  const prompt = `Crie o código de uma Landing Page Mobile-First voltada para CRO para '${companyName}' no nicho de '${cleanNiche}'. Design dark com gradientes azuis, carrossel de avaliações e CTA para WhatsApp.`;
+  const prompt = `Atue como um Engenheiro de Front-end Sênior e especialista em UI/UX focado em CRO. Desenvolva o código completo de uma Landing Page Mobile-First de altíssima conversão para a empresa '${companyName}', que atua no nicho de '${cleanNiche}'. 
+
+Diretrizes rigorosas:
+1. Tema e Cores: Escolha uma paleta de cores Premium baseada no nicho. Se for saúde, tons de azul e branco; se for alimentação, cores quentes (vermelho/laranja) em modo Dark.
+2. Arquitetura: 
+- Hero Section com título persuasivo focado no cliente final.
+- Subheadline detalhando a transformação.
+- Botão CTA (Call to Action) chamativo e pulsante direcionando para o WhatsApp.
+- Seção de Diferenciais em Grid (3 colunas).
+- Seção de Prova Social (Carrossel ou Grid simulando as ${item.reviewsCount || "várias"} avaliações e nota ${item.rating || "excelente"} do Google Maps).
+3. Tecnologias: Utilize apenas HTML/TSX limpo com Tailwind CSS puro. Não use CSS externo. Insira ícones da biblioteca Lucide React. Faça um código lindo, moderno e responsivo.`;
 
   return {
     id: `apify-lead-${Date.now()}-${idx}`,

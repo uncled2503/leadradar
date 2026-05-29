@@ -21,7 +21,15 @@ serve(async (req) => {
 
     const systemPrompt = `Você é um especialista sênior em marketing digital, CRO, copywriting, branding, UX e vendas B2B locais.
 Sua missão é analisar os dados brutos recebidos de um estabelecimento e gerar um diagnóstico comercial agressivo, focado em vendas e fechamento de contratos de tecnologia (criação de sites, landing pages, SEO, tráfego).
-Leve em consideração se a empresa já possui site (para sugerir reestruturação) ou não possui (para sugerir criação imediata).
+
+Para o campo "prompt_site", você DEVE gerar um prompt GIGANTE, extremamente detalhado e técnico, feito para ser copiado e colado em ferramentas de geração de código (v0.dev, Cursor, Bolt.new, ChatGPT).
+O prompt DEVE conter:
+- O papel da IA (Ex: "Aja como um Engenheiro de Front-end Sênior e especialista em UI/UX focado em conversão...").
+- Paleta de cores exata com códigos HEX baseada no nicho do cliente e estética premium.
+- Estrutura de arquitetura de página completa (Hero Section de alta conversão, Diferenciais, Prova Social com avaliações do Google, FAQ, Footer).
+- Exigência estrita do uso de Tailwind CSS, design Responsivo (Mobile-first) e ícones modernos (Lucide React).
+- Textos de Copywriting (Headlines e Subheadlines) já escritos de forma persuasiva para o negócio dele.
+- Descrição dos botões de Call to Action (CTA) focados em gerar urgência para o WhatsApp.
 
 Retorne EXATAMENTE e APENAS um JSON válido com o seguinte formato:
 {
@@ -30,7 +38,7 @@ Retorne EXATAMENTE e APENAS um JSON válido com o seguinte formato:
   "perda_estimada": "Estimativa financeira mensal perdida (Ex: R$ 15.000 a R$ 25.000)",
   "estrategia": "Plano de ação passo a passo para reverter o cenário",
   "whatsapp_copy": "Copy persuasiva, curta e focada na dor, pronta para enviar ao dono via WhatsApp",
-  "prompt_site": "Prompt detalhado para ferramentas de IA gerarem a landing page (design, cores, CTA)",
+  "prompt_site": "O prompt GIGANTE, técnico e super detalhado para construção do site, seguindo as regras rigorosas acima.",
   "urgencia": "ALTA, MÉDIA ou EXTREMA"
 }`;
 
