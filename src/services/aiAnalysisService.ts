@@ -1,7 +1,4 @@
-import { supabase } from "@/integrations/supabase/client";
-
 export const runPremiumAiAnalysis = async (lead: any) => {
-  // Removemos as travas de "Economia de IA". Agora analisa tudo que for enviado.
   const payload = {
     companyName: lead.name,
     category: lead.category,
@@ -12,13 +9,16 @@ export const runPremiumAiAnalysis = async (lead: any) => {
     problems: lead.flaws || []
   };
 
-  const { data, error } = await supabase.functions.invoke("ai-analysis", {
-    body: payload
+  const response = await fetch("https://rjpcakkwqyifkcesxplv.supabase.co/functions/v1/ai-analysis", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
   });
 
-  if (error) {
-    throw new Error(error.message || "Falha na comunicação com o Motor OpenAI.");
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => ({}));
+    throw new Error(errorData.error || "Falha na comunicação com o Motor OpenAI.");
   }
 
-  return data;
+  return await response.json();
 };
