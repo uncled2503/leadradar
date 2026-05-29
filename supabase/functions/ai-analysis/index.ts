@@ -12,15 +12,7 @@ serve(async (req) => {
 
   try {
     const leadData = await req.json()
-    console.log(`[ai-analysis] Iniciando validação de IA para: ${leadData.companyName || leadData.name}`);
-
-    // Validações da Edge para bloqueio de custos
-    if (!leadData.score || leadData.score < 70) {
-      return new Response(JSON.stringify({ error: "Lead descartado pela Edge Function: Score abaixo de 70." }), { status: 400, headers: corsHeaders });
-    }
-    if (!leadData.website || leadData.website.trim() === "") {
-      return new Response(JSON.stringify({ error: "Lead descartado pela Edge Function: Ausência de website (não premium)." }), { status: 400, headers: corsHeaders });
-    }
+    console.log(`[ai-analysis] Iniciando análise de IA para: ${leadData.companyName || leadData.name}`);
 
     const openAiKey = Deno.env.get("OPENAI_API_KEY");
     if (!openAiKey) {
@@ -28,7 +20,8 @@ serve(async (req) => {
     }
 
     const systemPrompt = `Você é um especialista sênior em marketing digital, CRO, copywriting, branding, UX e vendas B2B locais.
-Sua missão é analisar os dados brutos recebidos de um estabelecimento PREMIUM e gerar um diagnóstico comercial agressivo, focado em vendas e fechamento de contratos de tecnologia (sites, landing pages, SEO, tráfego).
+Sua missão é analisar os dados brutos recebidos de um estabelecimento e gerar um diagnóstico comercial agressivo, focado em vendas e fechamento de contratos de tecnologia (criação de sites, landing pages, SEO, tráfego).
+Leve em consideração se a empresa já possui site (para sugerir reestruturação) ou não possui (para sugerir criação imediata).
 
 Retorne EXATAMENTE e APENAS um JSON válido com o seguinte formato:
 {
@@ -67,7 +60,7 @@ Retorne EXATAMENTE e APENAS um JSON válido com o seguinte formato:
     const data = await response.json();
     const resultJsonStr = data.choices[0].message.content;
 
-    console.log(`[ai-analysis] Análise Premium concluída com sucesso.`);
+    console.log(`[ai-analysis] Análise concluída com sucesso.`);
 
     return new Response(resultJsonStr, {
       status: 200,
