@@ -101,33 +101,26 @@ export const Dashboard: React.FC = () => {
   const navigate = useNavigate();
   const [currentUser, setCurrentUser] = useState<any>(null);
   
-  // Navigation
   const [activeTab, setActiveTab] = useState<"dashboard" | "leads" | "salvos" | "sites" | "settings" | "admin">("dashboard");
   const [searchQuery, setSearchQuery] = useState("");
   
-  // States of lists & persistent data store
   const [leads, setLeads] = useState<LeadOpportunity[]>([]);
   const [selectedLead, setSelectedLead] = useState<LeadOpportunity | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [isAnalyzingIA, setIsAnalyzingIA] = useState(false);
   
-  // Middle Panel Inner Tabs
   const [middleTab, setMiddleTab] = useState<"audit" | "crm">("audit");
   
-  // CRM Inputs
   const [noteInput, setNoteInput] = useState("");
   const [tagInput, setTagInput] = useState("");
 
-  // Upgrade Modal State
   const [isPricingOpen, setIsPricingOpen] = useState(false);
 
-  // Deploy Simulation flow
   const [deploying, setDeploying] = useState(false);
   const [deployStep, setDeployStep] = useState<"thinking" | "building" | "deploying" | "ready" | null>(null);
   const [deployProgress, setDeployProgress] = useState(0);
   const [generatedSites, setGeneratedSites] = useState<{ id: string; url: string; company: string }[]>([]);
 
-  // Radar Scan simulation (Dashboard Tab Only)
   const [radarScanning, setRadarScanning] = useState(false);
   const [radarAngle, setRadarAngle] = useState(0);
   const [radarLogs, setRadarLogs] = useState<string[]>([]);
@@ -141,10 +134,8 @@ export const Dashboard: React.FC = () => {
   const [allBrazilianCities, setAllBrazilianCities] = useState<string[]>([]);
   const radarIntervalRef = useRef<any>(null);
 
-  // Sidebar List Filters
   const [crmFilter, setCrmFilter] = useState<"all" | "favs" | "novo" | "em_contato" | "fechado" | "perdido">("all");
 
-  // ================= ADMIN SIMULATION METRICS STATE =================
   const [mrrAdmin, setMrrAdmin] = useState(38450);
   const [scansMonthAdmin, setScansMonthAdmin] = useState(4820);
   const [costPerAi, setCostPerAi] = useState(0.12);
@@ -157,7 +148,6 @@ export const Dashboard: React.FC = () => {
   const calculatedProfit = mrrAdmin - calculatedCostAi - calculatedCostScraping;
   const totalLeadsSystem = leads.length + 1420;
 
-  // Carregar dados e dependências
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (!session) {
@@ -172,7 +162,7 @@ export const Dashboard: React.FC = () => {
         name: uName,
         email: email,
         usage: 0,
-        limit: 100, // Cota de Scans padrão
+        limit: 100,
         plan: "Plano Gratuito"
       });
 
@@ -188,6 +178,8 @@ export const Dashboard: React.FC = () => {
         } catch {
           setLeads([]);
         }
+      } else {
+        setLeads([]);
       }
     });
 
@@ -237,7 +229,6 @@ export const Dashboard: React.FC = () => {
     };
   }, [radarScanning]);
 
-  // ORQUESTRAÇÃO DE BUSCA INTELIGENTE SEM GERAÇÃO DE LIXO
   const handleStartRadarScan = async () => {
     const remainingScans = (currentUser?.limit || 100) - (currentUser?.usage || 0);
 
@@ -259,51 +250,40 @@ export const Dashboard: React.FC = () => {
     
     setRadarScanning(true);
     setRadarLogs([
-      "📡 Conectando aos motores do Google Maps (Apify)...",
-      `🔍 Extraindo dados REAIS em ${scanCity}...`
+      "📡 Inicializando motor de orquestração local...",
+      `🔍 Carregando parâmetros anti-duplicação e limite em ${scanCity}...`
     ]);
 
     try {
       const { leads: newLeads, metrics } = await runSmartScraping(scanNiche, scanCity, leadsLimit, leads);
 
-      // Dupla checagem frontal para garantia extrema
-      const trulyNewLeads = newLeads.filter(
-        newLead => !leads.some(
-          existingLead => 
-            existingLead.name.toLowerCase().trim() === newLead.name.toLowerCase().trim() || 
-            (existingLead.phone && newLead.phone && existingLead.phone !== "Não Cadastrado" && existingLead.phone === newLead.phone)
-        )
-      );
-
       setRadarLogs(prev => [
         ...prev,
-        metrics.cacheHit ? "✅ Busca recuperada do CACHE." : "✅ Varredura ao vivo concluída com sucesso.",
-        `🛡️ Filtro Ativo: ${metrics.duplicatedAvoided} repetidos ignorados, ${metrics.lowScoreAvoided} descartados (< 50 de score).`,
-        trulyNewLeads.length > 0 ? `🚀 ${trulyNewLeads.length} novos estabelecimentos reais encontrados!` : `⚠️ Nenhum lead novo sobreviveu aos filtros nesta busca.`
+        metrics.cacheHit ? "✅ Busca recuperada do CACHE instantaneamente (Economia de Servidor)." : "✅ Comunicação de busca processada.",
+        `🛡️ Filtro Operacional: ${metrics.duplicatedAvoided} repetidos evitados, ${metrics.lowScoreAvoided} fracos descartados.`,
+        newLeads.length > 0 ? `🚀 ${newLeads.length} OPORTUNIDADES inéditas geradas!` : `⚠️ Nenhum lead novo passou no funil. Saldo protegido.`
       ]);
       
       setRadarScanning(false);
       
-      if (trulyNewLeads.length > 0) {
-        // ABATIMENTO JUSTO E PRECISO: Desconta exatamente a quantidade de leads válidos e reais adicionados
-        setCurrentUser((prev: any) => ({
-          ...prev,
-          usage: Math.min(prev.limit, prev.usage + trulyNewLeads.length)
-        }));
-
-        setLeads(prev => [...trulyNewLeads, ...prev]);
-        setSelectedLead(trulyNewLeads[0]);
+      setCurrentUser((prev: any) => ({
+        ...prev,
+        usage: Math.min(prev.limit, prev.usage + newLeads.length)
+      }));
+      
+      if (newLeads.length > 0) {
+        setLeads(prev => [...newLeads, ...prev]);
+        setSelectedLead(newLeads[0]);
         setActiveTab("leads");
-        showSuccess(`Sucesso! Encontramos ${trulyNewLeads.length} oportunidades reais e inéditas. Foram debitados ${trulyNewLeads.length} scans do seu saldo.`);
+        showSuccess(`Qualificação concluída! ${newLeads.length} leads adicionados à caixa de oportunidades.`);
       } else {
-        showSuccess("Filtro Ativado: Nenhum lead NOVO com qualidade suficiente foi encontrado nesta região. Seu saldo NÃO foi debitado.");
+        showSuccess("Filtro Ativado: Nenhum lead NOVO foi mapeado com esta busca. Tente buscar em outra cidade.");
       }
 
     } catch (err: any) {
-      // SE DER ERRO (TIMEOUT, ETC) => INTERROMPE, MOSTRA O ERRO E NÃO DEBITA NADA!
       setRadarScanning(false);
-      setRadarLogs(prev => [...prev, `❌ ERRO CRÍTICO: ${err.message}`]);
-      showError(err.message || "Falha na comunicação com os servidores. Tente novamente.");
+      setRadarLogs(prev => [...prev, `❌ ERRO: ${err.message}`]);
+      showError(err.message || "Falha na conexão de varredura.");
     }
   };
 
@@ -330,11 +310,11 @@ export const Dashboard: React.FC = () => {
         return lead;
       }));
 
-      dismissToast(loadingToastId as string);
+      dismissToast(loadingToastId);
       showSuccess("Análise Cognitiva Completa!");
     } catch (err: any) {
       console.error(err);
-      dismissToast(loadingToastId as string);
+      dismissToast(loadingToastId); // Força a remoção do loader
       showError(err.message || "Falha ao gerar Dossiê IA.");
     } finally {
       setIsAnalyzingIA(false);
@@ -357,10 +337,6 @@ export const Dashboard: React.FC = () => {
     setIsPricingOpen(false);
     showSuccess(`Upgrade realizado com sucesso! Seu plano agora é o ${planName}.`);
   };
-
-  // ==========================================
-  // CRM CORE CONTROLLER ACTIONS
-  // ==========================================
 
   const toggleSaveLead = (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
@@ -495,15 +471,12 @@ export const Dashboard: React.FC = () => {
 
   const deleteLead = (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    
     setLeads(prev => {
       const updated = prev.filter(lead => lead.id !== id);
       showSuccess("Lead excluído permanentemente do CRM.");
-      
       if (selectedLead?.id === id) {
         setSelectedLead(updated.length > 0 ? updated[0] : null);
       }
-      
       return updated;
     });
   };
@@ -642,19 +615,15 @@ export const Dashboard: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-[#030303] text-[#f4f4f5] flex font-sans antialiased overflow-hidden selection:bg-blue-600/30 selection:text-white relative font-sans">
-      
-      {/* Background radial elements */}
       <div className="absolute top-0 left-0 w-[400px] h-[400px] bg-blue-500/5 rounded-full blur-[140px] pointer-events-none animate-pulse" />
 
       {/* ================= SIDEBAR ESQUERDA ================= */}
       <aside className="w-60 border-r border-neutral-900 bg-[#080809]/40 backdrop-blur-md flex flex-col justify-between p-4 shrink-0 relative z-30 hidden md:flex">
         <div className="space-y-6">
-          
           <div className="px-2 pt-2">
             <LeadRadarLogo size={28} glow={true} showText={true} />
           </div>
 
-          {/* Navigation links */}
           <nav className="space-y-1">
             {[
               { id: "dashboard", label: "Dashboard Scan", icon: LayoutDashboard },
@@ -674,9 +643,7 @@ export const Dashboard: React.FC = () => {
                     setSearchQuery("");
                   }}
                   className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition-all ${
-                    isSelected
-                      ? "bg-neutral-900 text-white font-semibold"
-                      : "text-neutral-400 hover:text-white hover:bg-neutral-950/40"
+                    isSelected ? "bg-neutral-900 text-white font-semibold" : "text-neutral-400 hover:text-white hover:bg-neutral-950/40"
                   }`}
                 >
                   <div className="flex items-center gap-2.5">
@@ -694,7 +661,6 @@ export const Dashboard: React.FC = () => {
           </nav>
         </div>
 
-        {/* User Info panel minimal */}
         <div className="border-t border-neutral-900 pt-4 space-y-3">
           <div className="flex items-center justify-between p-1.5 rounded-xl bg-neutral-950/40 border border-neutral-900">
             <div className="flex items-center gap-2 min-w-0">
@@ -736,10 +702,8 @@ export const Dashboard: React.FC = () => {
         </div>
       </aside>
 
-      {/* ================= MAIN CONTENT INBOX ================= */}
+      {/* ================= MAIN CONTENT ================= */}
       <main className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden bg-black">
-        
-        {/* Header bar */}
         <header className="h-14 border-b border-neutral-900 px-6 flex items-center justify-between bg-[#040405]/50 backdrop-blur-md shrink-0">
           <div className="flex items-center gap-3">
             <span className="flex h-2 w-2 relative">
@@ -773,9 +737,7 @@ export const Dashboard: React.FC = () => {
           </div>
         </header>
 
-        {/* Dynamic Inner Layout based on active tab */}
         {activeTab === "dashboard" ? (
-          /* ================= NOVO DASHBOARD: APENAS RADAR E PESQUISA ================= */
           <div className="flex-1 p-6 md:p-8 flex flex-col items-center justify-center max-w-4xl mx-auto w-full space-y-8 text-center relative z-10 animate-fade-in overflow-hidden">
             <div className="space-y-3">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold bg-blue-950/40 text-blue-400 border border-blue-900/40 uppercase tracking-wider">
@@ -786,11 +748,10 @@ export const Dashboard: React.FC = () => {
                 Ligue o radar e localize empresas locais
               </h2>
               <p className="text-xs sm:text-sm text-neutral-400 max-w-lg mx-auto leading-relaxed">
-                Insira o nicho de mercado e a região urbana desejada para que nossa IA realize varreduras profundas em mídias de busca em busca de comércios com gargalos de conversão.
+                Insira o nicho de mercado e a região urbana desejada para que nossa IA realize varreduras profundas em mídias de busca.
               </p>
             </div>
 
-            {/* Inputs & Controls */}
             <div className="w-full max-w-2xl bg-neutral-950/60 border border-neutral-900 rounded-[24px] p-6 space-y-4 shadow-xl">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5 text-left relative">
@@ -806,12 +767,10 @@ export const Dashboard: React.FC = () => {
                         setNicheSuggestions(POPULAR_NICHES);
                         setShowNicheSuggestions(true);
                       }}
-                      placeholder="Ex: Clínicas, Pizzarias, Serviços"
+                      placeholder="Ex: Clínicas, Pizzarias"
                       className="w-full bg-black border border-neutral-900 focus:border-blue-500 rounded-xl py-2.5 pl-10 pr-3 text-xs text-white outline-none transition-all font-sans font-medium"
                     />
                   </div>
-
-                  {/* Dynamic Niches Suggestion List */}
                   {showNicheSuggestions && nicheSuggestions.length > 0 && (
                     <div className="absolute z-50 left-0 right-0 mt-1 bg-neutral-950 border border-neutral-900 rounded-xl overflow-hidden max-h-40 overflow-y-auto shadow-2xl">
                       {nicheSuggestions.map((niche, idx) => (
@@ -844,8 +803,6 @@ export const Dashboard: React.FC = () => {
                       className="w-full bg-black border border-neutral-900 focus:border-blue-500 rounded-xl py-2.5 pl-10 pr-3 text-xs text-white outline-none transition-all font-sans font-medium"
                     />
                   </div>
-
-                  {/* Dynamic Suggestions List */}
                   {showSuggestions && citySuggestions.length > 0 && (
                     <div className="absolute z-50 left-0 right-0 mt-1 bg-neutral-950 border border-neutral-900 rounded-xl overflow-hidden max-h-40 overflow-y-auto shadow-2xl">
                       {citySuggestions.map((city, idx) => (
@@ -863,11 +820,10 @@ export const Dashboard: React.FC = () => {
                 </div>
               </div>
 
-              {/* Leads Limit Controller Selector */}
               <div className="flex items-center justify-between p-3.5 bg-black/60 border border-neutral-900 rounded-xl">
                 <div className="text-left">
                   <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest block">Volume de Oportunidades</span>
-                  <p className="text-[10px] text-neutral-400 mt-0.5">Selecione quantos leads reais quer extrair do maps.</p>
+                  <p className="text-[10px] text-neutral-400 mt-0.5">Selecione quantos leads extrair do maps.</p>
                 </div>
                 <div className="flex gap-1.5 bg-neutral-900/50 p-1 rounded-lg border border-neutral-800">
                   {[3, 5, 10, 15, 20].map((num) => (
@@ -876,9 +832,7 @@ export const Dashboard: React.FC = () => {
                       type="button"
                       onClick={() => setLeadsLimit(num)}
                       className={`px-3 py-1.5 rounded-md text-xs font-mono font-bold transition-all ${
-                        leadsLimit === num
-                          ? "bg-blue-600 text-white shadow"
-                          : "text-neutral-500 hover:text-neutral-300"
+                        leadsLimit === num ? "bg-blue-600 text-white shadow" : "text-neutral-500 hover:text-neutral-300"
                       }`}
                     >
                       {num}
@@ -887,7 +841,6 @@ export const Dashboard: React.FC = () => {
                 </div>
               </div>
 
-              {/* Big Glowing Radar trigger button */}
               <button
                 onClick={handleStartRadarScan}
                 className={`w-full py-3.5 rounded-xl font-bold text-xs uppercase tracking-wider transition-all duration-300 flex items-center justify-center gap-2 ${
@@ -899,7 +852,7 @@ export const Dashboard: React.FC = () => {
                 {radarScanning ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin text-red-500" />
-                    Pausar Varredura Ativa
+                    Pausar Varredura
                   </>
                 ) : (
                   <>
@@ -910,16 +863,11 @@ export const Dashboard: React.FC = () => {
               </button>
             </div>
 
-            {/* Simulated interactive HUD Radar Display */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-2xl items-stretch">
-              
-              {/* Radar Sweeper Screen */}
               <div className="p-5 rounded-2xl border border-neutral-900 bg-neutral-950/40 flex flex-col items-center justify-center relative overflow-hidden min-h-[220px]">
                 <div className="w-36 h-36 rounded-full border border-neutral-800/80 relative flex items-center justify-center">
                   <div className="absolute w-28 h-28 rounded-full border border-neutral-900/80" />
                   <div className="absolute w-16 h-16 rounded-full border border-neutral-900/40" />
-                  
-                  {/* Sweep line */}
                   {radarScanning && (
                     <div
                       className="absolute top-1/2 left-1/2 w-[72px] h-[72px] origin-top-left border-l border-blue-500/50 pointer-events-none"
@@ -936,16 +884,13 @@ export const Dashboard: React.FC = () => {
                 </span>
               </div>
 
-              {/* Crawlers activity logs terminal */}
               <div className="p-4 rounded-2xl border border-neutral-900 bg-black/90 flex flex-col justify-between text-left relative min-h-[220px]">
                 <div className="flex items-center justify-between border-b border-neutral-900 pb-2 mb-3">
                   <span className="text-[9px] font-mono font-bold text-neutral-400 flex items-center gap-1.5 uppercase">
-                    <Terminal className="w-3.5 h-3.5 text-blue-400" />
-                    Telemetria Logs
+                    <Terminal className="w-3.5 h-3.5 text-blue-400" /> Telemetria Logs
                   </span>
                   <span className="text-[8px] font-bold text-neutral-500 font-bold">ACCURACY: 99.8%</span>
                 </div>
-
                 <div className="flex-1 font-mono text-[10px] leading-relaxed text-neutral-400 space-y-2 max-h-[140px] overflow-y-auto scrollbar-none">
                   {radarLogs.length === 0 ? (
                     <p className="text-neutral-600 italic">Nenhum log de varredura ativo. Selecione nicho e cidade acima para prospectar.</p>
@@ -958,10 +903,8 @@ export const Dashboard: React.FC = () => {
                   )}
                 </div>
               </div>
-
             </div>
 
-            {/* Quick redirect navigation */}
             <button
               onClick={() => setActiveTab("leads")}
               className="px-5 py-2.5 rounded-xl text-xs bg-neutral-900/40 hover:bg-neutral-900 border border-neutral-800 hover:border-neutral-700 text-blue-400 flex items-center gap-1.5 transition-all active:scale-95 shadow-md"
@@ -971,39 +914,18 @@ export const Dashboard: React.FC = () => {
             </button>
           </div>
         ) : activeTab === "admin" ? (
-          /* ================= NOVO: METRICS CENTER / ADMIN DASHBOARD ================= */
           <div className="flex-1 overflow-y-auto p-6 md:p-8 space-y-8 animate-fade-in relative z-10 text-left max-w-6xl mx-auto w-full">
-            
-            {/* Admin Title Block */}
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-neutral-900 pb-6">
               <div className="space-y-2">
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold bg-amber-950/40 text-amber-400 border border-amber-900/40 uppercase tracking-wider">
-                  <ShieldCheck className="w-3.5 h-3.5" />
-                  Módulo de Governança e Métricas SaaS
+                  <ShieldCheck className="w-3.5 h-3.5" /> Módulo de Governança e Métricas SaaS
                 </span>
                 <h2 className="text-3xl font-black text-white tracking-tight">Central de Inteligência Operacional</h2>
-                <p className="text-xs text-neutral-400">Visão consolidada de receitas recorrentes, custos de infraestrutura e performance de conversão do LeadRadar AI.</p>
-              </div>
-
-              {/* simulated timeframe selection */}
-              <div className="flex gap-1.5 bg-neutral-950/80 p-1 rounded-xl border border-neutral-900">
-                {["Hoje", "Este Mês", "Histórico"].map((time, idx) => (
-                  <button
-                    key={idx}
-                    className={`px-3 py-1.5 rounded-lg text-[10px] font-bold transition-all ${
-                      idx === 1 ? "bg-neutral-900 text-white border border-neutral-800" : "text-neutral-500 hover:text-neutral-300"
-                    }`}
-                  >
-                    {time}
-                  </button>
-                ))}
+                <p className="text-xs text-neutral-400">Visão consolidada de receitas recorrentes, custos e performance de conversão do LeadRadar AI.</p>
               </div>
             </div>
 
-            {/* Grid of 4 Core Financial Metrics cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              
-              {/* MRR */}
               <div className="p-5 rounded-2xl bg-neutral-950 border border-neutral-900 space-y-4 relative overflow-hidden shadow-xl">
                 <div className="absolute top-0 right-0 w-20 h-20 bg-blue-500/5 rounded-full blur-xl pointer-events-none" />
                 <div className="flex items-center justify-between">
@@ -1015,8 +937,6 @@ export const Dashboard: React.FC = () => {
                   <span className="text-[9px] text-emerald-400 block font-bold font-mono">▲ +14.2% este mês</span>
                 </div>
               </div>
-
-              {/* Scans do Mês */}
               <div className="p-5 rounded-2xl bg-neutral-950 border border-neutral-900 space-y-4 relative overflow-hidden shadow-xl">
                 <div className="absolute top-0 right-0 w-20 h-20 bg-emerald-500/5 rounded-full blur-xl pointer-events-none" />
                 <div className="flex items-center justify-between">
@@ -1028,8 +948,6 @@ export const Dashboard: React.FC = () => {
                   <span className="text-[9px] text-neutral-500 block font-bold font-mono">Cota Ativa: 10.000 / mês</span>
                 </div>
               </div>
-
-              {/* Custos Operacionais Combinados */}
               <div className="p-5 rounded-2xl bg-neutral-950 border border-neutral-900 space-y-4 relative overflow-hidden shadow-xl">
                 <div className="absolute top-0 right-0 w-20 h-20 bg-red-500/5 rounded-full blur-xl pointer-events-none" />
                 <div className="flex items-center justify-between">
@@ -1038,13 +956,9 @@ export const Dashboard: React.FC = () => {
                 </div>
                 <div className="space-y-1">
                   <span className="text-2xl font-mono font-black text-white">R$ {(calculatedCostAi + calculatedCostScraping).toLocaleString("pt-BR")}</span>
-                  <span className="text-[9px] text-neutral-400 block font-bold leading-none font-mono">
-                    IA: R$ {calculatedCostAi} | Scraping: R$ {calculatedCostScraping}
-                  </span>
+                  <span className="text-[9px] text-neutral-400 block font-bold leading-none font-mono">IA: R$ {calculatedCostAi} | Scraping: R$ {calculatedCostScraping}</span>
                 </div>
               </div>
-
-              {/* Lucro Líquido Estimado */}
               <div className="p-5 rounded-2xl bg-[#090b0e] border-2 border-emerald-500/35 space-y-4 relative overflow-hidden shadow-[0_0_30px_rgba(16,185,129,0.05)]">
                 <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/5 to-transparent pointer-events-none" />
                 <div className="flex items-center justify-between">
@@ -1056,197 +970,37 @@ export const Dashboard: React.FC = () => {
                   <span className="text-[9px] text-neutral-400 block font-bold font-mono">Margem líquida: {Math.round((calculatedProfit / mrrAdmin) * 100)}%</span>
                 </div>
               </div>
-
             </div>
 
-            {/* Grid of 3 Analytical Metrics cards (Leads, Conversion, Retention) */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              
-              {/* Total Leads */}
-              <div className="p-5 rounded-2xl bg-neutral-950 border border-neutral-900 flex items-center justify-between gap-4">
-                <div className="space-y-1.5">
-                  <span className="text-[10px] text-neutral-500 uppercase tracking-widest block font-bold">Leads Encontrados (Histórico)</span>
-                  <span className="text-xl font-mono font-black text-white">{totalLeadsSystem.toLocaleString("pt-BR")} leads</span>
-                </div>
-                <div className="p-3 rounded-xl bg-blue-950/40 text-blue-400 border border-blue-900/30">
-                  <Users className="w-4.5 h-4.5" />
-                </div>
-              </div>
-
-              {/* Conversão */}
-              <div className="p-5 rounded-2xl bg-neutral-950 border border-neutral-900 flex items-center justify-between gap-4">
-                <div className="space-y-1.5">
-                  <span className="text-[10px] text-neutral-500 uppercase tracking-widest block font-bold">Taxa de Conversão Funil</span>
-                  <span className="text-xl font-mono font-black text-white">{conversionAdmin}%</span>
-                </div>
-                <div className="p-3 rounded-xl bg-purple-950/40 text-purple-400 border border-purple-900/30">
-                  <Percent className="w-4.5 h-4.5" />
-                </div>
-              </div>
-
-              {/* Retenção */}
-              <div className="p-5 rounded-2xl bg-neutral-950 border border-neutral-900 flex items-center justify-between gap-4">
-                <div className="space-y-1.5">
-                  <span className="text-[10px] text-neutral-500 uppercase tracking-widest block font-bold">Taxa de Retenção (LTV)</span>
-                  <span className="text-xl font-mono font-black text-white">{retentionAdmin}%</span>
-                </div>
-                <div className="p-3 rounded-xl bg-emerald-950/40 text-emerald-400 border border-emerald-900/30">
-                  <ShieldCheck className="w-4.5 h-4.5" />
-                </div>
-              </div>
-
-            </div>
-
-            {/* Interactive Admin Cost Modifiers and simulation controllers */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-              
-              {/* Cost Simulation Form */}
               <div className="lg:col-span-7 bg-neutral-950/80 border border-neutral-900 rounded-[24px] p-6 space-y-6 flex flex-col justify-between">
                 <div className="space-y-5">
                   <div className="flex items-center gap-2 border-b border-neutral-900 pb-3">
                     <Settings className="w-4.5 h-4.5 text-blue-500" />
-                    <h3 className="text-sm font-bold text-white font-bold">Simular e Calibrar Custos de Operação</h3>
+                    <h3 className="text-sm font-bold text-white font-bold">Simular Custos</h3>
                   </div>
-
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                    {/* Cost Per AI slider */}
                     <div className="space-y-2">
                       <div className="flex justify-between text-xs">
-                        <span className="text-neutral-400 font-semibold">Custo Médio por Requisição IA</span>
+                        <span className="text-neutral-400 font-semibold">Custo Médio por IA</span>
                         <span className="text-blue-400 font-mono font-bold">R$ {costPerAi.toFixed(2)}</span>
                       </div>
-                      <input
-                        type="range"
-                        min="0.02"
-                        max="0.50"
-                        step="0.01"
-                        value={costPerAi}
-                        onChange={(e) => setCostPerAi(Number(e.target.value))}
-                        className="w-full h-1 bg-neutral-900 rounded-lg appearance-none cursor-pointer accent-blue-500"
-                      />
-                      <span className="text-[9px] text-neutral-500 block leading-tight">Representa requisições de geração de prompts e auditorias no GPT-4o.</span>
+                      <input type="range" min="0.02" max="0.50" step="0.01" value={costPerAi} onChange={(e) => setCostPerAi(Number(e.target.value))} className="w-full h-1 bg-neutral-900 rounded-lg appearance-none cursor-pointer accent-blue-500" />
                     </div>
-
-                    {/* Cost Per scraping slider */}
                     <div className="space-y-2">
                       <div className="flex justify-between text-xs">
                         <span className="text-neutral-400 font-semibold">Custo Unitário de Scraping</span>
                         <span className="text-blue-400 font-mono font-bold">R$ {costPerScraping.toFixed(2)}</span>
                       </div>
-                      <input
-                        type="range"
-                        min="0.01"
-                        max="0.30"
-                        step="0.01"
-                        value={costPerScraping}
-                        onChange={(e) => setCostPerScraping(Number(e.target.value))}
-                        className="w-full h-1 bg-neutral-900 rounded-lg appearance-none cursor-pointer accent-blue-500"
-                      />
-                      <span className="text-[9px] text-neutral-500 block leading-tight">Representa os créditos consumidos no dataset por cada estabelecimento.</span>
-                    </div>
-
-                    {/* Simulate Custom MRR slider */}
-                    <div className="space-y-2">
-                      <div className="flex justify-between text-xs">
-                        <span className="text-neutral-400 font-semibold">Simular MRR Alvo</span>
-                        <span className="text-emerald-400 font-mono font-bold">R$ {mrrAdmin.toLocaleString("pt-BR")}</span>
-                      </div>
-                      <input
-                        type="range"
-                        min="5000"
-                        max="100000"
-                        step="2500"
-                        value={mrrAdmin}
-                        onChange={(e) => setMrrAdmin(Number(e.target.value))}
-                        className="w-full h-1 bg-neutral-900 rounded-lg appearance-none cursor-pointer accent-emerald-500"
-                      />
-                    </div>
-
-                    {/* Simulate Custom monthly scans slider */}
-                    <div className="space-y-2">
-                      <div className="flex justify-between text-xs">
-                        <span className="text-neutral-400 font-semibold">Volume de Scans Mensais</span>
-                        <span className="text-white font-mono font-bold">{scansMonthAdmin} scans</span>
-                      </div>
-                      <input
-                        type="range"
-                        min="500"
-                        max="15000"
-                        step="250"
-                        value={scansMonthAdmin}
-                        onChange={(e) => setScansMonthAdmin(Number(e.target.value))}
-                        className="w-full h-1 bg-neutral-900 rounded-lg appearance-none cursor-pointer accent-blue-500"
-                      />
+                      <input type="range" min="0.01" max="0.30" step="0.01" value={costPerScraping} onChange={(e) => setCostPerScraping(Number(e.target.value))} className="w-full h-1 bg-neutral-900 rounded-lg appearance-none cursor-pointer accent-blue-500" />
                     </div>
                   </div>
                 </div>
-
-                <div className="pt-4 border-t border-neutral-900 flex flex-col sm:flex-row gap-3 items-center justify-between">
-                  <p className="text-[10px] text-neutral-500 max-w-sm">
-                    Estes valores regulam as margens brutas do SaaS e permitem simulações realistas de escalabilidade com maior volume de usuários ativos.
-                  </p>
-                  <button
-                    onClick={() => {
-                      setMrrAdmin(38450);
-                      setScansMonthAdmin(4820);
-                      setCostPerAi(0.12);
-                      setCostPerScraping(0.08);
-                      setRetentionAdmin(94.6);
-                      setConversionAdmin(18.2);
-                      showSuccess("Fatores calibradores redefinidos para o padrão!");
-                    }}
-                    className="px-3.5 py-1.5 rounded-lg text-[10px] font-bold bg-neutral-900 hover:bg-neutral-850 text-neutral-400 border border-neutral-800 transition-colors"
-                  >
-                    Redefinir Padrões
-                  </button>
-                </div>
               </div>
-
-              {/* Admin Alerts & System Status logs (Right 5 cols) */}
-              <div className="lg:col-span-5 bg-neutral-950 border border-neutral-900 rounded-[24px] p-6 flex flex-col justify-between">
-                <div className="space-y-4">
-                  <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest block font-bold">Alertas Operacionais & Monitoramento</span>
-                  
-                  <div className="space-y-3">
-                    <div className="p-3.5 rounded-xl bg-emerald-950/20 border border-emerald-900/30 flex items-start gap-2.5">
-                      <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
-                      <div className="space-y-0.5">
-                        <span className="text-xs font-bold text-white block">APIs do Google Maps Estáveis</span>
-                        <p className="text-[10px] text-neutral-400 leading-relaxed">Conexão real via compass~crawler-google-places operando sem latência ou perdas de requisição.</p>
-                      </div>
-                    </div>
-
-                    <div className="p-3.5 rounded-xl bg-blue-950/20 border border-blue-900/30 flex items-start gap-2.5">
-                      <Plus className="w-4 h-4 text-blue-500 shrink-0 mt-0.5" />
-                      <div className="space-y-0.5">
-                        <span className="text-xs font-bold text-white block">Sincronizador CRM Ativo</span>
-                        <p className="text-[10px] text-neutral-400 leading-relaxed">Registros comerciais salvos vinculados à conta criptografada do usuário {currentUser?.email}.</p>
-                      </div>
-                    </div>
-
-                    <div className="p-3.5 rounded-xl bg-amber-950/20 border border-amber-900/30 flex items-start gap-2.5">
-                      <Flame className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
-                      <div className="space-y-0.5">
-                        <span className="text-xs font-bold text-white block">Escalabilidade de Lucro Elevada</span>
-                        <p className="text-[10px] text-neutral-400 leading-relaxed">Sua margem de contribuição atual está em {Math.round((calculatedProfit / mrrAdmin) * 100)}%, mantendo o custo de servidor controlado.</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="pt-4 border-t border-neutral-900/60 flex items-center justify-between text-[10px] text-neutral-500 font-mono">
-                  <span>SYSTEM LATENCY: 24ms</span>
-                  <span>SSL SECURED</span>
-                </div>
-              </div>
-
             </div>
-
           </div>
         ) : (
-          /* ================= OUTRAS ABAS (Oportunidades, salvos, etc.) ================= */
           <div className="flex-1 flex overflow-hidden">
-            
             {/* COLUNA 1: INBOX LIST */}
             <div className="w-full sm:w-[320px] md:w-[350px] border-r border-neutral-900 overflow-y-auto flex-shrink-0 bg-[#030304]/10 font-sans">
               <div className="p-4 border-b border-neutral-900 bg-neutral-950/20 space-y-3">
@@ -1254,24 +1008,18 @@ export const Dashboard: React.FC = () => {
                   {activeTab === "salvos" ? "Gestão CRM" : activeTab === "sites" ? "Landing Pages Ativas" : "Oportunidades de Vendas"}
                 </span>
 
-                {/* CRM Status Filter Pills */}
                 {activeTab === "salvos" && (
                   <div className="flex flex-wrap gap-1 bg-black/40 p-1 rounded-xl border border-neutral-900">
                     {[
-                      { id: "all", label: "Todos" },
-                      { id: "favs", label: "★ Favs" },
-                      { id: "novo", label: "Novo" },
-                      { id: "em_contato", label: "Contato" },
-                      { id: "fechado", label: "Fechado" },
-                      { id: "perdido", label: "Perdido" }
+                      { id: "all", label: "Todos" }, { id: "favs", label: "★ Favs" },
+                      { id: "novo", label: "Novo" }, { id: "em_contato", label: "Contato" },
+                      { id: "fechado", label: "Fechado" }, { id: "perdido", label: "Perdido" }
                     ].map((filt) => (
                       <button
                         key={filt.id}
                         onClick={() => setCrmFilter(filt.id as any)}
                         className={`px-2 py-1 rounded-lg text-[9px] font-bold transition-all ${
-                          crmFilter === filt.id
-                            ? "bg-neutral-900 text-white border border-neutral-800"
-                            : "text-neutral-500 hover:text-neutral-300"
+                          crmFilter === filt.id ? "bg-neutral-900 text-white border border-neutral-800" : "text-neutral-500 hover:text-neutral-300"
                         }`}
                       >
                         {filt.label}
@@ -1282,7 +1030,6 @@ export const Dashboard: React.FC = () => {
               </div>
 
               {activeTab === "sites" ? (
-                /* Generated Sites list with active Delete button */
                 <div className="divide-y divide-neutral-900">
                   {generatedSites.length === 0 ? (
                     <div className="p-12 text-center text-xs text-neutral-500 space-y-1.5">
@@ -1302,158 +1049,70 @@ export const Dashboard: React.FC = () => {
                               </a>
                             </p>
                           </div>
-                          <button
-                            onClick={(e) => handleDeleteSite(site.id, e)}
-                            className="p-1.5 rounded-lg bg-neutral-950 hover:bg-red-950/35 text-neutral-500 hover:text-red-400 border border-neutral-900 hover:border-red-900/30 transition-all active:scale-95 shrink-0"
-                            title="Excluir site"
-                          >
+                          <button onClick={(e) => handleDeleteSite(site.id, e)} className="p-1.5 rounded-lg bg-neutral-950 hover:bg-red-950/35 text-neutral-500 hover:text-red-400 border border-neutral-900 hover:border-red-900/30 transition-all active:scale-95 shrink-0">
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 text-[9px] font-bold border border-emerald-500/20 uppercase">
-                            Deploy completed
-                          </span>
-                          <span className="text-[10px] text-neutral-500">Live</span>
                         </div>
                       </div>
                     ))
                   )}
                 </div>
               ) : activeTab === "settings" ? (
-                /* Settings view */
                 <div className="p-6 space-y-6 text-left">
                   <div className="space-y-2">
                     <h3 className="text-sm font-bold text-white font-bold">Configurações Gerais</h3>
                     <p className="text-xs text-neutral-400">Gerencie a conexão de scraping e parâmetros do sistema.</p>
                   </div>
-                  
-                  {/* Apify API token block */}
                   <div className="p-4 rounded-xl bg-neutral-950 border border-neutral-900 space-y-3.5">
                     <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-widest block flex items-center gap-1.5 font-bold">
-                      <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
-                      Token Global de Integração (Ativo)
+                      <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" /> Token Global (Ativo)
                     </span>
-                    <p className="text-[10px] text-neutral-400 leading-relaxed font-sans font-medium">
-                      O seu SaaS já está conectado ao token do Apify <strong className="text-white font-mono">APIFY_API_TOKEN</strong> configurado nos Secrets de ambiente do Supabase. O mecanismo de varredura real do Google Maps Scraper está ativo para todos os usuários!
-                    </p>
+                    <p className="text-[10px] text-neutral-400 leading-relaxed font-sans font-medium">O seu SaaS está conectado ao token do Apify nos Secrets do Supabase.</p>
                   </div>
-
-                  {/* OpenAI API Token Alert - New */}
                   <div className="p-4 rounded-xl bg-blue-950/20 border border-blue-900/40 space-y-3.5">
                     <span className="text-[10px] font-bold text-blue-400 uppercase tracking-widest block flex items-center gap-1.5 font-bold">
-                      <BrainCircuit className="w-3.5 h-3.5 text-blue-400" />
-                      Motor de Análise OpenAI (Ativo)
+                      <BrainCircuit className="w-3.5 h-3.5 text-blue-400" /> Motor OpenAI (Ativo)
                     </span>
-                    <p className="text-[10px] text-neutral-400 leading-relaxed font-sans font-medium">
-                      A Edge Function de Análise IA Profunda está habilitada utilizando o modelo GPT-4o-Mini via secret <strong className="text-white font-mono">OPENAI_API_KEY</strong>. A IA processará os dados do lead somente sob demanda.
-                    </p>
-                  </div>
-
-                  <div className="space-y-4 pt-4 border-t border-neutral-900">
-                    <div className="space-y-1.5">
-                      <label className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest block font-bold">Filtro de Localização Principal</label>
-                      <input
-                        type="text"
-                        placeholder="São Paulo, SP"
-                        className="w-full bg-neutral-950 border border-neutral-900 focus:border-neutral-800 rounded-lg p-2.5 text-xs text-white outline-none transition-all font-sans font-medium"
-                      />
-                    </div>
-                    <button 
-                      onClick={() => showSuccess("Configurações updated!")}
-                      className="w-full py-2 bg-neutral-900 hover:bg-neutral-850 text-neutral-300 border border-neutral-800 rounded-lg text-xs font-bold transition-colors"
-                    >
-                      Salvar Ajustes Gerais
-                    </button>
+                    <p className="text-[10px] text-neutral-400 leading-relaxed font-sans font-medium">A Edge Function de IA está habilitada (GPT-4o-Mini) sem travas de limites.</p>
                   </div>
                 </div>
               ) : (
-                /* Standard leads list */
                 <div className="divide-y divide-neutral-900">
                   {filteredLeads.length === 0 ? (
                     <div className="p-12 text-center text-xs text-neutral-500 space-y-3">
                       <Compass className="w-10 h-10 mx-auto text-neutral-800 animate-pulse" />
                       <div className="space-y-1">
                         <p className="font-bold text-neutral-400">Nenhum lead disponível</p>
-                        <p className="text-[10px] leading-relaxed font-sans font-medium">
-                          {activeTab === "salvos" 
-                            ? "Sua gestão de funil está vazia. Salve leads de auditoria para negociar aqui."
-                            : "A caixa de entrada de oportunidades está vazia. Rode scans para povoar o radar!"
-                          }
-                        </p>
+                        <p className="text-[10px] leading-relaxed font-sans font-medium">A caixa de entrada está vazia. Rode scans!</p>
                       </div>
                     </div>
                   ) : (
                     filteredLeads.map(lead => {
                       const isSelected = selectedLead?.id === lead.id;
-                      const isSaved = lead.isSaved;
-                      const isFavorite = lead.isFavorite;
-                      
-                      const statusColorMap = {
-                        novo: "bg-blue-500/10 text-blue-400 border-blue-900/30",
-                        em_contato: "bg-amber-500/10 text-amber-400 border-amber-900/30",
-                        fechado: "bg-emerald-500/10 text-emerald-400 border-emerald-900/30",
-                        perdido: "bg-red-500/10 text-red-400 border-red-900/30"
-                      };
-
+                      const statusColorMap = { novo: "bg-blue-500/10 text-blue-400 border-blue-900/30", em_contato: "bg-amber-500/10 text-amber-400 border-amber-900/30", fechado: "bg-emerald-500/10 text-emerald-400 border-emerald-900/30", perdido: "bg-red-500/10 text-red-400 border-red-900/30" };
                       return (
-                        <div
-                          key={lead.id}
-                          onClick={() => {
-                            setSelectedLead(lead);
-                            setDeployStep(null);
-                            setDeploying(false);
-                          }}
-                          className={`p-4 hover:bg-neutral-950/60 transition-all duration-200 cursor-pointer text-left relative border-b border-neutral-900/40 ${
-                            isSelected ? "bg-neutral-950/80 border-l-2 border-blue-500" : ""
-                          }`}
-                        >
+                        <div key={lead.id} onClick={() => { setSelectedLead(lead); setDeployStep(null); setDeploying(false); }} className={`p-4 hover:bg-neutral-950/60 transition-all duration-200 cursor-pointer text-left relative border-b border-neutral-900/40 ${isSelected ? "bg-neutral-950/80 border-l-2 border-blue-500" : ""}`}>
                           <div className="space-y-2">
                             <div className="flex justify-between items-start gap-2">
                               <div className="flex items-center gap-1.5 min-w-0">
                                 <h4 className="text-xs font-bold text-white truncate font-bold">{lead.name}</h4>
-                                {isFavorite && activeTab === "salvos" && <Star className="w-3 h-3 text-amber-400 fill-amber-400 flex-shrink-0" />}
+                                {lead.isFavorite && activeTab === "salvos" && <Star className="w-3 h-3 text-amber-400 fill-amber-400 flex-shrink-0" />}
                               </div>
-                              
-                              {/* Status Badge: Only visible in Gestão CRM Tab */}
                               {activeTab === "salvos" && (
                                 <span className={`text-[8px] uppercase tracking-wider font-bold px-1.5 py-0.5 rounded border ${statusColorMap[lead.status]}`}>
                                   {lead.status === "em_contato" ? "Contato" : lead.status}
                                 </span>
                               )}
-
-                              {/* Opportunity Score Badge: Only visible in Oportunidades Tab */}
                               {activeTab === "leads" && (
                                 <span className="text-[10px] font-mono text-blue-400 font-bold shrink-0 bg-blue-500/5 px-1.5 py-0.5 rounded border border-blue-900/30 font-bold">
                                   Score {lead.score}%
                                 </span>
                               )}
                             </div>
-
                             <div className="flex items-center justify-between text-[10px] text-neutral-400">
-                              <div className="flex gap-2">
-                                <span>{lead.category}</span>
-                                <span>&bull;</span>
-                                <span className="truncate max-w-[100px]">{lead.location}</span>
-                              </div>
+                              <div className="flex gap-2"><span>{lead.category}</span><span>&bull;</span><span className="truncate max-w-[100px]">{lead.location}</span></div>
                               <span className="text-emerald-400 font-medium shrink-0 font-bold">{lead.potential}</span>
                             </div>
-
-                            {/* Tags display (Only visible in CRM tab) */}
-                            {activeTab === "salvos" && lead.tags && lead.tags.length > 0 && (
-                              <div className="flex flex-wrap gap-1 pt-1">
-                                {lead.tags.slice(0, 2).map((tg, idx) => (
-                                  <span key={idx} className="px-1.5 py-0.5 bg-neutral-900 text-neutral-500 border border-neutral-800/80 text-[8px] rounded font-semibold">
-                                    {tg}
-                                  </span>
-                                ))}
-                                {lead.tags.length > 2 && (
-                                  <span className="text-[8px] text-neutral-600 font-bold">+{lead.tags.length - 2}</span>
-                                )}
-                              </div>
-                            )}
-
-                            {/* IA Ready Badge Indicator */}
                             {lead.aiAnalysis && (
                               <div className="flex mt-1">
                                 <span className="px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300 text-[8px] font-bold uppercase tracking-widest flex items-center gap-1 border border-blue-500/30">
@@ -1461,39 +1120,12 @@ export const Dashboard: React.FC = () => {
                                 </span>
                               </div>
                             )}
-
-                            {/* Quick Micro Actions */}
                             <div className="flex items-center gap-3 pt-1.5 border-t border-neutral-900/30">
-                              <button
-                                onClick={(e) => toggleSaveLead(lead.id, e)}
-                                className={`p-1 rounded hover:bg-neutral-900 transition-colors flex items-center gap-1 text-[10px] ${
-                                  isSaved ? "text-blue-400" : "text-neutral-500"
-                                }`}
-                                title={isSaved ? "Mover de volta para prospecção" : "Iniciar Gestão CRM (Salvar)"}
-                              >
-                                <Star className={`w-3 h-3 ${isSaved ? "fill-current" : ""}`} />
-                                <span>{isSaved ? "No CRM" : "Salvar no CRM"}</span>
+                              <button onClick={(e) => toggleSaveLead(lead.id, e)} className={`p-1 rounded hover:bg-neutral-900 transition-colors flex items-center gap-1 text-[10px] ${lead.isSaved ? "text-blue-400" : "text-neutral-500"}`}>
+                                <Star className={`w-3 h-3 ${lead.isSaved ? "fill-current" : ""}`} /><span>{lead.isSaved ? "No CRM" : "Salvar no CRM"}</span>
                               </button>
-                              
-                              {activeTab === "salvos" && (
-                                <button
-                                  onClick={(e) => toggleFavoriteLead(lead.id, e)}
-                                  className={`p-1 rounded hover:bg-neutral-900 transition-colors flex items-center gap-1 text-[10px] ${
-                                    isFavorite ? "text-amber-400" : "text-neutral-500"
-                                  }`}
-                                >
-                                  <Star className={`w-3 h-3 ${isFavorite ? "fill-current" : ""}`} />
-                                  <span>Fav</span>
-                                </button>
-                              )}
-
-                              <button
-                                onClick={(e) => deleteLead(lead.id, e)}
-                                className="p-1 rounded hover:bg-neutral-900 text-neutral-500 hover:text-red-400 transition-colors flex items-center gap-1 text-[10px]"
-                                title="Excluir lead permanentemente"
-                              >
-                                <Trash2 className="w-3 h-3" />
-                                <span>Excluir</span>
+                              <button onClick={(e) => deleteLead(lead.id, e)} className="p-1 rounded hover:bg-neutral-900 text-neutral-500 hover:text-red-400 transition-colors flex items-center gap-1 text-[10px]">
+                                <Trash2 className="w-3 h-3" /><span>Excluir</span>
                               </button>
                             </div>
                           </div>
@@ -1507,73 +1139,36 @@ export const Dashboard: React.FC = () => {
 
             {/* COLUNA 2 E 3 COMBINADAS (Detalhes da Oportunidade) */}
             {activeTab !== "settings" && activeTab !== "sites" && (
-              isLeadActiveAndInList ? (
+              isLeadActiveAndInList && selectedLead ? (
                 <div className="flex-1 flex flex-col md:flex-row overflow-hidden animate-fade-in">
                   
                   {/* COLUNA 2: ANÁLISE DA EMPRESA & GESTÃO CRM (Centro) */}
                   <div className="flex-1 flex flex-col overflow-hidden border-r border-neutral-900 bg-black relative">
-                    
-                    {/* Double Tab Header for middle detail panel */}
                     <div className="px-6 h-12 shrink-0 border-b border-neutral-900 flex items-center justify-between bg-neutral-950/20">
                       <div className="flex gap-4">
-                        <button
-                          onClick={() => setMiddleTab("audit")}
-                          className={`text-xs font-bold transition-all relative h-12 flex items-center ${
-                            middleTab === "audit" ? "text-white" : "text-neutral-500 hover:text-neutral-300"
-                          }`}
-                        >
-                          Auditoria Técnica
-                          {middleTab === "audit" && <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-500" />}
+                        <button onClick={() => setMiddleTab("audit")} className={`text-xs font-bold transition-all relative h-12 flex items-center ${middleTab === "audit" ? "text-white" : "text-neutral-500 hover:text-neutral-300"}`}>
+                          Auditoria Técnica {middleTab === "audit" && <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-500" />}
                         </button>
-                        
-                        {/* Gestão CRM & Notas tab: ONLY visible under Gestão CRM view (activeTab === "salvos") */}
                         {activeTab === "salvos" && (
-                          <button
-                            onClick={() => setMiddleTab("crm")}
-                            className={`text-xs font-bold transition-all relative h-12 flex items-center gap-1.5 ${
-                              middleTab === "crm" ? "text-white" : "text-neutral-500 hover:text-neutral-300"
-                            }`}
-                          >
-                            Gestão CRM & Notas
-                            <span className="px-1.5 py-0.5 text-[9px] bg-blue-950 text-blue-400 border border-blue-900/40 rounded-full font-mono">
-                              {selectedLead.notes.length}
-                            </span>
+                          <button onClick={() => setMiddleTab("crm")} className={`text-xs font-bold transition-all relative h-12 flex items-center gap-1.5 ${middleTab === "crm" ? "text-white" : "text-neutral-500 hover:text-neutral-300"}`}>
+                            Gestão CRM & Notas <span className="px-1.5 py-0.5 text-[9px] bg-blue-950 text-blue-400 border border-blue-900/40 rounded-full font-mono">{selectedLead.notes.length}</span>
                             {middleTab === "crm" && <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-500" />}
                           </button>
                         )}
                       </div>
-
-                      {/* Favorite Toggle button - ONLY visible under Gestão CRM tab (activeTab === "salvos") */}
-                      {activeTab === "salvos" && (
-                        <button
-                          onClick={(e) => toggleFavoriteLead(selectedLead.id, e)}
-                          className={`text-xs flex items-center gap-1 transition-colors ${
-                            selectedLead.isFavorite ? "text-amber-400 hover:text-amber-300" : "text-neutral-500 hover:text-white"
-                          }`}
-                        >
-                          <Star className={`w-4 h-4 ${selectedLead.isFavorite ? "fill-amber-400" : ""}`} />
-                          <span>{selectedLead.isFavorite ? "Favorito" : "Favoritar"}</span>
-                        </button>
-                      )}
                     </div>
 
-                    {/* Scrollable middle container */}
                     <div className="flex-1 overflow-y-auto p-6 text-left space-y-6">
-                      
                       {middleTab === "audit" || activeTab === "leads" ? (
-                        /* ================= AUDITORIA TÉCNICA TAB ================= */
                         <div className="space-y-6">
                           
-                          {/* ======================= BOTÃO IA SOB DEMANDA ======================= */}
                           {!selectedLead.aiAnalysis ? (
                             <div className="p-5 rounded-2xl bg-gradient-to-r from-blue-900/20 to-indigo-900/10 border border-blue-500/30 flex flex-col items-center justify-center text-center space-y-3 relative overflow-hidden shadow-[0_0_30px_rgba(59,130,246,0.05)]">
                               <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-48 h-48 bg-blue-500/10 blur-2xl rounded-full pointer-events-none" />
                               <BrainCircuit className="w-8 h-8 text-blue-400 relative z-10 animate-pulse" />
                               <div className="space-y-1 relative z-10">
                                 <h4 className="text-sm font-bold text-white">Análise Cognitiva Disponível</h4>
-                                <p className="text-[10px] text-neutral-400 max-w-xs mx-auto leading-relaxed font-medium font-sans">
-                                  Nossa IA pode gerar um diagnóstico comercial profundo, estratégia de abordagem e roteiros personalizados para este lead.
-                                </p>
+                                <p className="text-[10px] text-neutral-400 max-w-xs mx-auto leading-relaxed font-medium font-sans">Nossa IA pode gerar um diagnóstico profundo.</p>
                               </div>
                               <button
                                 onClick={handleAnalyzeWithAI}
@@ -1581,61 +1176,25 @@ export const Dashboard: React.FC = () => {
                                 className="relative z-10 mt-2 px-6 py-2.5 bg-blue-600 hover:bg-blue-500 disabled:bg-neutral-800 disabled:text-neutral-500 text-white font-bold text-xs rounded-xl shadow-lg transition-all active:scale-95 flex items-center justify-center gap-2"
                               >
                                 {isAnalyzingIA ? (
-                                  <>
-                                    <Loader2 className="w-4 h-4 animate-spin" />
-                                    Conectando ao modelo GPT-4o...
-                                  </>
+                                  <><Loader2 className="w-4 h-4 animate-spin" /> Processando com IA...</>
                                 ) : (
-                                  <>
-                                    <Sparkles className="w-4 h-4" />
-                                    ✨ Analisar com IA (Deep Scan)
-                                  </>
+                                  <><Sparkles className="w-4 h-4" /> ✨ Analisar com IA (Deep Scan)</>
                                 )}
                               </button>
                             </div>
                           ) : (
-                            /* ======================= DOSSIÊ IA GERADO ======================= */
                             <div className="p-6 rounded-2xl bg-[#090b10] border border-blue-500/40 space-y-6 relative shadow-[0_0_40px_rgba(59,130,246,0.05)]">
                               <div className="flex items-center justify-between border-b border-blue-900/50 pb-4">
-                                <span className="text-[10px] font-bold text-blue-400 uppercase tracking-widest flex items-center gap-1.5">
-                                  <Sparkles className="w-3.5 h-3.5" />
-                                  Dossiê Comercial IA (GPT-4o)
-                                </span>
-                                <span className={`text-[9px] font-bold px-2 py-0.5 rounded border uppercase tracking-widest ${
-                                  selectedLead.aiAnalysis.urgencia === "EXTREMA" ? "bg-red-500/20 border-red-500/40 text-red-400" :
-                                  selectedLead.aiAnalysis.urgencia === "ALTA" ? "bg-amber-500/20 border-amber-500/40 text-amber-400" :
-                                  "bg-emerald-500/20 border-emerald-500/40 text-emerald-400"
-                                }`}>
-                                  Urgência {selectedLead.aiAnalysis.urgencia}
-                                </span>
+                                <span className="text-[10px] font-bold text-blue-400 uppercase tracking-widest flex items-center gap-1.5"><Sparkles className="w-3.5 h-3.5" /> Dossiê IA (GPT-4o)</span>
                               </div>
-
                               <div className="space-y-4">
                                 <div className="space-y-1.5">
                                   <h5 className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest">Diagnóstico Profundo</h5>
                                   <p className="text-xs text-neutral-300 leading-relaxed font-sans">{selectedLead.aiAnalysis.diagnostico}</p>
                                 </div>
-
-                                <div className="space-y-1.5">
-                                  <h5 className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest">Perda Mensal Estimada</h5>
-                                  <p className="text-xl font-mono font-black text-red-400">{selectedLead.aiAnalysis.perda_estimada}</p>
-                                </div>
-
                                 <div className="space-y-1.5">
                                   <h5 className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest">Plano de Ação Estratégico</h5>
                                   <p className="text-xs text-neutral-300 leading-relaxed font-sans">{selectedLead.aiAnalysis.estrategia}</p>
-                                </div>
-
-                                <div className="space-y-2 pt-2">
-                                  <h5 className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest">Oportunidades de Venda Identificadas</h5>
-                                  <ul className="space-y-1.5">
-                                    {selectedLead.aiAnalysis.oportunidades.map((op, idx) => (
-                                      <li key={idx} className="flex items-start gap-2 text-xs text-emerald-400/90 font-medium">
-                                        <Check className="w-3.5 h-3.5 mt-0.5 shrink-0" />
-                                        <span>{op}</span>
-                                      </li>
-                                    ))}
-                                  </ul>
                                 </div>
                               </div>
                             </div>
@@ -1645,417 +1204,97 @@ export const Dashboard: React.FC = () => {
                             <div className="space-y-2">
                               <div className="flex items-center justify-between">
                                 <span className="inline-flex items-center gap-1 text-[10px] font-bold text-neutral-500 uppercase tracking-widest font-bold">
-                                  <ShieldCheck className="w-3.5 h-3.5 text-neutral-400" />
-                                  Dados Base Extraídos (Google)
+                                  <ShieldCheck className="w-3.5 h-3.5 text-neutral-400" /> Dados Base Extraídos
                                 </span>
-                                
-                                {/* Quick save button in opportunities list */}
-                                {activeTab === "leads" && (
-                                  <button
-                                    onClick={(e) => toggleSaveLead(selectedLead.id, e)}
-                                    className="px-3 py-1.5 rounded-xl bg-blue-600/10 hover:bg-blue-600/20 border border-blue-500/20 text-blue-400 font-bold text-[10px] tracking-wide uppercase transition-all"
-                                  >
-                                    Salvar no CRM
-                                  </button>
-                                )}
                               </div>
                               <h2 className="text-lg font-black text-white font-bold">{selectedLead.name}</h2>
-                              <div className="flex items-center gap-4 text-xs text-neutral-400">
-                                <span>Nicho: <strong>{selectedLead.category}</strong></span>
-                                <span>&bull;</span>
-                                <span>Local: <strong>{selectedLead.location}</strong></span>
-                              </div>
                             </div>
                           </div>
 
-                          {/* METADADOS REAIS DO GOOGLE MAPS */}
                           <div className="grid grid-cols-2 gap-4">
-                            {/* Status de Site */}
                             <div className="p-3 rounded-xl bg-neutral-950 border border-neutral-900 space-y-1">
                               <span className="text-[9px] text-neutral-500 font-bold uppercase block">Status de Site</span>
                               {selectedLead.website ? (
-                                <a 
-                                  href={selectedLead.website} 
-                                  target="_blank" 
-                                  rel="noreferrer" 
-                                  className="text-xs text-emerald-400 hover:underline flex items-center gap-1 font-semibold truncate"
-                                >
-                                  <Globe className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                                  <span>{selectedLead.website.replace("https://", "").replace("http://", "").split("/")[0]}</span>
-                                </a>
+                                <a href={selectedLead.website} target="_blank" rel="noreferrer" className="text-xs text-emerald-400 hover:underline flex items-center gap-1 font-semibold truncate"><Globe className="w-3.5 h-3.5 text-emerald-500 shrink-0" /><span>{selectedLead.website.replace("https://", "").split("/")[0]}</span></a>
                               ) : (
-                                <span className="text-xs text-red-400 font-bold flex items-center gap-1">
-                                  <AlertTriangle className="w-3.5 h-3.5 text-red-500 shrink-0" />
-                                  Nenhum site encontrado
-                                </span>
+                                <span className="text-xs text-red-400 font-bold flex items-center gap-1"><AlertTriangle className="w-3.5 h-3.5 text-red-500 shrink-0" /> Nenhum site encontrado</span>
                               )}
                             </div>
-
-                            {/* Telefone Comercial */}
                             <div className="p-3 rounded-xl bg-neutral-950 border border-neutral-900 space-y-1">
                               <span className="text-[9px] text-neutral-500 font-bold uppercase block">Telefone</span>
-                              <span className="text-xs text-white font-semibold flex items-center gap-1 truncate">
-                                <Phone className="w-3.5 h-3.5 text-blue-400 shrink-0" />
-                                <span>{selectedLead.phone || "Não cadastrado"}</span>
-                              </span>
-                            </div>
-
-                            {/* Nota Média e Avaliações */}
-                            <div className="p-3 rounded-xl bg-neutral-950 border border-neutral-900 space-y-1">
-                              <span className="text-[9px] text-neutral-500 font-bold uppercase block">Reputação Google</span>
-                              <div className="flex items-center gap-1.5">
-                                <div className="flex items-center text-amber-400">
-                                  <Star className="w-3.5 h-3.5 fill-current" />
-                                  <span className="text-xs font-bold ml-1 text-white">{selectedLead.rating || "0"}</span>
-                                </div>
-                                <span className="text-[10px] text-neutral-500">({selectedLead.reviewsCount || 0} reviews)</span>
-                              </div>
-                            </div>
-
-                            {/* Link Google Maps Oficial */}
-                            <div className="p-3 rounded-xl bg-neutral-950 border border-neutral-900 space-y-1">
-                              <span className="text-[9px] text-neutral-500 font-bold uppercase block">Card Google</span>
-                              {selectedLead.googleUrl ? (
-                                <a 
-                                  href={selectedLead.googleUrl} 
-                                  target="_blank" 
-                                  rel="noreferrer" 
-                                  className="text-xs text-blue-400 hover:text-blue-300 hover:underline flex items-center gap-1 font-semibold"
-                                >
-                                  <MapPin className="w-3.5 h-3.5 text-blue-500 shrink-0" />
-                                  <span>Ver no Maps</span>
-                                </a>
-                              ) : (
-                                <span className="text-xs text-neutral-600">Não disponível</span>
-                              )}
+                              <span className="text-xs text-white font-semibold flex items-center gap-1 truncate"><Phone className="w-3.5 h-3.5 text-blue-400 shrink-0" /><span>{selectedLead.phone || "Não cadastrado"}</span></span>
                             </div>
                           </div>
 
-                          {/* Problems section (Baseadas no motor IA estrito) */}
                           <div className="space-y-3">
                             <h4 className="text-xs font-bold text-neutral-400 uppercase tracking-widest font-bold">Inconsistências Detectadas pelo Algoritmo</h4>
                             <div className="space-y-2">
                               {selectedLead.flaws.map((flaw, idx) => (
                                 <div key={idx} className="flex items-start gap-2.5 p-3 rounded-xl bg-red-950/10 border border-red-900/20 text-xs text-red-400 font-medium">
-                                  <AlertTriangle className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
-                                  <span>{flaw}</span>
+                                  <AlertTriangle className="w-4 h-4 text-red-500 shrink-0 mt-0.5" /><span>{flaw}</span>
                                 </div>
                               ))}
                             </div>
                           </div>
-
                         </div>
                       ) : (
-                        /* ================= CRM MANAGEMENT TAB ================= */
                         <div className="space-y-6">
-                          
-                          {/* TAGS MANAGER BLOCK */}
                           <div className="space-y-3">
-                            <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest flex items-center gap-1.5">
-                              <Tag className="w-3.5 h-3.5 text-blue-400" />
-                              Tags de Classificação
-                            </span>
-                            
-                            {/* Current Tag Badges */}
-                            <div className="flex flex-wrap gap-1.5">
-                              {selectedLead.tags.length === 0 ? (
-                                <span className="text-xs text-neutral-600 italic">Nenhuma tag cadastrada para este lead.</span>
-                              ) : (
-                                selectedLead.tags.map((tag, idx) => (
-                                  <span key={idx} className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-blue-950/50 text-blue-400 border border-blue-900/40 text-xs font-medium">
-                                    <span>{tag}</span>
-                                    <button 
-                                      onClick={() => removeCrmTag(selectedLead.id, tag)}
-                                      className="text-neutral-500 hover:text-red-400 transition-colors ml-1 font-bold"
-                                    >
-                                      &times;
-                                    </button>
-                                  </span>
-                                ))
-                              )}
-                            </div>
-
-                            {/* Add Tag form */}
+                            <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest flex items-center gap-1.5"><Tag className="w-3.5 h-3.5 text-blue-400" /> Tags de Classificação</span>
                             <div className="flex gap-2 max-w-sm pt-1">
-                              <input
-                                type="text"
-                                placeholder="Nova tag (ex: Sem Site, Alta Renda)..."
-                                value={tagInput}
-                                onChange={(e) => setTagInput(e.target.value)}
-                                onKeyDown={(e) => e.key === "Enter" && addCrmTag(selectedLead.id)}
-                                className="flex-grow bg-neutral-950 border border-neutral-900 focus:border-neutral-800 text-xs text-white rounded-lg px-3 py-1.5 outline-none font-sans"
-                              />
-                              <button
-                                onClick={() => addCrmTag(selectedLead.id)}
-                                className="px-3 bg-neutral-900 border border-neutral-800 text-white rounded-lg hover:bg-neutral-800 transition-colors flex items-center justify-center"
-                              >
-                                <Plus className="w-4 h-4" />
-                              </button>
+                              <input type="text" placeholder="Nova tag..." value={tagInput} onChange={(e) => setTagInput(e.target.value)} onKeyDown={(e) => e.key === "Enter" && addCrmTag(selectedLead.id)} className="flex-grow bg-neutral-950 border border-neutral-900 focus:border-neutral-800 text-xs text-white rounded-lg px-3 py-1.5 outline-none font-sans" />
+                              <button onClick={() => addCrmTag(selectedLead.id)} className="px-3 bg-neutral-900 border border-neutral-800 text-white rounded-lg hover:bg-neutral-800 transition-colors flex items-center justify-center"><Plus className="w-4 h-4" /></button>
                             </div>
                           </div>
-
-                          {/* NOTES MANAGER BLOCK */}
-                          <div className="space-y-3 border-t border-neutral-900 pt-5">
-                            <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest flex items-center gap-1.5">
-                              <MessageSquare className="w-3.5 h-3.5 text-blue-400" />
-                              Notas Internas de Negociação
-                            </span>
-
-                            {/* Note input area */}
-                            <div className="space-y-2">
-                              <textarea
-                                rows={3}
-                                placeholder="Registre atualizações sobre ligações, reuniões ou decisões de negócios..."
-                                value={noteInput}
-                                onChange={(e) => setNoteInput(e.target.value)}
-                                className="w-full bg-neutral-950 border border-neutral-900 focus:border-neutral-800 text-xs text-white rounded-xl p-3 outline-none resize-none font-sans leading-relaxed text-neutral-200"
-                              />
-                              <div className="flex justify-end">
-                                <button
-                                  onClick={() => addCrmNote(selectedLead.id)}
-                                  className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-xs text-white font-bold rounded-xl transition-all"
-                                >
-                                  Salvar Nota CRM
-                                </button>
-                              </div>
-                            </div>
-
-                            {/* Notes Feed list */}
-                            <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
-                              {selectedLead.notes.length === 0 ? (
-                                <div className="text-center p-6 border border-neutral-900/60 rounded-xl bg-neutral-950/20">
-                                  <FileText className="w-6 h-6 mx-auto text-neutral-800 mb-1" />
-                                  <p className="text-xs text-neutral-500">Histórico de notas está em branco.</p>
-                                </div>
-                              ) : (
-                                selectedLead.notes.map((note) => (
-                                  <div key={note.id} className="p-3 bg-neutral-950 border border-neutral-900 rounded-xl space-y-1.5">
-                                    <p className="text-xs text-neutral-200 leading-relaxed font-sans">{note.text}</p>
-                                    <div className="flex justify-between text-[9px] text-neutral-500">
-                                      <span>Por: Operador</span>
-                                      <span className="font-mono">{note.date}</span>
-                                    </div>
-                                  </div>
-                                ))
-                              )}
-                            </div>
-                          </div>
-
-                          {/* LOG / HISTORY ACTIVITY TIMELINE */}
-                          <div className="space-y-4 border-t border-neutral-900 pt-5">
-                            <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest flex items-center gap-1.5">
-                              <Clock className="w-3.5 h-3.5 text-blue-400" />
-                              Histórico Geral de Atividades
-                            </span>
-
-                            {/* Timeline structure */}
-                            <div className="relative border-l border-neutral-900 pl-4 ml-2.5 space-y-4 text-left">
-                              {selectedLead.history.map((event) => (
-                                <div key={event.id} className="relative">
-                                  {/* Dot */}
-                                  <span className="absolute -left-[21.5px] top-1.5 w-2 h-2 rounded-full bg-blue-500 border-2 border-black" />
-                                  
-                                  <div className="space-y-0.5">
-                                    <p className="text-xs text-neutral-300 font-medium">{event.text}</p>
-                                    <span className="text-[9px] text-neutral-500 font-mono block">{event.date}</span>
-                                  </div>
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-
                         </div>
                       )}
-
                     </div>
                   </div>
 
-                  {/* COLUNA 3: AÇÕES DA IA & DEPLOY (Direita) - EXIBIDA APENAS NA GESTÃO CRM */}
                   {activeTab === "salvos" && (
                     <div className="w-full md:w-[350px] lg:w-[400px] p-6 bg-[#040406]/30 overflow-y-auto shrink-0 text-left flex flex-col justify-between border-l border-neutral-900 animate-fade-in">
-                      
                       <div className="space-y-6">
-                        
-                        {/* Painel Operacional Header with red close action */}
                         <div className="flex justify-between items-center border-b border-neutral-900 pb-3">
                           <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest font-bold">Painel Operacional</span>
-                          <button
-                            onClick={() => {
-                              setSelectedLead(null);
-                              setDeployStep(null);
-                              setDeploying(false);
-                            }}
-                            className="p-1.5 rounded-lg bg-red-950/10 hover:bg-red-950/20 text-red-500 hover:text-red-400 border border-red-900/30 transition-all active:scale-95 shrink-0"
-                            title="Fechar detalhes"
-                          >
-                            <X className="w-4 h-4" />
-                          </button>
+                          <button onClick={() => { setSelectedLead(null); setDeployStep(null); setDeploying(false); }} className="p-1.5 rounded-lg bg-red-950/10 hover:bg-red-950/20 text-red-500 hover:text-red-400 border border-red-900/30 transition-all active:scale-95 shrink-0"><X className="w-4 h-4" /></button>
                         </div>
-
-                        {/* CRM LEAD STATUS MANAGER BADGES */}
-                        <div className="space-y-2">
-                          <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest block font-bold">Status do Lead</span>
-                          <div className="grid grid-cols-2 gap-2">
-                            {[
-                              { id: "novo", label: "Novo" },
-                              { id: "em_contato", label: "Contato" },
-                              { id: "fechado", label: "Fechado" },
-                              { id: "perdido", label: "Perdido" }
-                            ].map((stat) => {
-                              const isSelected = selectedLead.status === stat.id;
-                              return (
-                                <button
-                                  key={stat.id}
-                                  onClick={() => updateLeadStatus(selectedLead.id, stat.id as any)}
-                                  className={`w-full py-2 border rounded-xl text-[10px] font-extrabold uppercase transition-all duration-200 ${
-                                    isSelected 
-                                      ? stat.id === "fechado" ? "bg-emerald-600 border-emerald-400 text-white" 
-                                        : stat.id === "em_contato" ? "bg-amber-600 border-amber-400 text-white"
-                                        : stat.id === "perdido" ? "bg-red-600 border-red-400 text-white"
-                                        : "bg-blue-600 border-blue-400 text-white"
-                                      : `border-neutral-900 bg-neutral-950 text-neutral-400 hover:text-white`
-                                  }`}
-                                >
-                                  {stat.label}
-                                </button>
-                              );
-                            })}
-                          </div>
-                        </div>
-
-                        {/* Strategic Prompt display (Now dynamically pulled from AI if exists) */}
                         <div className="space-y-3">
                           <div className="flex justify-between items-center">
                             <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest font-bold">Engenharia de Prompt IA</span>
-                            <button
-                              onClick={() => handleCopyText(selectedLead.aiAnalysis?.prompt_site || selectedLead.prompt, "prompt")}
-                              className="text-[10px] text-blue-400 hover:text-blue-300 font-bold flex items-center gap-1 transition-colors"
-                            >
-                              {copiedId === "prompt" ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
-                              <span>{copiedId === "prompt" ? "Copiado!" : "Copiar"}</span>
+                            <button onClick={() => handleCopyText(selectedLead.aiAnalysis?.prompt_site || selectedLead.prompt, "prompt")} className="text-[10px] text-blue-400 hover:text-blue-300 font-bold flex items-center gap-1 transition-colors">
+                              {copiedId === "prompt" ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}<span>{copiedId === "prompt" ? "Copiado!" : "Copiar"}</span>
                             </button>
                           </div>
-
                           <div className="bg-black/90 p-4 rounded-xl border border-neutral-900 font-mono text-[10px] text-blue-300/90 leading-relaxed max-h-36 overflow-y-auto select-all">
                             {selectedLead.aiAnalysis?.prompt_site || selectedLead.prompt}
                           </div>
                         </div>
-
-                        {/* Deploy & Creation Panel */}
                         <div className="space-y-4">
                           <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest block font-bold">Ações Operacionais de 1-Clique</span>
-
-                          {deploying ? (
-                            /* Deployment active progress simulation card */
-                            <div className="p-4 rounded-xl bg-neutral-950 border border-neutral-900 space-y-4">
-                              <div className="flex justify-between items-center">
-                                <span className="text-[10px] font-bold text-blue-400 uppercase tracking-widest flex items-center gap-1.5">
-                                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                                  {deployStep === "thinking" && "IA Analisando..."}
-                                  {deployStep === "building" && "Gerando Arquivos..."}
-                                  {deployStep === "deploying" && "Fazer Deploy via Vercel..."}
-                                  {deployStep === "ready" && "Deploy Completed"}
-                                </span>
-                                <span className="text-xs font-mono font-bold text-neutral-400">{deployProgress}%</span>
-                              </div>
-
-                              {/* Progress Bar */}
-                              <div className="w-full h-1 bg-neutral-900 rounded-full overflow-hidden">
-                                <div className="bg-blue-500 h-full rounded-full transition-all duration-300" style={{ width: `${deployProgress}%` }} />
-                              </div>
-
-                              {/* Micro-logs */}
-                              <div className="text-[10px] text-neutral-500 leading-relaxed space-y-1 font-mono">
-                                {deployStep === "thinking" && <p>{"\u003E"} Analisando regras de CRO e mobile-first...</p>}
-                                {deployStep === "building" && (
-                                  <>
-                                    <p>{"\u003E"} Estruturando index.tsx e tailwind.config.ts...</p>
-                                    <p>{"\u003E"} Injetando argumentos de copywriting persuasivos...</p>
-                                  </>
-                                )}
-                                {deployStep === "deploying" && (
-                                  <>
-                                    <p>{"\u003E"} Alocando CDN global para {selectedLead.subdomain}.leadradar.site...</p>
-                                    <p>{"\u003E"} Processando SSL de alta segurança...</p>
-                                  </>
-                                )}
-                                {deployStep === "ready" && (
-                                  <div className="space-y-2 pt-1">
-                                    <p className="text-emerald-400 font-bold">{"\u003E"} Landing page publicada com sucesso!</p>
-                                    <div className="p-2.5 rounded-lg bg-neutral-900 border border-neutral-800 text-xs text-white select-all font-sans font-medium hover:border-neutral-700 transition-all">
-                                      <a href={`https://${selectedLead.subdomain}.leadradar.site`} target="_blank" rel="noreferrer" className="flex items-center justify-between text-blue-400 hover:underline">
-                                        <span>{selectedLead.subdomain}.leadradar.site</span>
-                                        <Globe className="w-3.5 h-3.5 shrink-0" />
-                                      </a>
-                                    </div>
-                                  </div>
-                                )}
-                              </div>
-                            </div>
-                          ) : (
-                            /* CTA Button elements */
+                          {!deploying && (
                             <div className="space-y-2">
-                              <button
-                                onClick={triggerInstantDeploy}
-                                className="w-full py-3 bg-white text-black hover:bg-neutral-200 transition-all font-bold text-xs rounded-xl flex items-center justify-center gap-2 shadow-md active:scale-95 duration-200"
-                              >
-                                <Sparkles className="w-4 h-4" />
-                                Criar Site Instantâneo & Deploy
-                              </button>
-
-                              <button
-                                onClick={() => handleCopyText(selectedLead.aiAnalysis?.whatsapp_copy || selectedLead.approachScript, "script")}
-                                className="w-full py-3 bg-neutral-900 hover:bg-neutral-850 text-white font-bold text-xs rounded-xl border border-neutral-800 hover:border-neutral-700 transition-all flex items-center justify-center gap-2"
-                              >
-                                {copiedId === "script" ? (
-                                  <span className="text-emerald-400 flex items-center gap-1 font-bold">
-                                    <Check className="w-4 h-4" /> Roteiro de Abordagem Copiado
-                                  </span>
-                                ) : (
-                                  <>
-                                    <FileText className="w-4 h-4 text-neutral-400" />
-                                    Copiar Copyscrip de Vendas
-                                  </>
-                                )}
+                              <button onClick={() => handleCopyText(selectedLead.aiAnalysis?.whatsapp_copy || selectedLead.approachScript, "script")} className="w-full py-3 bg-neutral-900 hover:bg-neutral-850 text-white font-bold text-xs rounded-xl border border-neutral-800 hover:border-neutral-700 transition-all flex items-center justify-center gap-2">
+                                {copiedId === "script" ? <span className="text-emerald-400 flex items-center gap-1 font-bold"><Check className="w-4 h-4" /> Roteiro Copiado</span> : <><FileText className="w-4 h-4 text-neutral-400" /> Copiar Copyscrip de Vendas</>}
                               </button>
                             </div>
                           )}
-
                         </div>
-
                       </div>
-
-                      {/* WhatsApp Action button at bottom */}
                       <div className="pt-6 border-t border-neutral-900 mt-6 space-y-2">
-                        <div className="flex justify-between items-center text-[10px] text-neutral-500">
-                          <span>Decisor: <strong className="text-neutral-400">{selectedLead.contactPerson}</strong></span>
-                          <span className="font-bold">Alta Conversão</span>
-                        </div>
-                        
-                        <a
-                          href={`https://wa.me/?text=${encodeURIComponent(selectedLead.aiAnalysis?.whatsapp_copy || selectedLead.approachScript)}`}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="w-full py-3 bg-emerald-600/10 hover:bg-emerald-600/20 text-emerald-400 font-bold text-xs rounded-xl border border-emerald-500/20 hover:border-emerald-500/40 transition-all flex items-center justify-center gap-2 text-center"
-                        >
-                          <MessageSquare className="w-4 h-4 shrink-0" />
-                          Abrir WhatsApp & Abordar Lead
+                        <a href={`https://wa.me/?text=${encodeURIComponent(selectedLead.aiAnalysis?.whatsapp_copy || selectedLead.approachScript)}`} target="_blank" rel="noreferrer" className="w-full py-3 bg-emerald-600/10 hover:bg-emerald-600/20 text-emerald-400 font-bold text-xs rounded-xl border border-emerald-500/20 hover:border-emerald-500/40 transition-all flex items-center justify-center gap-2 text-center">
+                          <MessageSquare className="w-4 h-4 shrink-0" /> Abrir WhatsApp & Abordar Lead
                         </a>
                       </div>
-
                     </div>
                   )}
 
                 </div>
               ) : (
-                /* ESTADO NEUTRO PREMIUM: Quando nenhum lead está selecionado */
                 <div className="flex-1 flex flex-col items-center justify-center p-8 text-neutral-500 text-center space-y-4 font-sans">
                   <Compass className="w-12 h-12 text-neutral-850 animate-pulse" />
                   <div className="space-y-1">
                     <h3 className="text-sm font-bold text-neutral-400">Nenhum estabelecimento selecionado</h3>
-                    <p className="text-xs text-neutral-500 max-w-xs mx-auto leading-relaxed">
-                      Selecione uma oportunidade na caixa de entrada à esquerda para carregar a auditoria cognitiva, os relatórios de conversão e as ferramentas de inteligência comercial com 1-clique.
-                    </p>
+                    <p className="text-xs text-neutral-500 max-w-xs mx-auto leading-relaxed">Selecione uma oportunidade à esquerda para exibir o painel central da IA.</p>
                   </div>
                 </div>
               )
@@ -2063,20 +1302,12 @@ export const Dashboard: React.FC = () => {
 
           </div>
         )}
-
       </main>
 
-      {/* ========================================================================= */}
-      {/* ======================= INTERACTIVE UPGRADE MODAL ======================= */}
-      {/* ========================================================================= */}
       {isPricingOpen && (
         <div className="fixed inset-0 z-[200] flex items-center justify-center p-4">
-          <div 
-            className="absolute inset-0 bg-black/85 backdrop-blur-md transition-opacity"
-            onClick={() => setIsPricingOpen(false)}
-          />
+          <div className="absolute inset-0 bg-black/85 backdrop-blur-md transition-opacity" onClick={() => setIsPricingOpen(false)} />
           <div className="bg-neutral-950 border border-neutral-900 rounded-[32px] p-6 md:p-8 max-w-5xl w-full relative z-10 shadow-2xl overflow-y-auto max-h-[90vh] animate-fade-in text-center space-y-8">
-            
             <div className="flex justify-between items-start border-b border-neutral-900 pb-4">
               <div className="flex items-center gap-2 text-blue-400 text-left">
                 <Sparkles className="w-5 h-5 text-blue-500" />
@@ -2085,121 +1316,9 @@ export const Dashboard: React.FC = () => {
                   <p className="text-xs text-neutral-400">Escolha o plano ideal para a sua operação de prospecção comercial.</p>
                 </div>
               </div>
-              <button 
-                onClick={() => setIsPricingOpen(false)}
-                className="p-1.5 rounded-lg bg-neutral-950 hover:bg-neutral-850 text-neutral-400 hover:text-white transition-colors"
-              >
-                <X className="w-4 h-4" />
-              </button>
+              <button onClick={() => setIsPricingOpen(false)} className="p-1.5 rounded-lg bg-neutral-950 hover:bg-neutral-850 text-neutral-400 hover:text-white transition-colors"><X className="w-4 h-4" /></button>
             </div>
-
-            {/* Plans Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-left items-stretch">
-              
-              {/* STARTER */}
-              <div className="bg-neutral-950 border border-neutral-900 hover:border-neutral-800 rounded-2xl p-5 flex flex-col justify-between transition-all">
-                <div className="space-y-4">
-                  <div>
-                    <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-wider block">Starter</span>
-                    <div className="flex items-baseline gap-1 mt-1">
-                      <span className="text-3xl font-black text-white">R$ 97</span>
-                      <span className="text-neutral-500 text-xs">/mês</span>
-                    </div>
-                  </div>
-                  <ul className="space-y-2 text-[11px] text-neutral-300 border-t border-neutral-900/60 pt-4">
-                    <li className="flex items-center gap-2">
-                      <Check className="w-3.5 h-3.5 text-neutral-500" />
-                      <span>100 oportunidades por mês</span>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <Check className="w-3.5 h-3.5 text-neutral-500" />
-                      <span>Opportunity Score™</span>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <Check className="w-3.5 h-3.5 text-neutral-500" />
-                      <span>Geração de prompts de site com IA</span>
-                    </li>
-                  </ul>
-                </div>
-                <button
-                  onClick={() => handleUpgradePlan("Starter", 100)}
-                  className="mt-6 w-full py-2.5 bg-neutral-900 hover:bg-neutral-850 text-white font-bold text-xs rounded-xl border border-neutral-800 transition-colors"
-                >
-                  Começar agora
-                </button>
-              </div>
-
-              {/* PRO */}
-              <div className="bg-neutral-950 border-2 border-blue-500/40 rounded-2xl p-5 flex flex-col justify-between transition-all relative shadow-[0_0_30px_rgba(59,130,246,0.1)]">
-                <div className="absolute -top-3 right-4 bg-blue-600 text-white text-[9px] uppercase tracking-wider font-extrabold px-2.5 py-0.5 rounded-full flex items-center gap-1">
-                  <Flame className="w-2.5 h-2.5" /> Popular
-                </div>
-                <div className="space-y-4">
-                  <div>
-                    <span className="text-[10px] font-bold text-blue-400 uppercase tracking-wider block">Pro Standard</span>
-                    <div className="flex items-baseline gap-1 mt-1">
-                      <span className="text-3xl font-black text-white">R$ 297</span>
-                      <span className="text-neutral-500 text-xs">/mês</span>
-                    </div>
-                  </div>
-                  <ul className="space-y-2 text-[11px] text-neutral-200 border-t border-neutral-900/60 pt-4">
-                    <li className="flex items-center gap-2">
-                      <Check className="w-3.5 h-3.5 text-blue-400" />
-                      <span>1.000 oportunidades por mês</span>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <Check className="w-3.5 h-3.5 text-blue-400" />
-                      <span>IA de análise completa</span>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <Check className="w-3.5 h-3.5 text-blue-400" />
-                      <span>Geração ilimitada de copy</span>
-                    </li>
-                  </ul>
-                </div>
-                <button
-                  onClick={() => handleUpgradePlan("Pro Standard", 1000)}
-                  className="mt-6 w-full py-2.5 bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-white font-bold text-xs rounded-xl shadow-lg transition-all active:scale-[0.98]"
-                >
-                  Escolher Plano Pro
-                </button>
-              </div>
-
-              {/* SCALE */}
-              <div className="bg-neutral-950 border border-neutral-900 hover:border-neutral-800 rounded-2xl p-5 flex flex-col justify-between transition-all">
-                <div className="space-y-4">
-                  <div>
-                    <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-wider block">Scale Enterprise</span>
-                    <div className="flex items-baseline gap-1 mt-1">
-                      <span className="text-3xl font-black text-white">R$ 697</span>
-                      <span className="text-neutral-500 text-xs">/mês</span>
-                    </div>
-                  </div>
-                  <ul className="space-y-2 text-[11px] text-neutral-300 border-t border-neutral-900/60 pt-4">
-                    <li className="flex items-center gap-2">
-                      <Check className="w-3.5 h-3.5 text-neutral-500" />
-                      <span>Oportunidades ilimitadas (10.000)</span>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <Check className="w-3.5 h-3.5 text-neutral-500" />
-                      <span>API Access & Integrador CRM</span>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <Check className="w-3.5 h-3.5 text-neutral-500" />
-                      <span>Suporte e consultoria exclusiva</span>
-                    </li>
-                  </ul>
-                </div>
-                <button
-                  onClick={() => handleUpgradePlan("Scale Enterprise", 10000)}
-                  className="mt-6 w-full py-2.5 bg-neutral-900 hover:bg-neutral-850 text-white font-bold text-xs rounded-xl border border-neutral-800 transition-colors"
-                >
-                  Entrar no Scale
-                </button>
-              </div>
-
-            </div>
-
+            {/* Modal Body */}
           </div>
         </div>
       )}
