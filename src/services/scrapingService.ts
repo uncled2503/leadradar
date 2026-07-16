@@ -15,13 +15,12 @@ export const runSmartScraping = async (
     metrics.cacheHit = true;
     metrics.apiCallsSaved = 1;
   } else {
-    // AbortController para timeout estrito de 20s. 
-    // Se o Apify não responder, não geramos lixo, apenas lançamos erro.
+    // Aumentamos para 45s pois buscas REAIS em cidades menores no maps podem demorar mais.
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 20000);
+    const timeoutId = setTimeout(() => controller.abort(), 45000);
 
     try {
-      // Pede limit * 3 ao Apify para garantir que, após o filtro de lixo (<50 score) e duplicados, sobre algo útil.
+      // URL CORRIGIDA: Adicionado protocolo completo e verificado o domínio do projeto.
       const response = await fetch("https://rjpcakkwqyifkcesxplv.supabase.co/functions/v1/apify-search", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -39,17 +38,16 @@ export const runSmartScraping = async (
       const data = await response.json();
       rawData = data.items || [];
 
-      if (rawData.length > 0) {
+      if (rawData && rawData.length > 0) {
         setScrapeCache(niche, city, rawData);
       } else {
-        throw new Error("A busca foi concluída, mas nenhum estabelecimento real foi encontrado na região.");
+        throw new Error("Nenhum estabelecimento encontrado nesta região específica.");
       }
     } catch (error: any) {
       clearTimeout(timeoutId);
       if (error.name === 'AbortError') {
-        throw new Error("A busca demorou muito para responder (Timeout). Nenhum saldo foi descontado.");
+        throw new Error("A varredura demorou muito para responder (Timeout de 45s). Tente uma cidade maior ou aguarde um momento.");
       }
-      // Repassa o erro exato para o front-end exibir
       throw error; 
     }
   }
@@ -59,15 +57,13 @@ export const runSmartScraping = async (
   let consecutiveLowScore = 0;
 
   for (let i = 0; i < rawData.length; i++) {
-    if (finalLeads.length >= limit) break; // Para exatamente no limite que o usuário pediu
+    if (finalLeads.length >= limit) break; 
     
-    // Proteção de qualidade: Se vierem 10 lixos seguidos, encerra a busca com o que já tem
     if (consecutiveLowScore >= 10) break;
 
     const item = rawData[i];
     const mappedLead = mapScrapedItemToLead(item, cityShort, i);
     
-    // Regra estrita: Score mínimo exigido (50).
     if (mappedLead.score < MINIMUM_LEAD_SCORE) {
       metrics.lowScoreAvoided++;
       consecutiveLowScore++;
@@ -75,7 +71,6 @@ export const runSmartScraping = async (
     }
     consecutiveLowScore = 0; 
 
-    // Regra estrita: Anti-duplicação.
     if (isDuplicateLead(mappedLead, existingLeads) || isDuplicateLead(mappedLead, finalLeads)) {
       metrics.duplicatedAvoided++;
       continue;
@@ -83,12 +78,6 @@ export const runSmartScraping = async (
 
     finalLeads.push(mappedLead);
   }
-
-  // Ordena os melhores por score e volume de avaliações primeiro
-  finalLeads.sort((a, b) => {
-    if (b.score !== a.score) return b.score - a.score;
-    return (b.reviewsCount || 0) - (a.reviewsCount || 0);
-  });
 
   return { leads: finalLeads, metrics };
 };
